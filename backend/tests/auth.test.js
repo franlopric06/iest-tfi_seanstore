@@ -51,7 +51,7 @@ describe("POST /ingresar controller", () => {
     );
     expect(bcryptMock.compare).toHaveBeenCalledWith("una-clave-segura", ADMIN.contrasena_hash);
     expect(jwtMock.sign).toHaveBeenCalledWith(
-      { email: ADMIN.email },
+      { email: ADMIN.email, rol: "admin" },
       "secreto-de-prueba",
       { algorithm: "HS256", subject: "1", expiresIn: "2h" },
     );

@@ -10,7 +10,7 @@ const esId = (id) => /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
 // Arriba los que hay que producir: pagados primero, después en producción, etc.
 const SQL_LISTAR = `
   SELECT p.id, p.codigo, p.nombre_cliente, p.email, p.telefono, p.tipo_entrega,
-         p.metodo_pago, p.total, p.estado, p.creado_en,
+         p.metodo_pago, p.total, p.estado, p.creado_en, p.origen, p.medio_pago_manual,
          (SELECT COALESCE(SUM(i.cantidad), 0)::int FROM pedido_items i WHERE i.pedido_id = p.id) AS unidades
   FROM pedidos p
   WHERE ($1::text IS NULL OR p.estado = $1)
@@ -40,7 +40,9 @@ const SQL_DETALLE = `
     (SELECT COALESCE(json_agg(json_build_object(
         'id', i.id, 'nombre', i.nombre_producto, 'cantidad', i.cantidad, 'talle', i.talle,
         'color', i.color, 'diseno_url', i.diseno_url, 'nota', i.nota,
-        'precio_unitario', i.precio_unitario) ORDER BY i.id), '[]'::json)
+        'precio_unitario', i.precio_unitario,
+        'foto_producto', (SELECT f.url FROM producto_fotos f
+                          WHERE f.producto_id = i.producto_id ORDER BY f.orden LIMIT 1)) ORDER BY i.id), '[]'::json)
      FROM pedido_items i WHERE i.pedido_id = p.id) AS items
   FROM pedidos p WHERE p.id = $1
 `;

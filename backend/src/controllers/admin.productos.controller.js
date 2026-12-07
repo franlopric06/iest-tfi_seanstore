@@ -7,6 +7,8 @@ const SQL_PRODUCTOS_BASE = `
   SELECT
     p.id,
     p.codigo,
+    p.personalizable,
+    EXISTS (SELECT 1 FROM producto_variantes v WHERE v.producto_id = p.id) AS tiene_variantes,
     p.slug,
     p.nombre,
     p.categoria_id,
@@ -31,7 +33,7 @@ const SQL_OBTENER_PRODUCTO = `${SQL_PRODUCTOS_BASE} WHERE p.id = $1`;
 
 const SQL_EDICION_RAPIDA = `
   UPDATE productos
-  SET precio = $1, stock = $2, destacado = $3
+  SET precio = $1, stock = CASE WHEN EXISTS (SELECT 1 FROM producto_variantes v WHERE v.producto_id = productos.id) THEN productos.stock ELSE $2 END, destacado = $3
   WHERE id = $4
   RETURNING id, codigo, slug, nombre, precio, stock, destacado, activo
 `;
@@ -48,9 +50,9 @@ const SQL_SLUGS_PARECIDOS = `
 
 const SQL_INSERTAR_PRODUCTO = `
   INSERT INTO productos
-    (codigo, slug, nombre, categoria_id, precio, stock, descripcion, talles, colores, destacado, activo)
+    (codigo, slug, nombre, categoria_id, precio, stock, descripcion, talles, colores, destacado, activo, personalizable)
   VALUES
-    ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+    ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
   RETURNING id, codigo, slug, nombre, precio, stock, destacado, activo
 `;
 
@@ -133,6 +135,7 @@ export const crearProducto = async (req, res, next) => {
           datos.colores,
           datos.destacado,
           activo,
+          datos.personalizable ?? false,
         ]);
         res.status(201).json(resultado.rows[0]);
         return;
@@ -211,9 +214,11 @@ const CAMPOS_EDICION = [
 
 const SQL_EDITAR_PRODUCTO = `
   UPDATE productos
-  SET nombre = $1, categoria_id = $2, precio = $3, stock = $4, descripcion = $5, talles = $6, colores = $7, destacado = $8
+  SET nombre = $1, categoria_id = $2, precio = $3, stock = CASE WHEN EXISTS (SELECT 1 FROM producto_variantes v WHERE v.producto_id = productos.id) THEN productos.stock ELSE $4 END,
+      descripcion = $5, talles = $6, colores = $7, destacado = $8,
+      personalizable = COALESCE($10, personalizable)
   WHERE id = $9
-  RETURNING id, codigo, slug, nombre, precio, stock, destacado, activo
+  RETURNING id, codigo, slug, nombre, precio, stock, destacado, activo, personalizable
 `;
 
 export const editarProducto = async (req, res, next) => {
@@ -223,7 +228,8 @@ export const editarProducto = async (req, res, next) => {
     datos &&
     typeof datos === "object" &&
     !Array.isArray(datos) &&
-    Object.keys(datos).length === CAMPOS_EDICION.length &&
+    Object.keys(datos).length ===
+      CAMPOS_EDICION.length + (Object.hasOwn(datos, "personalizable") ? 1 : 0) &&
     CAMPOS_EDICION.every((campo) => Object.hasOwn(datos, campo));
   const errores = validarProducto(datos);
 
@@ -249,6 +255,7 @@ export const editarProducto = async (req, res, next) => {
       datos.colores,
       datos.destacado,
       id,
+      datos.personalizable ?? null,
     ]);
 
     if (rows.length === 0) {

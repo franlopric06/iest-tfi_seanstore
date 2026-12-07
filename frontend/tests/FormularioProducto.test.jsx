@@ -117,6 +117,7 @@ describe("FormularioProducto", () => {
       talles: ["S", "M", "L"],
       colores: ["Rojo", "Azul"],
       destacado: true,
+      personalizable: false,
     });
     const campos = Object.keys(guardar.mock.calls[0][0]);
     expect(campos).not.toContain("activo");

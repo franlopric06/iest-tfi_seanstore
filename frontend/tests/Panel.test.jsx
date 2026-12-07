@@ -14,6 +14,12 @@ const compras = vi.hoisted(() => ({
   obtenerPedidosAdmin: vi.fn(),
   obtenerArrepentimientosAdmin: vi.fn(),
   cambiarEstadoArrepentimiento: vi.fn(),
+  obtenerClientesAdmin: vi.fn(() => Promise.resolve([])),
+  obtenerResenasAdmin: vi.fn(() => Promise.resolve([])),
+  obtenerZonasAdmin: vi.fn(() => Promise.resolve([])),
+  guardarZonasAdmin: vi.fn(),
+  cambiarEstadoResena: vi.fn(),
+  obtenerBalance: vi.fn(() => new Promise(() => {})),
 }));
 
 vi.mock("../src/services/compras.js", () => compras);
@@ -65,7 +71,11 @@ describe("Panel", () => {
     const productos = screen.getByRole("tab", { name: "Productos" });
     expect(screen.getAllByRole("tab").map((pestaña) => pestaña.textContent)).toEqual([
       "Pedidos",
+      "Balance",
       "Productos",
+      "Clientes",
+      "Reseñas",
+      "Envíos",
       "Nuestro taller",
       "Arrepentimientos",
     ]);
@@ -84,12 +94,12 @@ describe("Panel", () => {
     render(<Panel />);
 
     const productos = screen.getByRole("tab", { name: "Productos" });
-    const taller = screen.getByRole("tab", { name: "Nuestro taller" });
+    const clientes = screen.getByRole("tab", { name: "Clientes" });
     productos.focus();
     await usuario.keyboard("{ArrowRight}");
 
-    expect(taller).toHaveFocus();
-    expect(taller).toHaveAttribute("aria-selected", "true");
+    expect(clientes).toHaveFocus();
+    expect(clientes).toHaveAttribute("aria-selected", "true");
   });
 
   it("muestra carga y estado vacío de los productos administrativos", async () => {

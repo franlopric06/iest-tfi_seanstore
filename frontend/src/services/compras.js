@@ -1,4 +1,5 @@
 import { pedir, pedirAdmin } from './api.js'
+import { encabezadoCliente } from '../utils/sesionCliente.js'
 
 // Pedidos a la API de la compra online (etapa 2).
 
@@ -16,7 +17,13 @@ export const subirDiseno = (archivo) => {
   return pedir('/api/disenos', { method: 'POST', body: datos })
 }
 
-export const crearPedido = (pedido) => enviarJSON('/api/pedidos', pedido)
+// Con la sesión de cliente iniciada, el pedido queda en "Mis pedidos".
+export const crearPedido = (pedido) =>
+  pedir('/api/pedidos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...encabezadoCliente() },
+    body: JSON.stringify(pedido),
+  })
 
 export const procesarPago = (codigo, email, formulario) =>
   enviarJSON('/api/pagos/procesar', { codigo, email, formulario })
@@ -48,3 +55,42 @@ export const obtenerArrepentimientosAdmin = () => pedirAdmin('/api/admin/arrepen
 
 export const cambiarEstadoArrepentimiento = (id, estado) =>
   patchAdmin(`/api/admin/arrepentimientos/${encodeURIComponent(id)}/estado`, { estado })
+
+const postAdmin = (ruta, datos) =>
+  pedirAdmin(ruta, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(datos),
+  })
+
+// Etapa 2, tanda del 07/12: pedidos a medida, pagos por fuera, seguimiento,
+// clientes, envíos, reseñas y balance.
+export const crearPedidoMedida = (datos) => postAdmin('/api/admin/pedidos/a-medida', datos)
+
+export const obtenerEnlacePago = (id, enviarEmail = false) =>
+  postAdmin(`/api/admin/pedidos/${encodeURIComponent(id)}/enlace`, { enviar_email: enviarEmail })
+
+export const registrarPagoManual = (id, medio) =>
+  postAdmin(`/api/admin/pedidos/${encodeURIComponent(id)}/pago-manual`, { medio })
+
+export const guardarNumeroSeguimiento = (id, numero) =>
+  patchAdmin(`/api/admin/pedidos/${encodeURIComponent(id)}/seguimiento`, { numero })
+
+export const obtenerClientesAdmin = () => pedirAdmin('/api/admin/clientes')
+
+export const obtenerZonasAdmin = () => pedirAdmin('/api/admin/envios')
+
+export const guardarZonasAdmin = (zonas) =>
+  pedirAdmin('/api/admin/envios', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ zonas }),
+  })
+
+export const obtenerResenasAdmin = () => pedirAdmin('/api/admin/resenas')
+
+export const cambiarEstadoResena = (id, estado) =>
+  patchAdmin(`/api/admin/resenas/${encodeURIComponent(id)}/estado`, { estado })
+
+export const obtenerBalance = (desde, hasta) =>
+  pedirAdmin(`/api/admin/balance?${new URLSearchParams({ desde, hasta })}`)

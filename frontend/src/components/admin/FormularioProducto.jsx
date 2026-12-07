@@ -3,6 +3,7 @@ import ListaDesplegable from '../comunes/ListaDesplegable.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerCategorias } from '../../services/api.js'
 import textos from '../../data/textos.js'
+import textosCompra from '../../data/textosCompra.js'
 import {
   BORRADOR_VACIO,
   borradorDesdeProducto,
@@ -11,6 +12,7 @@ import {
 } from '../../utils/formularioProducto.js'
 
 const etiquetas = textos.panel.formulario
+const etiquetasStock = textosCompra.panel.stock
 
 const CLASE_CAMPO =
   'min-h-11 w-full rounded-marca border border-gris-claro bg-white px-3 text-grafito focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta'
@@ -30,7 +32,9 @@ const mensajeDeError = (error) =>
 
 const ID_FORMULARIO = 'formulario-producto'
 
-const FormularioProducto = ({ producto = null, guardar, onCancelar, antesDeBotones = null }) => {
+// stockPorVariante: el producto tiene stock por color y talle; el total se
+// calcula solo y el campo Stock queda de solo lectura.
+const FormularioProducto = ({ producto = null, guardar, onCancelar, antesDeBotones = null, stockPorVariante = false, stockTotal = null }) => {
   const titulo = producto ? etiquetas.editar : etiquetas.agregar
   const categorias = useObtenerDatos(obtenerCategorias)
   const [borrador, setBorrador] = useState(producto ? borradorDesdeProducto(producto) : BORRADOR_VACIO)
@@ -101,7 +105,18 @@ const FormularioProducto = ({ producto = null, guardar, onCancelar, antesDeBoton
             <input type="number" min="0" step="0.01" inputMode="decimal" {...propsDe('precio')} className={CLASE_CAMPO} />
           </Campo>
           <Campo id="producto-stock" etiqueta={etiquetas.stock} aviso={avisos.stock}>
-            <input type="number" min="0" step="1" inputMode="numeric" {...propsDe('stock')} className={CLASE_CAMPO} />
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputMode="numeric"
+              {...propsDe('stock')}
+              {...(stockPorVariante && stockTotal !== null ? { value: String(stockTotal) } : {})}
+              readOnly={stockPorVariante}
+              aria-describedby={stockPorVariante ? 'producto-stock-variantes' : propsDe('stock')['aria-describedby']}
+              className={`${CLASE_CAMPO} ${stockPorVariante ? 'bg-gris-claro!' : ''}`}
+            />
+            {stockPorVariante && <p id="producto-stock-variantes" className="text-sm">{etiquetasStock.porVariante}</p>}
           </Campo>
           <Campo id="producto-talles" etiqueta={etiquetas.talles} aviso={avisos.talles}>
             <input type="text" placeholder={etiquetas.ejemploTalles} {...propsDe('talles')} className={CLASE_CAMPO} />
@@ -122,6 +137,19 @@ const FormularioProducto = ({ producto = null, guardar, onCancelar, antesDeBoton
           />
           {etiquetas.destacado}
         </label>
+        <div className="flex flex-col gap-1">
+          <label className="flex min-h-11 items-center gap-2 text-sm text-grafito">
+            <input
+              type="checkbox"
+              checked={borrador.personalizable}
+              onChange={(evento) => alCambiar('personalizable', evento.target.checked)}
+              aria-describedby="producto-personalizable-ayuda"
+              className="size-5 accent-violeta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
+            />
+            {etiquetasStock.personalizable}
+          </label>
+          <p id="producto-personalizable-ayuda" className="text-sm text-grafito">{etiquetasStock.personalizableAyuda}</p>
+        </div>
       </form>
       {/* Lo que va entre los campos y los botones (las fotos, al editar). Va afuera del
           <form> porque las fotos tienen su propio formulario; el botón Guardar sigue

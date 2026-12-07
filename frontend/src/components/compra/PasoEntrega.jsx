@@ -1,5 +1,5 @@
 import { Store, Truck } from 'lucide-react'
-import Campo from '../comunes/Campo.jsx'
+import DireccionEnvio from './DireccionEnvio.jsx'
 import textosCompra from '../../data/textosCompra.js'
 import { opcionGrande } from '../../utils/clasesTienda.js'
 
@@ -10,7 +10,7 @@ const OPCIONES = [
   { valor: 'envio', titulo: t.envio, ayuda: t.envioAyuda, Icono: Truck },
 ]
 
-const PasoEntrega = ({ entrega, errores, alCambiar }) => (
+const PasoEntrega = ({ entrega, errores, zonas, alCambiar }) => (
   <div className="grid gap-4">
     <fieldset>
       <legend className="sr-only">{t.pasos[1]}</legend>
@@ -31,17 +31,7 @@ const PasoEntrega = ({ entrega, errores, alCambiar }) => (
       </div>
     </fieldset>
     {entrega.tipo === 'envio' && (
-      <Campo
-        id="direccion"
-        etiqueta={t.direccion}
-        ayuda={t.direccionAyuda}
-        autoComplete="street-address"
-        multilinea
-        maxLength={300}
-        value={entrega.direccion}
-        onChange={(evento) => alCambiar({ ...entrega, direccion: evento.target.value })}
-        error={errores.direccion}
-      />
+      <DireccionEnvio entrega={entrega} errores={errores} zonas={zonas} alCambiar={alCambiar} />
     )}
   </div>
 )

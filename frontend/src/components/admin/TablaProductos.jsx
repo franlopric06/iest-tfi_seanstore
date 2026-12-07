@@ -14,6 +14,7 @@ const TablaProductos = ({ productos, cambiandoId = null, alEditar, alCambiarEsta
       etiquetas,
       resultado: edicion.resultadoDe(producto),
       sinCambios: !edicion.hayCambios(producto),
+      stockPorVariante: Boolean(producto.tiene_variantes),
       alCambiar: (campo, valor) => edicion.actualizar(producto, campo, valor),
       alGuardar: () => edicion.guardar(producto),
     })

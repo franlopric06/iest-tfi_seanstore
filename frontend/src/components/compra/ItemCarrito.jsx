@@ -5,7 +5,8 @@ import textosCompra from '../../data/textosCompra.js'
 
 const t = textosCompra.carrito
 
-// Una fila del carrito: foto del producto, miniatura del diseño, variante,
+// Una fila del carrito: miniatura del diseño subido (o la foto del producto si
+// es un diseño del catálogo), variante,
 // cantidad editable y quitar.
 const ItemCarrito = ({ item }) => {
   const { cambiar, quitar } = useCarrito()
@@ -14,11 +15,15 @@ const ItemCarrito = ({ item }) => {
 
   return (
     <li className="grid grid-cols-[4.5rem_1fr] gap-3 rounded-marca bg-white p-3 shadow-tarjeta sm:grid-cols-[5rem_1fr_auto]">
-      <img
-        src={item.disenoUrl}
-        alt={t.disenoDe.replace('{producto}', item.nombre)}
-        className="aspect-square w-full rounded-marca border border-gris-claro object-contain"
-      />
+      {item.disenoUrl || item.foto?.url ? (
+        <img
+          src={item.disenoUrl || item.foto.url}
+          alt={item.disenoUrl ? t.disenoDe.replace('{producto}', item.nombre) : item.foto.alt || item.nombre}
+          className="aspect-square w-full rounded-marca border border-gris-claro object-contain"
+        />
+      ) : (
+        <div aria-hidden="true" className="aspect-square w-full rounded-marca bg-gris-claro" />
+      )}
       <div className="grid content-start gap-1">
         <p className="font-titulos">{item.nombre}</p>
         {variante && <p className="text-sm text-grafito">{variante}</p>}

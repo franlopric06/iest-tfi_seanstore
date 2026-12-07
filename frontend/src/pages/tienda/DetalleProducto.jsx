@@ -10,6 +10,9 @@ import { obtenerProducto } from '../../services/api.js'
 import formatearPrecio from '../../utils/formatearPrecio.js'
 import seoDetalle from '../../utils/seoDetalle.js'
 import textos from '../../data/textos.js'
+import Estrellas from '../../components/resenas/Estrellas.jsx'
+import ResenasProducto from '../../components/resenas/ResenasProducto.jsx'
+import textosCuenta from '../../data/textosCuenta.js'
 
 const EsqueletoDetalle = () => (
   <div
@@ -76,6 +79,15 @@ const DetalleProducto = () => {
         <div className="flex flex-col gap-4">
           <h1 className="font-titulos text-2xl md:text-3xl">{producto.nombre}</h1>
 
+          {producto.resenas_cantidad > 0 && (
+            <a href="#opiniones" className="flex items-center gap-2 self-start text-sm text-grafito underline-offset-4 hover:underline">
+              <Estrellas valor={producto.resenas_promedio} />
+              {producto.resenas_cantidad === 1
+                ? textosCuenta.resenas.una
+                : textosCuenta.resenas.cantidad.replace('{cantidad}', producto.resenas_cantidad)}
+            </a>
+          )}
+
           <p className="flex flex-wrap items-baseline gap-3">
             <span className="font-titulos text-2xl text-magenta">{formatearPrecio(producto.precio)}</span>
             {Number(producto.precio_anterior) > Number(producto.precio) && (
@@ -112,6 +124,7 @@ const DetalleProducto = () => {
         </div>
       </div>
       </section>
+      <ResenasProducto slug={producto.slug} />
     </>
   )
 }

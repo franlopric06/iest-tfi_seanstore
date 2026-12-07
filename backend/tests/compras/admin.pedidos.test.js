@@ -70,13 +70,15 @@ describe("panel · pedidos (RF36)", () => {
   it("al cancelar un pedido pagado devuelve el stock", async () => {
     const respuesta = await patch("cancelado");
     expect(respuesta.status).toBe(200);
-    expect(base.hechas.some((c) => c.sql.includes("SET stock = p.stock + i.cantidad"))).toBe(true);
+    const devolucion = base.hechas.find((c) => c.sql.includes("UPDATE producto_variantes"));
+    expect(devolucion.parametros).toEqual([42, -1]);
   });
 
   it("al marcar pagado un pedido pendiente descuenta el stock y manda la confirmación", async () => {
     usar(pedido("pendiente_pago"));
     await patch("pagado");
-    expect(base.hechas.some((c) => c.sql.includes("SET stock = GREATEST"))).toBe(true);
+    const descuento = base.hechas.find((c) => c.sql.includes("UPDATE producto_variantes"));
+    expect(descuento.parametros).toEqual([42, 1]);
     expect(emailSimulado.mock.calls[0][0].asunto).toBe("¡Recibimos tu pedido SS-0042!");
   });
 

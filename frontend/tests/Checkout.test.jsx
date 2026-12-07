@@ -6,6 +6,17 @@ import { DISENO, guardarCarritoDePrueba, itemGuardado, montar } from './ayudas/c
 const compras = vi.hoisted(() => ({ crearPedido: vi.fn(), procesarPago: vi.fn() }))
 vi.mock('../src/services/compras.js', () => compras)
 
+const cuentas = vi.hoisted(() => ({
+  obtenerZonasEnvio: vi.fn(() =>
+    Promise.resolve([
+      { clave: 'tinogasta', nombre: 'Tinogasta (CP 5340)', costo: 2000 },
+      { clave: 'catamarca', nombre: 'Catamarca', costo: 5500 },
+      { clave: 'salta', nombre: 'Salta', costo: null },
+    ]),
+  ),
+}))
+vi.mock('../src/services/cuentas.js', () => cuentas)
+
 // El Brick real necesita internet: acá se reemplaza por un botón que "paga".
 const sdk = vi.hoisted(() => ({
   initMercadoPago: vi.fn(),
@@ -60,10 +71,20 @@ describe('Checkout en 3 pasos (etapa 2 · RF12, RF13, RF14)', () => {
     await completarDatos(usuario)
     await usuario.click(screen.getByRole('button', { name: /Envío a domicilio/ }))
     await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
-    expect(screen.getByText('Falta la dirección de envío')).toBeInTheDocument()
-    await usuario.type(screen.getByLabelText('Dirección de envío'), 'San Martín 123, Tinogasta')
+    expect(screen.getByText('Falta la calle y el número')).toBeInTheDocument()
+    expect(screen.getByLabelText('Provincia')).toHaveAttribute('aria-invalid', 'true')
+    await usuario.selectOptions(await screen.findByLabelText('Provincia'), 'catamarca')
+    await usuario.type(screen.getByLabelText('Localidad'), 'Tinogasta')
+    await usuario.type(screen.getByLabelText('Código postal'), '5340')
+    await usuario.type(screen.getByLabelText('Calle y número'), 'San Martín 123')
+    // En Tinogasta se usa el costo local, y se suma al total del resumen.
+    expect(screen.getByText('Costo del envío: $ 2.000')).toBeInTheDocument()
+    await usuario.clear(screen.getByLabelText('Código postal'))
+    await usuario.type(screen.getByLabelText('Código postal'), '4750')
+    expect(screen.getByText('Costo del envío: $ 5.500')).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
     expect(screen.getByRole('button', { name: /Pagar al retirar en el local/ })).toBeDisabled()
+    expect(screen.getByText('Pago 100% protegido')).toBeInTheDocument()
   })
 
   it('retiro y pago en el local: crea el pedido sin precios, vacía el carrito y va al resultado', async () => {

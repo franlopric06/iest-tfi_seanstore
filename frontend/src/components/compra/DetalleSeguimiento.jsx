@@ -12,6 +12,12 @@ const DetalleSeguimiento = ({ pedido }) => (
       <p className="font-titulos text-xl">{pedido.codigo}</p>
       <EtiquetaEstado estado={pedido.estado} />
     </div>
+    {pedido.numero_seguimiento && (
+      <p className="rounded-marca bg-gris-claro/60 p-3 text-sm">
+        {t.numeroCorreo} <strong className="select-all">{pedido.numero_seguimiento}</strong>
+        <span className="mt-1 block text-grafito">{t.numeroCorreoAyuda}</span>
+      </p>
+    )}
     {pedido.estado === 'cancelado' ? (
       <p>{t.cancelado}</p>
     ) : (
@@ -30,6 +36,12 @@ const DetalleSeguimiento = ({ pedido }) => (
           </li>
         ))}
       </ul>
+      {Number(pedido.costo_envio) > 0 && (
+        <p className="mt-2 flex justify-between text-sm">
+          <span>{t.envio}</span>
+          <span>{formatearPrecio(pedido.costo_envio)}</span>
+        </p>
+      )}
       <p className="mt-3 flex justify-between font-titulos">
         <span>{t.total}</span>
         <span>{formatearPrecio(pedido.total)}</span>

@@ -11,7 +11,7 @@ const renderizarHeader = (rutaInicial = "/") =>
     <MemoryRouter initialEntries={[rutaInicial]}>
       <Header />
       <Routes>
-        <Route path="/ingresar" element={<h1>Ingresar al panel</h1>} />
+        <Route path="/admin/ingresar" element={<h1>Ingresar al panel</h1>} />
         <Route path="/admin" element={<h1>Panel de administración</h1>} />
       </Routes>
     </MemoryRouter>,
@@ -41,7 +41,7 @@ describe("Header · navegación de administración", () => {
     expect(screen.getByRole("link", { name: "Catálogo" })).toHaveAttribute("href", "/catalogo");
   });
 
-  it("con sesión muestra Panel y salir borra el token y navega a /ingresar", async () => {
+  it("con sesión muestra Panel y salir borra el token y navega a /admin/ingresar", async () => {
     sessionStorage.setItem("seanstore_admin_token", TOKEN);
     const usuario = userEvent.setup();
     renderizarHeader();

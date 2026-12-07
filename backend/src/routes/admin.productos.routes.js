@@ -7,6 +7,7 @@ import {
   listarProductosAdmin,
   obtenerProductoAdmin,
 } from "../controllers/admin.productos.controller.js";
+import { guardarVariantes, obtenerVariantes } from "../controllers/admin.variantes.controller.js";
 
 const adminProductos = Router();
 
@@ -19,5 +20,7 @@ adminProductos.patch(
   editarRapidoProducto,
 );
 adminProductos.patch("/productos/:id/estado", cambiarEstadoProducto);
+adminProductos.get("/productos/:id/variantes", obtenerVariantes);
+adminProductos.put("/productos/:id/variantes", guardarVariantes);
 
 export default adminProductos;

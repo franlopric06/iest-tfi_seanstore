@@ -18,6 +18,11 @@ export default function requiereAdmin(req, res, next) {
 
   try {
     const carga = jwt.verify(coincidencia[1], secreto, { algorithms: ["HS256"] });
+    // Los clientes también tienen token (etapa 2): nunca abren el panel.
+    if (carga.rol === "cliente") {
+      res.status(401).json(ERROR_AUTENTICACION);
+      return;
+    }
     req.administrador = {
       id: carga.sub,
       email: carga.email,

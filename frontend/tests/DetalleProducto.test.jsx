@@ -353,8 +353,8 @@ describe('Detalle · volver al catálogo y cambio de producto', () => {
   })
 })
 
-describe('Detalle · "No tengo diseño" por WhatsApp (R1, R2, R7, R9, R11; etapa 2 RF07)', () => {
-  const elegirSinDiseno = () => fireEvent.click(screen.getByRole('button', { name: /No tengo diseño/ }))
+describe('Detalle · consulta por WhatsApp (R1, R2, R7, R9, R11; etapa 2 RF07)', () => {
+  const elegirSinDiseno = () => fireEvent.click(screen.getByRole('button', { name: /Consultanos/ }))
 
   beforeEach(() => {
     vi.stubEnv('VITE_WHATSAPP', '543837123456')
@@ -452,7 +452,7 @@ describe('Detalle · "No tengo diseño" por WhatsApp (R1, R2, R7, R9, R11; etapa
       'false',
     )
     expect(screen.getByRole('button', { name: 'M' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: /No tengo diseño/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: /Consultanos/ })).toHaveAttribute('aria-expanded', 'false')
     elegirSinDiseno()
     expect(screen.getByRole('button', { name: 'Pedir por WhatsApp' })).toBeDisabled()
     expect(screen.getByLabelText('Cantidad')).toHaveValue(1)

@@ -79,20 +79,22 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('redirige de /admin a /ingresar cuando no hay sesión', async () => {
+  it('redirige de /admin a /admin/ingresar cuando no hay sesión', async () => {
     window.history.replaceState(null, '', '/admin')
     render(<App />)
 
     expect(await screen.findByRole('heading', { name: 'Ingresar al panel' })).toBeInTheDocument()
   })
 
-  it('redirige de /ingresar al panel cuando ya hay sesión', async () => {
+  it('redirige de /admin/ingresar al panel cuando ya hay sesión', async () => {
     sessionStorage.setItem('seanstore_admin_token', 'jwt-de-prueba')
-    window.history.replaceState(null, '', '/ingresar')
+    window.history.replaceState(null, '', '/admin/ingresar')
     render(<App />)
 
+     // El panel se carga aparte y ahora es más grande: en compus más lentas tarda
+    // más de 1 segundo, así que se le da hasta 5.
     expect(
-      await screen.findByRole('heading', { name: 'Panel de administración' }),
+      await screen.findByRole('heading', { name: 'Panel de administración' }, { timeout: 5000 }),
     ).toBeInTheDocument()
   })
 })

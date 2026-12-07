@@ -9,12 +9,16 @@ import { BOTON_PRIMARIO } from '../../utils/clasesTienda.js'
 
 const t = textosCompra
 
-// Camino "Tengo mi diseño": subir la imagen, una nota opcional y agregar al carrito.
-const AgregarAlCarrito = ({ producto, seleccion, faltaVariante }) => {
+// Agrega el producto al carrito. Un producto personalizable pide subir el
+// diseño y deja una nota; un producto con diseño del catálogo se agrega directo.
+const AgregarAlCarrito = ({ producto, seleccion, faltaVariante, conDiseno }) => {
   const { agregar } = useCarrito()
   const [diseno, setDiseno] = useState(null)
   const [nota, setNota] = useState('')
   const [agregado, setAgregado] = useState(false)
+
+  const faltaDiseno = conDiseno && !diseno
+  const deshabilitado = faltaDiseno || faltaVariante || seleccion.sinStockElegido
 
   const alAgregar = () => {
     agregar({
@@ -22,41 +26,45 @@ const AgregarAlCarrito = ({ producto, seleccion, faltaVariante }) => {
       nombre: producto.nombre,
       precio: Number(producto.precio),
       foto: producto.fotos?.[0] ?? producto.foto ?? null,
-      stock: Number(producto.stock),
+      stock: Number(seleccion.stockElegido ?? producto.stock),
       talle: seleccion.talle,
       color: seleccion.color,
       cantidad: seleccion.cantidad,
-      disenoUrl: diseno.url,
-      disenoNombre: diseno.nombre,
-      nota: nota.trim(),
+      disenoUrl: conDiseno ? diseno.url : null,
+      disenoNombre: conDiseno ? diseno.nombre : null,
+      nota: conDiseno ? nota.trim() : '',
     })
     setAgregado(true)
   }
 
   return (
     <div className="grid gap-4">
-      <SubirDiseno
-        diseno={diseno}
-        alSubir={(nuevo) => {
-          setDiseno(nuevo)
-          setAgregado(false)
-        }}
-      />
-      <Campo
-        id="nota-diseno"
-        etiqueta={t.diseno.nota}
-        ayuda={t.diseno.notaAyuda}
-        multilinea
-        maxLength={500}
-        value={nota}
-        onChange={(evento) => setNota(evento.target.value)}
-      />
+      {conDiseno && (
+        <>
+          <SubirDiseno
+            diseno={diseno}
+            alSubir={(nuevo) => {
+              setDiseno(nuevo)
+              setAgregado(false)
+            }}
+          />
+          <Campo
+            id="nota-diseno"
+            etiqueta={t.diseno.nota}
+            ayuda={t.diseno.notaAyuda}
+            multilinea
+            maxLength={500}
+            value={nota}
+            onChange={(evento) => setNota(evento.target.value)}
+          />
+        </>
+      )}
       <div className="grid justify-items-start gap-2">
-        <button type="button" onClick={alAgregar} disabled={!diseno || faltaVariante} className={BOTON_PRIMARIO}>
+        <button type="button" onClick={alAgregar} disabled={deshabilitado} className={BOTON_PRIMARIO}>
           <ShoppingBag aria-hidden="true" className="h-5 w-5" />
           {t.carrito.agregar}
         </button>
-        {!diseno && <p className="text-sm text-grafito">{t.carrito.faltaDiseno}</p>}
+        {faltaDiseno && <p className="text-sm text-grafito">{t.carrito.faltaDiseno}</p>}
         <p role="status" className="text-sm font-bold text-exito">
           {agregado && (
             <>

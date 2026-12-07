@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
+import CampoContrasena from '../../components/cuenta/CampoContrasena.jsx'
 import textos from '../../data/textos.js'
 import { ingresar } from '../../services/api.js'
 
@@ -58,21 +59,15 @@ const Ingresar = () => {
               className="min-h-11 w-full rounded-marca border border-gris-claro px-3 text-violeta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
             />
           </div>
-          <div className="space-y-2">
-            <label htmlFor="contrasena" className="block font-bold text-violeta">
-              {textos.ingresar.contrasena}
-            </label>
-            <input
-              id="contrasena"
-              name="contrasena"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={contrasena}
-              onChange={(evento) => setContrasena(evento.target.value)}
-              className="min-h-11 w-full rounded-marca border border-gris-claro px-3 text-violeta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
-            />
-          </div>
+          <CampoContrasena
+            id="contrasena"
+            name="contrasena"
+            etiqueta={textos.ingresar.contrasena}
+            autoComplete="current-password"
+            required
+            value={contrasena}
+            onChange={(evento) => setContrasena(evento.target.value)}
+          />
           {error && <p role="alert" className="text-sm text-error">{error}</p>}
           <button
             type="submit"

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import PasosCheckout from '../../components/compra/PasosCheckout.jsx'
 import PasoDatos from '../../components/compra/PasoDatos.jsx'
 import PasoEntrega from '../../components/compra/PasoEntrega.jsx'
@@ -9,6 +9,10 @@ import ResumenPedido from '../../components/compra/ResumenPedido.jsx'
 import EstadoVacio from '../../components/comunes/EstadoVacio.jsx'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import useCarrito from '../../hooks/useCarrito.js'
+import useCuenta from '../../hooks/useCuenta.js'
+import useObtenerDatos from '../../hooks/useObtenerDatos.js'
+import { obtenerZonasEnvio } from '../../services/cuentas.js'
+import { costoEnvio } from '../../utils/envio.js'
 import { crearPedido } from '../../services/compras.js'
 import { itemsParaPedido } from '../../utils/carrito.js'
 import { guardarUltimoPedido } from '../../utils/ultimoPedido.js'
@@ -18,15 +22,34 @@ import textosCompra from '../../data/textosCompra.js'
 
 const t = textosCompra.checkout
 
+// Arriba de "Tus datos": invita a ingresar o avisa con qué cuenta compra.
+const AvisoCuenta = ({ usuario }) =>
+  usuario ? (
+    <p className="rounded-marca bg-exito/10 p-3 text-sm text-exito">{t.conCuenta.replace('{email}', usuario.email)}</p>
+  ) : (
+    <p className="rounded-marca bg-gris-claro/60 p-3 text-sm">
+      {t.cuentaPregunta}{' '}
+      <Link to="/ingresar?volver=/checkout" className="font-bold text-magenta underline-offset-4 hover:underline">{t.cuentaIngresar}</Link>{' '}
+      {t.cuentaBeneficio}
+    </p>
+  )
+
 // Checkout en 3 pasos (RF12): tus datos → entrega → pago, con el resumen
 // siempre a la vista. El pedido se crea en el servidor al confirmar; si es con
 // Mercado Pago, recién ahí aparece el Brick para pagar.
 const Checkout = () => {
   const navegar = useNavigate()
   const { items, subtotal, vaciar } = useCarrito()
+  const { usuario } = useCuenta()
+  const zonas = useObtenerDatos(obtenerZonasEnvio)
   const [paso, setPaso] = useState(1)
-  const [datos, setDatos] = useState({ nombre: '', email: '', telefono: '' })
-  const [entrega, setEntrega] = useState({ tipo: 'retiro', direccion: '' })
+  // Con cuenta, los datos se completan solos (se pueden cambiar igual).
+  const [datos, setDatos] = useState({
+    nombre: usuario?.nombre ?? '',
+    email: usuario?.email ?? '',
+    telefono: usuario?.telefono ?? '',
+  })
+  const [entrega, setEntrega] = useState({ tipo: 'retiro', direccion: '', provincia: '', localidad: '', codigoPostal: '' })
   const [metodo, setMetodo] = useState(null)
   const [errores, setErrores] = useState({})
   const [pedido, setPedido] = useState(null)
@@ -70,6 +93,9 @@ const Checkout = () => {
         telefono: datos.telefono,
         tipo_entrega: entrega.tipo,
         direccion_envio: entrega.tipo === 'envio' ? entrega.direccion : null,
+        ...(entrega.tipo === 'envio'
+          ? { provincia: entrega.provincia, localidad: entrega.localidad, codigo_postal: entrega.codigoPostal }
+          : {}),
         metodo_pago: metodo,
         items: itemsParaPedido(items),
       })
@@ -120,8 +146,13 @@ const Checkout = () => {
               }}
               className="grid gap-5"
             >
-              {paso === 1 && <PasoDatos datos={datos} errores={errores} alCambiar={setDatos} />}
-              {paso === 2 && <PasoEntrega entrega={entrega} errores={errores} alCambiar={cambiarEntrega} />}
+              {paso === 1 && (
+                <>
+                  <AvisoCuenta usuario={usuario} />
+                  <PasoDatos datos={datos} errores={errores} alCambiar={setDatos} />
+                </>
+              )}
+              {paso === 2 && <PasoEntrega entrega={entrega} errores={errores} zonas={zonas.datos} alCambiar={cambiarEntrega} />}
               {paso === 3 && <PasoPago metodo={metodo} tipoEntrega={entrega.tipo} alCambiar={setMetodo} />}
               {errorGeneral && (
                 <p role="alert" className="text-sm font-bold text-error">
@@ -141,7 +172,16 @@ const Checkout = () => {
             </form>
           )}
         </div>
-        <ResumenPedido items={items} subtotal={pedido ? Number(pedido.total) : subtotal} tipoEntrega={entrega.tipo} />
+        <ResumenPedido
+          items={items}
+          subtotal={pedido ? Number(pedido.subtotal ?? subtotal) : subtotal}
+          tipoEntrega={entrega.tipo}
+          envio={
+            pedido
+              ? { costo: Number(pedido.costo_envio ?? 0), aCoordinar: Boolean(pedido.envio_a_coordinar) }
+              : costoEnvio(zonas.datos, entrega.provincia, entrega.codigoPostal)
+          }
+        />
       </div>
     </section>
   )

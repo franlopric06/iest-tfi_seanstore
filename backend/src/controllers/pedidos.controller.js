@@ -27,7 +27,8 @@ export const crear = async (req, res, next) => {
       return;
     }
 
-    const { pedido, items } = await crearPedido(datos);
+    // Con la sesión de cliente iniciada, el pedido queda en "Mis pedidos".
+    const { pedido, items } = await crearPedido({ ...datos, usuario_id: req.cliente?.id ?? null });
 
     let preferenciaId = null;
     if (pedido.metodo_pago === "mercadopago") {
@@ -47,6 +48,9 @@ export const crear = async (req, res, next) => {
       email: pedido.email,
       estado: pedido.estado,
       metodo_pago: pedido.metodo_pago,
+      subtotal: pedido.subtotal,
+      costo_envio: pedido.costo_envio,
+      envio_a_coordinar: pedido.envio_a_coordinar,
       total: pedido.total,
       preferencia_id: preferenciaId,
     });
@@ -57,6 +61,7 @@ export const crear = async (req, res, next) => {
 
 const SQL_SEGUIMIENTO = `
   SELECT p.codigo, p.estado, p.tipo_entrega, p.metodo_pago, p.total, p.creado_en,
+         p.costo_envio, p.envio_a_coordinar, p.numero_seguimiento,
     (SELECT json_agg(json_build_object(
         'nombre', i.nombre_producto, 'cantidad', i.cantidad, 'talle', i.talle,
         'color', i.color, 'precio_unitario', i.precio_unitario) ORDER BY i.id)

@@ -53,10 +53,25 @@ const tablaItems = (items) => {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px">${filas}</table>`;
 };
 
-const textoEntrega = (pedido) =>
-  pedido.tipo_entrega === "envio"
-    ? `Envío a domicilio: ${escapar(pedido.direccion_envio)}. El costo del envío te lo confirmamos por WhatsApp.`
-    : "Retiro en el local, en Tinogasta. Te avisamos cuando esté listo.";
+// Dirección completa del envío (calle, localidad, provincia y código postal).
+export const direccionCompleta = (pedido) =>
+  [pedido.direccion_envio, pedido.localidad, pedido.provincia, pedido.codigo_postal && `CP ${pedido.codigo_postal}`]
+    .filter(Boolean)
+    .join(", ");
+
+const textoEntrega = (pedido) => {
+  if (pedido.tipo_entrega !== "envio") return "Retiro en el local, en Tinogasta. Te avisamos cuando esté listo.";
+  const costo = pedido.envio_a_coordinar
+    ? "El costo del envío te lo confirmamos por WhatsApp."
+    : `Envío: ${pesos(pedido.costo_envio)}.`;
+  return `Envío a domicilio: ${escapar(direccionCompleta(pedido))}. ${costo}`;
+};
+
+const PAGOS = {
+  en_local: "Pagás cuando retirás el pedido en el local.",
+  mercadopago: "El pago con Mercado Pago está confirmado.",
+  manual: "Registramos tu pago.",
+};
 
 export const emailConfirmacion = (pedido, items) => ({
   asunto: `¡Recibimos tu pedido ${pedido.codigo}!`,
@@ -64,7 +79,7 @@ export const emailConfirmacion = (pedido, items) => ({
     `¡Gracias, ${escapar(pedido.nombre_cliente)}! Recibimos tu pedido ${escapar(pedido.codigo)}`,
     `${tablaItems(items)}
 <p style="font-size:17px;text-align:right;margin:12px 0"><strong>Total: ${pesos(pedido.total)}</strong></p>
-<p>${pedido.metodo_pago === "en_local" ? "Pagás cuando retirás el pedido en el local." : "El pago con Mercado Pago está confirmado."}</p>
+<p>${PAGOS[pedido.metodo_pago] ?? PAGOS.mercadopago}</p>
 <p>${textoEntrega(pedido)}</p>
 ${boton("Seguir mi pedido", enlaceSeguimiento(pedido))}`,
   ),
@@ -91,9 +106,14 @@ export const emailCambioEstado = (pedido, estado) => {
         ? "Tu pedido está terminado. En breve lo despachamos."
         : "Tu pedido está terminado. Ya podés pasar a retirarlo por el local."
       : texto;
+  // Con el número de seguimiento del correo, el cliente sigue el paquete.
+  const seguimiento =
+    estado === "enviado" && pedido.numero_seguimiento
+      ? `<p>Número de seguimiento del correo: <strong>${escapar(pedido.numero_seguimiento)}</strong></p>`
+      : "";
   return {
     asunto: `${asunto} (${pedido.codigo})`,
-    html: marco(asunto, `<p>${detalle}</p>${boton("Ver mi pedido", enlaceSeguimiento(pedido))}`),
+    html: marco(asunto, `<p>${detalle}</p>${seguimiento}${boton("Ver mi pedido", enlaceSeguimiento(pedido))}`),
   };
 };
 
@@ -105,5 +125,40 @@ export const emailArrepentimiento = (tramite) => ({
 <strong>${escapar(tramite.pedido_codigo)}</strong>.</p>
 <p>Guardá el código de trámite <strong>${escapar(tramite.codigo)}</strong>. Te vamos a escribir a este
 email con los próximos pasos.</p>`,
+  ),
+});
+
+// Cuentas de clientes (etapa 2, RF20-RF22).
+export const emailBienvenida = (usuario) => ({
+  asunto: "¡Bienvenido/a a Sean's Store!",
+  html: marco(
+    `¡Hola, ${escapar(usuario.nombre)}!`,
+    `<p>Tu cuenta ya está creada. Desde <strong>Mi cuenta</strong> ves todos tus pedidos y, cuando
+recibas tus productos, podés dejar tu opinión.</p>
+${boton("Ir a la tienda", `${sitio()}/catalogo`)}`,
+  ),
+});
+
+export const emailRecuperar = (usuario, enlace) => ({
+  asunto: "Cambiá tu contraseña de Sean's Store",
+  html: marco(
+    "Cambiá tu contraseña",
+    `<p>Hola, ${escapar(usuario.nombre)}. Pediste cambiar la contraseña de tu cuenta.</p>
+${boton("Elegir una contraseña nueva", enlace)}
+<p style="font-size:13px;color:#5A5566">El enlace sirve una sola vez y vence en 1 hora. Si no lo pediste vos, ignorá este email: tu contraseña sigue igual.</p>`,
+  ),
+});
+
+// Pedido a medida: el negocio lo arma después de hablar por WhatsApp y el
+// cliente lo ve y lo paga desde este enlace.
+export const emailLinkPago = (pedido, items, enlace) => ({
+  asunto: `Tu pedido ${pedido.codigo} está listo para pagar`,
+  html: marco(
+    `${escapar(pedido.nombre_cliente)}, tu pedido está listo para pagar`,
+    `<p>Armamos tu pedido <strong>${escapar(pedido.codigo)}</strong> con lo que charlamos. Revisalo y pagalo de forma segura con Mercado Pago:</p>
+${tablaItems(items)}
+${Number(pedido.costo_envio) > 0 ? `<p style="text-align:right;margin:8px 0">Envío: ${pesos(pedido.costo_envio)}</p>` : ""}
+<p style="font-size:17px;text-align:right;margin:12px 0"><strong>Total: ${pesos(pedido.total)}</strong></p>
+${boton("Ver y pagar mi pedido", enlace)}`,
   ),
 });

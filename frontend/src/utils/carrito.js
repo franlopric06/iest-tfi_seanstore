@@ -6,6 +6,7 @@ const CLAVE = 'seanstore-carrito'
 export const CANTIDAD_MAXIMA = 500
 
 // Dos productos iguales con distinto diseño, talle o color son ítems distintos.
+// Los productos con diseño del catálogo no llevan disenoUrl (etapa 2).
 export const crearIdItem = ({ slug, talle, color, disenoUrl }) =>
   [slug, talle ?? '', color ?? '', disenoUrl ?? ''].join('|')
 
@@ -44,13 +45,14 @@ export const itemsParaPedido = (items) =>
     cantidad,
     talle: talle || null,
     color: color || null,
-    diseno_url: disenoUrl,
+    diseno_url: disenoUrl || null,
     nota: nota || null,
   }))
 
 const esItemValido = (item) =>
   item && typeof item.id === 'string' && typeof item.slug === 'string' &&
-  Number.isInteger(item.cantidad) && item.cantidad > 0 && typeof item.disenoUrl === 'string'
+  Number.isInteger(item.cantidad) && item.cantidad > 0 &&
+  (item.disenoUrl === null || item.disenoUrl === undefined || typeof item.disenoUrl === 'string')
 
 // localStorage puede no estar (modo privado, permisos): nunca rompe la página.
 export const leerCarrito = () => {

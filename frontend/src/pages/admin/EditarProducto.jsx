@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Cargando from '../../components/comunes/Cargando.jsx'
@@ -5,6 +6,7 @@ import MensajeError from '../../components/comunes/MensajeError.jsx'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import FormularioProducto from '../../components/admin/FormularioProducto.jsx'
 import FotosProducto from '../../components/admin/FotosProducto.jsx'
+import StockVariantes from '../../components/admin/StockVariantes.jsx'
 import useAvisoTemporal from '../../hooks/useAvisoTemporal.js'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { crearProducto, editarProducto, obtenerProductoAdmin } from '../../services/api.js'
@@ -39,6 +41,8 @@ const PantallaProducto = ({ id }) => {
   }
 
   const [aviso] = useAvisoTemporal(ubicacion.state?.aviso ?? null)
+  // Total que devuelve la grilla de stock al guardarla (null: todavía no se guardó).
+  const [stockGrilla, setStockGrilla] = useState(null)
 
   const contenido = () => {
     // Justo después de crear se cambia el id de la dirección: hasta que llegan los
@@ -53,7 +57,16 @@ const PantallaProducto = ({ id }) => {
         producto={producto}
         guardar={guardar}
         onCancelar={() => navegar('/admin')}
-        antesDeBotones={producto && <FotosProducto producto={producto} />}
+        stockPorVariante={Boolean(producto?.tiene_variantes) || stockGrilla !== null}
+        stockTotal={stockGrilla}
+        antesDeBotones={
+          producto && (
+            <>
+              <StockVariantes producto={producto} alGuardar={setStockGrilla} />
+              <FotosProducto producto={producto} />
+            </>
+          )
+        }
       />
     )
   }

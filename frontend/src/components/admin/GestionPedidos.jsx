@@ -8,6 +8,9 @@ import { obtenerPedidosAdmin } from '../../services/compras.js'
 import formatearPrecio from '../../utils/formatearPrecio.js'
 import { CAMPO } from '../../utils/clasesTienda.js'
 import textosCompra from '../../data/textosCompra.js'
+import textosPanelTienda from '../../data/textosPanelTienda.js'
+import { Plus } from 'lucide-react'
+import { BOTON_PRIMARIO } from '../../utils/clasesTienda.js'
 
 const t = textosCompra.panel.pedidos
 const fecha = (valor) =>
@@ -21,6 +24,7 @@ const GestionPedidos = () => {
 
   return (
     <div className="grid gap-4 pt-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="grid max-w-xs gap-1">
         <label htmlFor="filtro-estado-pedidos" className="font-bold">{t.filtro}</label>
         <select id="filtro-estado-pedidos" value={estado} onChange={(evento) => setEstado(evento.target.value)} className={CAMPO}>
@@ -29,6 +33,11 @@ const GestionPedidos = () => {
             <option key={valor} value={valor}>{texto}</option>
           ))}
         </select>
+      </div>
+      <Link to="/admin/pedidos/nuevo" className={BOTON_PRIMARIO}>
+        <Plus aria-hidden="true" size={18} />
+        {textosPanelTienda.pedidos.nuevo}
+      </Link>
       </div>
       {cargando ? (
         <Cargando etiqueta={t.cargando} cantidad={3} />
@@ -49,7 +58,14 @@ const GestionPedidos = () => {
             <tbody>
               {pedidos.map((pedido) => (
                 <tr key={pedido.id} className="border-b border-gris-claro">
-                  <td className="py-2 pr-3 font-titulos">{pedido.codigo}</td>
+                  <td className="py-2 pr-3 font-titulos">
+                    {pedido.codigo}
+                    {pedido.origen === 'a_medida' && (
+                      <span className="ml-2 rounded-marca bg-amarillo px-2 py-0.5 font-sans text-xs font-extrabold text-violeta">
+                        {textosPanelTienda.pedidos.aMedida}
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2 pr-3">{fecha(pedido.creado_en)}</td>
                   <td className="py-2 pr-3">{pedido.nombre_cliente}</td>
                   <td className="py-2 pr-3">{t[pedido.tipo_entrega]}</td>

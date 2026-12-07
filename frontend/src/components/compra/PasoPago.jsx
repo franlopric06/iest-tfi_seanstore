@@ -1,6 +1,7 @@
 import { CreditCard, Wallet } from 'lucide-react'
 import textosCompra from '../../data/textosCompra.js'
 import { opcionGrande } from '../../utils/clasesTienda.js'
+import CajaConfianza from '../confianza/CajaConfianza.jsx'
 
 const t = textosCompra.checkout
 
@@ -17,6 +18,7 @@ const PasoPago = ({ metodo, tipoEntrega, alCambiar }) => {
     },
   ]
   return (
+    <div className="grid gap-4">
     <fieldset>
       <legend className="sr-only">{t.pasos[2]}</legend>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -36,6 +38,8 @@ const PasoPago = ({ metodo, tipoEntrega, alCambiar }) => {
         ))}
       </div>
     </fieldset>
+    <CajaConfianza />
+    </div>
   )
 }
 

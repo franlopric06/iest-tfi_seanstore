@@ -4,6 +4,7 @@ import textosCompra from '../data/textosCompra.js'
 // cliente: el servidor vuelve a validar todo (10-SEGURIDAD.md).
 const e = textosCompra.checkout.errores
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const CODIGO_POSTAL = /^[A-Za-z]?\d{4}[A-Za-z]{0,3}$/
 
 export const validarDatos = ({ nombre, email, telefono }) => {
   const errores = {}
@@ -14,5 +15,12 @@ export const validarDatos = ({ nombre, email, telefono }) => {
   return errores
 }
 
-export const validarEntrega = ({ tipo, direccion }) =>
-  tipo === 'envio' && String(direccion ?? '').trim().length < 5 ? { direccion: e.direccion } : {}
+export const validarEntrega = ({ tipo, direccion, provincia, localidad, codigoPostal }) => {
+  if (tipo !== 'envio') return {}
+  const errores = {}
+  if (!provincia) errores.provincia = e.provincia
+  if (String(localidad ?? '').trim().length < 2) errores.localidad = e.localidad
+  if (!CODIGO_POSTAL.test(String(codigoPostal ?? '').trim())) errores.codigoPostal = e.codigoPostal
+  if (String(direccion ?? '').trim().length < 5) errores.direccion = e.direccion
+  return errores
+}

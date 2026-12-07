@@ -10,8 +10,23 @@ import { cambiarEstadoPedido, obtenerPedidoAdmin } from '../../services/compras.
 import formatearPrecio from '../../utils/formatearPrecio.js'
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from '../../utils/clasesTienda.js'
 import textosCompra from '../../data/textosCompra.js'
+import textosPanelTienda from '../../data/textosPanelTienda.js'
+import CobrarPedido from '../../components/admin/CobrarPedido.jsx'
+import NumeroSeguimiento from '../../components/admin/NumeroSeguimiento.jsx'
 
 const t = textosCompra.panel.detalle
+const tp = textosPanelTienda.detalle
+
+const textoPago = (pedido) => {
+  if (pedido.metodo_pago === 'en_local') return t.pagoLocal
+  if (pedido.metodo_pago === 'manual') return tp.pagoManual.replace('{medio}', textosPanelTienda.medios[pedido.medio_pago_manual] ?? '')
+  return pedido.mp_pago_id ? t.pagoMP.replace('{id}', pedido.mp_pago_id) : t.pagoMPPendiente
+}
+
+const direccion = (pedido) =>
+  [pedido.direccion_envio, pedido.localidad, pedido.provincia, pedido.codigo_postal && `CP ${pedido.codigo_postal}`]
+    .filter(Boolean)
+    .join(', ')
 
 // /admin/pedidos/:id (RF36): cliente, entrega, ítems con los diseños para
 // descargar y los botones para pasar al siguiente estado (manda el email).
@@ -63,29 +78,46 @@ const DetallePedido = () => {
         </div>
         <div className="rounded-marca bg-white p-4 shadow-tarjeta">
           <h2 className="mb-2 text-lg">{t.entrega}</h2>
-          <p>{pedido.tipo_entrega === 'envio' ? t.envio.replace('{direccion}', pedido.direccion_envio) : t.retiro}</p>
+          <p>{pedido.tipo_entrega === 'envio' ? t.envio.replace('{direccion}', direccion(pedido)) : t.retiro}</p>
+          {pedido.tipo_entrega === 'envio' && (
+            <p className="mt-1 text-sm text-grafito">
+              {pedido.envio_a_coordinar ? tp.envioCoordinar : tp.envio.replace('{costo}', formatearPrecio(pedido.costo_envio))}
+            </p>
+          )}
         </div>
         <div className="rounded-marca bg-white p-4 shadow-tarjeta">
           <h2 className="mb-2 text-lg">{t.pago}</h2>
-          <p>
-            {pedido.metodo_pago === 'en_local'
-              ? t.pagoLocal
-              : pedido.mp_pago_id ? t.pagoMP.replace('{id}', pedido.mp_pago_id) : t.pagoMPPendiente}
-          </p>
+          <p>{textoPago(pedido)}</p>
+          {pedido.origen === 'a_medida' && <p className="mt-1 text-sm text-grafito">{tp.origenMedida}</p>}
           <p className="mt-2 font-titulos">{t.total}: {formatearPrecio(pedido.total)}</p>
         </div>
       </div>
+      {pedido.estado === 'pendiente_pago' && <CobrarPedido
+          pedido={pedido}
+          alRegistrar={() => {
+            setActualizado(null)
+            reintentar()
+          }}
+        />}
+      {pedido.tipo_entrega === 'envio' && pedido.estado !== 'cancelado' && pedido.estado !== 'pendiente_pago' && (
+        <NumeroSeguimiento key={pedido.id} pedido={pedido} />
+      )}
       <h2 className="mb-3 mt-8 text-xl">{t.productos}</h2>
       <ul className="grid gap-3">
         {(pedido.items ?? []).map((item) => (
           <li key={item.id} className="grid grid-cols-[5rem_1fr] gap-4 rounded-marca bg-white p-4 shadow-tarjeta sm:grid-cols-[6rem_1fr_auto]">
-            <img src={item.diseno_url} alt="" className="aspect-square w-full rounded-marca border border-gris-claro object-contain" />
+            {item.diseno_url || item.foto_producto ? (
+              <img src={item.diseno_url || item.foto_producto} alt="" className="aspect-square w-full rounded-marca border border-gris-claro object-contain" />
+            ) : (
+              <div aria-hidden="true" className="aspect-square w-full rounded-marca bg-gris-claro" />
+            )}
             <div>
               <p className="font-titulos">{item.cantidad} × {item.nombre}</p>
               <p className="text-sm text-grafito">{[item.talle && `Talle ${item.talle}`, item.color].filter(Boolean).join(' · ')}</p>
               {item.nota && <p className="mt-1 text-sm"><strong>{t.nota}:</strong> {item.nota}</p>}
               <p className="mt-1 text-sm">{formatearPrecio(item.precio_unitario)} c/u</p>
             </div>
+            {item.diseno_url ? (
             <a
               href={item.diseno_url}
               target="_blank"
@@ -96,6 +128,9 @@ const DetallePedido = () => {
             >
               <Download aria-hidden="true" className="h-4 w-4" />{t.descargar}
             </a>
+            ) : (
+              <p className="col-span-2 text-sm text-grafito sm:col-span-1 sm:self-center">{t.disenoCatalogo}</p>
+            )}
           </li>
         ))}
       </ul>

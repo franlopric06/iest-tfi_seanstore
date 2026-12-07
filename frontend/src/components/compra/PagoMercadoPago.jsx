@@ -5,6 +5,33 @@ import textosCompra from '../../data/textosCompra.js'
 const t = textosCompra.checkout
 let iniciado = false
 
+// Colores y formas de Sean's Store para el formulario de Mercado Pago, así el
+// pago se ve como parte de la tienda (mismos tokens que index.css).
+const ESTILO_BRICK = {
+  theme: 'default',
+  customVariables: {
+    baseColor: '#E5007D',
+    baseColorFirstVariant: '#2B1B4D',
+    baseColorSecondVariant: '#2B1B4D',
+    textPrimaryColor: '#2B1B4D',
+    textSecondaryColor: '#5A5566',
+    buttonTextColor: '#FFFFFF',
+    formBackgroundColor: '#FFFFFF',
+    inputBackgroundColor: '#FFFFFF',
+    outlinePrimaryColor: '#ECEAF0',
+    outlineSecondaryColor: '#5A5566',
+    errorColor: '#C62828',
+    successColor: '#2E7D32',
+    inputFocusedBoxShadow: '0 0 0 2px #E5007D',
+    inputErrorFocusedBoxShadow: '0 0 0 2px #C62828',
+    borderRadiusSmall: '6px',
+    borderRadiusMedium: '10px',
+    borderRadiusLarge: '10px',
+    fontWeightSemiBold: '700',
+    formPadding: '16px',
+  },
+}
+
 // Payment Brick de Mercado Pago (RF14): los datos de la tarjeta van directo a
 // Mercado Pago y acá solo llega un token, que se manda a nuestra API para
 // cobrar el total guardado en la base. El SDK se carga recién en este paso.
@@ -64,6 +91,7 @@ const PagoMercadoPago = ({ pedido, alTerminar }) => {
           payer: { email: pedido.email },
         }}
         customization={{
+          visual: { style: ESTILO_BRICK },
           paymentMethods: {
             creditCard: 'all',
             debitCard: 'all',

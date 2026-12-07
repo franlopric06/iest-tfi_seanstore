@@ -26,15 +26,18 @@ const validarItem = (item, indice) => {
   const color = texto(item.color, { maximo: 30 });
   if (talle === null || color === null) return { error: `${posicion}: el talle o el color no son válidos.` };
 
-  if (!esDisenoNuestro(item.diseno_url)) {
-    return { error: `${posicion}: falta subir tu diseño.` };
+  // El diseño es opcional acá: los productos con diseño propio no lo llevan.
+  // Si el producto es personalizable, el servidor lo exige al crear el pedido.
+  const tieneDiseno = item.diseno_url !== undefined && item.diseno_url !== null && item.diseno_url !== "";
+  if (tieneDiseno && !esDisenoNuestro(item.diseno_url)) {
+    return { error: `${posicion}: el diseño no es válido, subilo de nuevo.` };
   }
 
   const nota = texto(item.nota, { maximo: 500 });
   if (nota === null) return { error: `${posicion}: la nota puede tener hasta 500 caracteres.` };
 
   return {
-    item: { slug, cantidad, talle: talle || null, color: color || null, diseno_url: item.diseno_url, nota: nota || null },
+    item: { slug, cantidad, talle: talle || null, color: color || null, diseno_url: tieneDiseno ? item.diseno_url : null, nota: nota || null },
   };
 };
 
@@ -52,9 +55,19 @@ export const validarPedido = (cuerpo = {}) => {
   if (!["retiro", "envio"].includes(tipoEntrega)) return { error: "Elegí cómo querés recibir tu pedido." };
 
   let direccion = null;
+  let envio = { provincia: null, localidad: null, codigo_postal: null };
   if (tipoEntrega === "envio") {
     direccion = texto(cuerpo.direccion_envio, { minimo: 5, maximo: 300 });
-    if (!direccion) return { error: "Falta la dirección de envío." };
+    if (!direccion) return { error: "Falta la calle y el número." };
+    const provincia = typeof cuerpo.provincia === "string" ? cuerpo.provincia : "";
+    if (!/^[a-z-]{2,40}$/.test(provincia)) return { error: "Elegí la provincia." };
+    const localidad = texto(cuerpo.localidad, { minimo: 2, maximo: 80 });
+    if (!localidad) return { error: "Falta la localidad." };
+    const codigoPostal = texto(cuerpo.codigo_postal, { minimo: 4, maximo: 10 });
+    if (!codigoPostal || !/^[A-Za-z]?\d{4}[A-Za-z]{0,3}$/.test(codigoPostal)) {
+      return { error: "Revisá el código postal (por ejemplo, 5340)." };
+    }
+    envio = { provincia, localidad, codigo_postal: codigoPostal.toUpperCase() };
   }
 
   const metodoPago = cuerpo.metodo_pago;
@@ -84,6 +97,7 @@ export const validarPedido = (cuerpo = {}) => {
       telefono: tel,
       tipo_entrega: tipoEntrega,
       direccion_envio: direccion,
+      ...envio,
       metodo_pago: metodoPago,
       items,
     },

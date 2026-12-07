@@ -66,12 +66,18 @@ export const crearPreferencia = (pedido, items) => {
   return pedirMP("/checkout/preferences", {
     metodo: "POST",
     cuerpo: {
-      items: items.map((item) => ({
-        title: item.nombre_producto,
-        quantity: item.cantidad,
-        unit_price: Number(item.precio_unitario),
-        currency_id: "ARS",
-      })),
+      items: [
+        ...items.map((item) => ({
+          title: item.nombre_producto,
+          quantity: item.cantidad,
+          unit_price: Number(item.precio_unitario),
+          currency_id: "ARS",
+        })),
+        // El envío va como un ítem más para que el total coincida con el pedido.
+        ...(Number(pedido.costo_envio) > 0
+          ? [{ title: "Envío a domicilio", quantity: 1, unit_price: Number(pedido.costo_envio), currency_id: "ARS" }]
+          : []),
+      ],
       payer: { email: pedido.email },
       external_reference: pedido.codigo,
       notification_url: urlAvisos(),

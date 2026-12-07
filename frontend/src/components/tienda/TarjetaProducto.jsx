@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import formatearPrecio from '../../utils/formatearPrecio.js'
+import textosCompra from '../../data/textosCompra.js'
+import Estrellas from '../resenas/Estrellas.jsx'
 import { fuentesTarjeta } from '../../utils/miniatura.js'
 import textos from '../../data/textos.js'
 
@@ -57,10 +59,18 @@ const TarjetaProducto = ({ producto, prioridad = false }) => {
           </div>
         )}
         <div className="flex flex-col gap-2.5 p-3 md:p-4">
-          <span className="bg-amarillo px-2 py-0.5 md:px-3 md:py-1 rounded-marca self-start text-violeta text-xs font-extrabold">
-            Personalizable
-          </span>
+          {producto.personalizable && (
+            <span className="bg-amarillo px-2 py-0.5 md:px-3 md:py-1 rounded-marca self-start text-violeta text-xs font-extrabold">
+              {textosCompra.producto.personalizable}
+            </span>
+          )}
           <h3 className="truncate">{producto.nombre}</h3>
+          {producto.resenas_cantidad > 0 && (
+            <p className="flex items-center gap-1 text-xs text-grafito">
+              <Estrellas valor={producto.resenas_promedio} tamano={14} />
+              <span>({producto.resenas_cantidad})</span>
+            </p>
+          )}
           <p className="text-magenta text-lg font-bold md:text-2xl">
             {formatearPrecio(producto.precio)}
           </p>

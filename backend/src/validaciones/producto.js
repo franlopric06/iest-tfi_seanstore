@@ -8,6 +8,7 @@ const CAMPOS_ESPERADOS = new Set([
   "colores",
   "destacado",
   "activo",
+  "personalizable",
 ]);
 
 const LIMITE_NOMBRE = 120;
@@ -91,6 +92,12 @@ const validarListaValores = (nombreLista, minimo = 0) => (datos) => {
   return null;
 };
 
+// Etapa 2: opcional; si viene, tiene que ser true o false.
+const validarPersonalizable = (datos) =>
+  datos.personalizable === undefined || esBooleano(datos.personalizable)
+    ? null
+    : "Indicá si el cliente sube su propio diseño.";
+
 const validadoresPorCampo = {
   nombre: validarNombre,
   categoria_id: validarCategoriaId,
@@ -101,6 +108,7 @@ const validadoresPorCampo = {
   colores: validarListaValores("colores", 1),
   destacado: validarDestacado,
   activo: validarActivo,
+  personalizable: validarPersonalizable,
 };
 
 export const validarProducto = (datos) => {

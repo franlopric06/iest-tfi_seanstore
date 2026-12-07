@@ -146,3 +146,10 @@ export const cambiarFotoTaller = (numero, foto) =>
     method: 'PUT',
     body: formularioFoto(foto),
   })
+
+// Stock por color y talle de un producto (etapa 2).
+export const obtenerVariantes = (id) =>
+  pedirAdmin(`/api/admin/productos/${encodeURIComponent(id)}/variantes`)
+
+export const guardarVariantes = (id, variantes) =>
+  enviarAdmin(`/api/admin/productos/${encodeURIComponent(id)}/variantes`, 'PUT', { variantes })

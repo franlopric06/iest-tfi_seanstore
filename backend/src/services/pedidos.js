@@ -2,6 +2,8 @@ import { transaccion } from "../db/conexion.js";
 import { codigoPedido } from "../utils/codigos.js";
 import { emailCambioEstado, emailConfirmacion, tieneEmailDeEstado } from "./plantillasEmail.js";
 import { enviarEmail } from "./email.js";
+import { claveVariante, descontarStock, devolverStock, leerVariantes } from "./stock.js";
+import { calcularEnvio } from "./envios.js";
 
 // Reglas de negocio de los pedidos (RF11-RF17, RF36). Los controladores solo
 // reciben el pedido HTTP y llaman a estas funciones.
@@ -19,7 +21,7 @@ const aCentavos = (importe) => Math.round(Number(importe) * 100);
 const aPesos = (centavos) => (centavos / 100).toFixed(2);
 
 const SQL_PRODUCTOS = `
-  SELECT id, slug, nombre, precio, stock, talles, colores, activo
+  SELECT id, slug, nombre, precio, stock, talles, colores, activo, personalizable
   FROM productos
   WHERE slug = ANY($1::text[])
   FOR UPDATE
@@ -30,8 +32,10 @@ const SQL_NUEVO_ID = "SELECT nextval(pg_get_serial_sequence('pedidos', 'id')) AS
 const SQL_INSERTAR_PEDIDO = `
   INSERT INTO pedidos
     (id, codigo, nombre_cliente, email, telefono, tipo_entrega, direccion_envio,
-     metodo_pago, subtotal, costo_envio, total, estado)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, $9, $10)
+     metodo_pago, subtotal, costo_envio, total, estado, usuario_id, provincia,
+     localidad, codigo_postal, envio_a_coordinar, pagado_en)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,
+          CASE WHEN $18 THEN NOW() END)
   RETURNING *
 `;
 
@@ -40,22 +44,6 @@ const SQL_INSERTAR_ITEM = `
     (pedido_id, producto_id, nombre_producto, cantidad, talle, color, diseno_url, nota, precio_unitario)
   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
   RETURNING *
-`;
-
-const SQL_DESCONTAR_STOCK = `
-  UPDATE productos p
-  SET stock = GREATEST(p.stock - i.cantidad, 0), vendidos = p.vendidos + i.cantidad
-  FROM (SELECT producto_id, SUM(cantidad)::int AS cantidad FROM pedido_items
-        WHERE pedido_id = $1 GROUP BY producto_id) i
-  WHERE p.id = i.producto_id
-`;
-
-const SQL_DEVOLVER_STOCK = `
-  UPDATE productos p
-  SET stock = p.stock + i.cantidad, vendidos = GREATEST(p.vendidos - i.cantidad, 0)
-  FROM (SELECT producto_id, SUM(cantidad)::int AS cantidad FROM pedido_items
-        WHERE pedido_id = $1 GROUP BY producto_id) i
-  WHERE p.id = i.producto_id
 `;
 
 const SQL_ITEMS = "SELECT * FROM pedido_items WHERE pedido_id = $1 ORDER BY id";
@@ -75,12 +63,14 @@ const elegirOpcion = (opciones, elegida, nombreProducto, queEs) => {
   return elegida;
 };
 
-// Arma los ítems con el precio de la base y revisa que todo se pueda vender.
-const prepararItems = (items, productos) => {
+// Arma los ítems con el precio de la base y revisa que todo se pueda vender:
+// producto activo, con precio, talle y color válidos, diseño si es
+// personalizable y stock suficiente de esa variante (color y talle).
+const prepararItems = (items, productos, { variantes, conVariantes }) => {
   const porSlug = new Map(productos.map((producto) => [producto.slug, producto]));
-  const cantidadPorProducto = new Map();
+  const pedidoPorStock = new Map();
 
-  const preparados = items.map((item) => {
+  return items.map((item) => {
     const producto = porSlug.get(item.slug);
     if (!producto || !producto.activo) {
       throw new ErrorPedido(409, "Uno de los productos de tu carrito ya no está disponible.");
@@ -88,39 +78,57 @@ const prepararItems = (items, productos) => {
     if (producto.precio === null || Number(producto.precio) <= 0) {
       throw new ErrorPedido(409, `${producto.nombre} no tiene precio cargado. Consultalo por WhatsApp.`);
     }
-    const total = (cantidadPorProducto.get(producto.id) ?? 0) + item.cantidad;
-    cantidadPorProducto.set(producto.id, total);
-    if (total > producto.stock) {
-      throw new ErrorPedido(
-        409,
-        producto.stock > 0
-          ? `No hay stock suficiente de ${producto.nombre}: quedan ${producto.stock}.`
-          : `${producto.nombre} se quedó sin stock.`,
-      );
+    if (producto.personalizable && !item.diseno_url) {
+      throw new ErrorPedido(400, `Subí tu diseño para ${producto.nombre}.`);
     }
+
+    const talle = elegirOpcion(producto.talles, item.talle, producto.nombre, "talle");
+    const color = elegirOpcion(producto.colores, item.color, producto.nombre, "color");
+
+    // Con variantes, el stock es el de ese color y talle; si no, el del producto.
+    const usaVariantes = conVariantes.has(producto.id);
+    const clave = usaVariantes ? claveVariante(producto.id, color, talle) : String(producto.id);
+    const disponible = usaVariantes ? (variantes.get(clave) ?? 0) : producto.stock;
+    const pedido = (pedidoPorStock.get(clave) ?? 0) + item.cantidad;
+    pedidoPorStock.set(clave, pedido);
+    if (pedido > disponible) {
+      const detalle = [color, talle && `talle ${talle}`].filter(Boolean).join(", ");
+      const cual = usaVariantes && detalle ? `${producto.nombre} (${detalle})` : producto.nombre;
+      throw new ErrorPedido(409, disponible > 0 ? `No hay stock suficiente de ${cual}: quedan ${disponible}.` : `${cual} se quedó sin stock.`);
+    }
+
     return {
       ...item,
       producto_id: producto.id,
       nombre_producto: producto.nombre,
-      talle: elegirOpcion(producto.talles, item.talle, producto.nombre, "talle"),
-      color: elegirOpcion(producto.colores, item.color, producto.nombre, "color"),
+      talle,
+      color,
+      // Los productos con diseño propio no llevan imagen del cliente.
+      diseno_url: producto.personalizable ? item.diseno_url : null,
       precio_unitario: producto.precio,
     };
   });
-
-  return preparados;
 };
 
 export const crearPedido = (datos) =>
   transaccion(async (q) => {
     const slugs = [...new Set(datos.items.map((item) => item.slug))];
     const { rows: productos } = await q(SQL_PRODUCTOS, [slugs]);
-    const items = prepararItems(datos.items, productos);
+    const stock = await leerVariantes(q, productos.map((producto) => producto.id));
+    const items = prepararItems(datos.items, productos, stock);
 
     const subtotal = items.reduce(
       (suma, item) => suma + aCentavos(item.precio_unitario) * item.cantidad,
       0,
     );
+
+    // Envío: el costo sale de la tabla de zonas que carga el negocio.
+    let envio = { provincia: null, costo: 0, aCoordinar: false };
+    if (datos.tipo_entrega === "envio") {
+      envio = await calcularEnvio(q, { provincia: datos.provincia, codigoPostal: datos.codigo_postal });
+      if (!envio) throw new ErrorPedido(400, "No hacemos envíos a esa zona. Escribinos por WhatsApp.");
+    }
+    const costoEnvio = aCentavos(envio.costo);
 
     const { rows: nuevo } = await q(SQL_NUEVO_ID);
     const id = Number(nuevo[0].id);
@@ -138,7 +146,15 @@ export const crearPedido = (datos) =>
       datos.direccion_envio,
       datos.metodo_pago,
       aPesos(subtotal),
+      aPesos(costoEnvio),
+      aPesos(subtotal + costoEnvio),
       estado,
+      datos.usuario_id ?? null,
+      envio.provincia,
+      datos.localidad ?? null,
+      datos.codigo_postal ?? null,
+      envio.aCoordinar,
+      estado === "pagado",
     ]);
 
     const guardados = [];
@@ -157,7 +173,7 @@ export const crearPedido = (datos) =>
       guardados.push(rows[0]);
     }
 
-    if (estado === "pagado") await q(SQL_DESCONTAR_STOCK, [id]);
+    if (estado === "pagado") await descontarStock(q, id);
 
     return { pedido: pedidos[0], items: guardados };
   });
@@ -185,10 +201,10 @@ export const confirmarPago = async (codigo, pago) => {
     }
 
     const { rows: actualizados } = await q(
-      "UPDATE pedidos SET estado = 'pagado', mp_pago_id = $1 WHERE id = $2 RETURNING *",
+      "UPDATE pedidos SET estado = 'pagado', mp_pago_id = $1, pagado_en = NOW() WHERE id = $2 RETURNING *",
       [String(pago.id), pedido.id],
     );
-    await q(SQL_DESCONTAR_STOCK, [pedido.id]);
+    await descontarStock(q, pedido.id);
     const { rows: items } = await q(SQL_ITEMS, [pedido.id]);
     return { pedido: actualizados[0], items };
   });
@@ -222,16 +238,17 @@ export const cambiarEstado = async (id, nuevo) => {
       throw new ErrorPedido(409, "Este pedido es para retirar en el local, no se envía.");
     }
 
-    if (nuevo === "pagado") await q(SQL_DESCONTAR_STOCK, [id]);
+    if (nuevo === "pagado") await descontarStock(q, id);
     if (nuevo === "cancelado" && DESCONTARON_STOCK.includes(pedido.estado)) {
-      await q(SQL_DEVOLVER_STOCK, [id]);
+      await devolverStock(q, id);
     }
 
     const { rows: actualizados } = await q(
       `UPDATE pedidos SET estado = $1,
-         entregado_en = CASE WHEN $1 = 'entregado' THEN NOW() ELSE entregado_en END
+         entregado_en = CASE WHEN $3 THEN NOW() ELSE entregado_en END,
+         pagado_en = CASE WHEN $4 THEN NOW() ELSE pagado_en END
        WHERE id = $2 RETURNING *`,
-      [nuevo, id],
+      [nuevo, id, nuevo === "entregado", nuevo === "pagado"],
     );
     const { rows: items } = await q(SQL_ITEMS, [id]);
     return { pedido: actualizados[0], items };
@@ -245,4 +262,44 @@ export const cambiarEstado = async (id, nuevo) => {
     await enviarEmail({ para: pedido.email, nombre: pedido.nombre_cliente, asunto, html });
   }
   return resultado;
+};
+
+// Pago cobrado fuera de la página (efectivo, transferencia o un link de
+// Mercado Pago aparte): el negocio lo registra desde el panel. El pedido pasa a
+// "pagado", descuenta el stock y le llega la confirmación al cliente.
+export const MEDIOS_MANUALES = ["efectivo", "transferencia", "mercadopago", "otro"];
+
+export const registrarPagoManual = async (id, medio) => {
+  const resultado = await transaccion(async (q) => {
+    const { rows } = await q("SELECT * FROM pedidos WHERE id = $1 FOR UPDATE", [id]);
+    const pedido = rows[0];
+    if (!pedido) throw new ErrorPedido(404, "No encontramos ese pedido.");
+    if (pedido.estado !== "pendiente_pago") {
+      throw new ErrorPedido(409, "Este pedido ya no está pendiente de pago.");
+    }
+    const { rows: actualizados } = await q(
+      `UPDATE pedidos SET estado = 'pagado', metodo_pago = 'manual', medio_pago_manual = $1,
+         pagado_en = NOW()
+       WHERE id = $2 RETURNING *`,
+      [medio, id],
+    );
+    await descontarStock(q, id);
+    const { rows: items } = await q(SQL_ITEMS, [id]);
+    return { pedido: actualizados[0], items };
+  });
+  await enviarConfirmacion(resultado.pedido, resultado.items);
+  return resultado;
+};
+
+// Número de seguimiento del correo: se carga al despachar y se ve en
+// "Seguí tu pedido" y en el email de "enviado".
+export const guardarSeguimiento = async (id, numero) => {
+  const { rows } = await transaccion((q) =>
+    q("UPDATE pedidos SET numero_seguimiento = $1 WHERE id = $2 AND tipo_entrega = 'envio' RETURNING *", [
+      numero,
+      id,
+    ]),
+  );
+  if (rows.length === 0) throw new ErrorPedido(404, "No encontramos un pedido con envío con ese número.");
+  return rows[0];
 };

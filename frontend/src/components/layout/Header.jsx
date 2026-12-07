@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { LogIn, Menu, X } from 'lucide-react'
+import { LogIn, Menu, UserRound, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import textos from '../../data/textos.js'
 import useSesion from '../../hooks/useSesion.js'
+import useCuenta from '../../hooks/useCuenta.js'
+import textosCuenta from '../../data/textosCuenta.js'
 import EnlaceCarrito from '../compra/EnlaceCarrito.jsx'
 
 const FOCO = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2'
@@ -23,7 +25,21 @@ const claseCelular = (activo = false) =>
 
 // Los enlaces son los mismos en la compu y en el celular; cambia el estilo.
 // NavLink marca la sección actual (estilo y aria-current="page").
-const Enlaces = ({ sesion, alSalir, clase }) => (
+// Sin sesión del panel: "Ingresar" para los clientes, o "Mi cuenta" si ya entró.
+const EnlaceCliente = ({ usuario, clase }) =>
+  usuario ? (
+    <NavLink to="/mi-cuenta" className={({ isActive }) => clase(isActive)}>
+      <UserRound aria-hidden="true" size={18} />
+      {textosCuenta.header.miCuenta}
+    </NavLink>
+  ) : (
+    <NavLink to="/ingresar" className={({ isActive }) => clase(isActive)}>
+      <LogIn aria-hidden="true" size={18} />
+      {textosCuenta.header.ingresar}
+    </NavLink>
+  )
+
+const Enlaces = ({ sesion, usuario, alSalir, clase }) => (
   <>
     <NavLink to="/" end className={({ isActive }) => clase(isActive)}>{textos.header.textoInicio}</NavLink>
     <NavLink to="/catalogo" className={({ isActive }) => clase(isActive)}>{textos.header.enlaceCatalogo}</NavLink>
@@ -33,16 +49,14 @@ const Enlaces = ({ sesion, alSalir, clase }) => (
         <button type="button" onClick={alSalir} className={clase()}>{textos.header.botonSalir}</button>
       </>
     ) : (
-      <NavLink to="/ingresar" className={({ isActive }) => clase(isActive)}>
-        <LogIn aria-hidden="true" size={18} />
-        {textos.header.enlaceIngresar}
-      </NavLink>
+      <EnlaceCliente usuario={usuario} clase={clase} />
     )}
   </>
 )
 
 const Header = () => {
   const { sesion, salir } = useSesion()
+  const { usuario } = useCuenta()
   const navegar = useNavigate()
   const quieto = useReducedMotion()
   const [menuAbierto, setMenuAbierto] = useState(false)
@@ -76,7 +90,7 @@ const Header = () => {
   const cerrarSesion = () => {
     salir()
     setMenuAbierto(false)
-    navegar('/ingresar')
+    navegar('/admin/ingresar')
   }
 
   return (
@@ -90,7 +104,7 @@ const Header = () => {
           <img src="/img/logo-seanstore-negativo.webp" alt={textos.header.altLogo} width="295" height="128" fetchPriority="high" className="h-11 w-auto md:h-16" />
         </Link>
         <nav aria-label={textos.header.navegacion} className="hidden items-center gap-2 md:ml-auto md:flex">
-          <Enlaces sesion={sesion} alSalir={cerrarSesion} clase={claseCompu} />
+          <Enlaces sesion={sesion} usuario={usuario} alSalir={cerrarSesion} clase={claseCompu} />
         </nav>
         <div className="ml-auto flex items-center md:ml-0">
           <EnlaceCarrito />
@@ -133,7 +147,7 @@ const Header = () => {
               className="absolute inset-x-0 top-full overflow-hidden rounded-b-marca border-t border-white/15 bg-violeta shadow-elevada md:hidden"
             >
               <div className="flex flex-col gap-1 p-3">
-                <Enlaces sesion={sesion} alSalir={cerrarSesion} clase={claseCelular} />
+                <Enlaces sesion={sesion} usuario={usuario} alSalir={cerrarSesion} clase={claseCelular} />
               </div>
             </motion.nav>
           </>

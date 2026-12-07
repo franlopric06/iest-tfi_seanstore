@@ -35,7 +35,7 @@ export async function ingresar(req, res, next) {
     }
 
     const token = jwt.sign(
-      { email: administrador.email },
+      { email: administrador.email, rol: "admin" },
       secreto,
       { algorithm: "HS256", subject: String(administrador.id), expiresIn: "2h" },
     );

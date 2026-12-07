@@ -55,6 +55,6 @@ describe('SelectorVariante · cantidad (R1, R8)', () => {
     fireEvent.change(campo, { target: { value: '3' } })
     expect(alCambiarCantidad).not.toHaveBeenCalled()
     fireEvent.blur(campo)
-    expect(alCambiarCantidad).toHaveBeenCalledWith('3')
+    expect(alCambiarCantidad).toHaveBeenCalledWith(3)
   })
 })

@@ -3,7 +3,12 @@ import GestionProductos from '../../components/admin/GestionProductos.jsx'
 import EditorTaller from '../../components/admin/EditorTaller.jsx'
 import GestionPedidos from '../../components/admin/GestionPedidos.jsx'
 import GestionArrepentimientos from '../../components/admin/GestionArrepentimientos.jsx'
+import GestionClientes from '../../components/admin/GestionClientes.jsx'
+import GestionResenas from '../../components/admin/GestionResenas.jsx'
+import GestionEnvios from '../../components/admin/GestionEnvios.jsx'
+import BalanceVentas from '../../components/admin/BalanceVentas.jsx'
 import textosCompra from '../../data/textosCompra.js'
+import textosPanelTienda from '../../data/textosPanelTienda.js'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import textos from '../../data/textos.js'
 
@@ -12,7 +17,11 @@ const Panel = () => {
   const botonesPestanas = useRef([])
   const pestañas = [
     { id: 'pedidos', texto: textosCompra.panel.pedidos.titulo },
+    { id: 'balance', texto: textosPanelTienda.pestanas.balance },
     { id: 'productos', texto: textos.panel.pestañas.productos },
+    { id: 'clientes', texto: textosPanelTienda.pestanas.clientes },
+    { id: 'resenas', texto: textosPanelTienda.pestanas.resenas },
+    { id: 'envios', texto: textosPanelTienda.pestanas.envios },
     { id: 'taller', texto: textos.panel.pestañas.taller },
     { id: 'arrepentimientos', texto: textosCompra.panel.arrepentimientos.titulo },
   ]
@@ -89,6 +98,10 @@ const Panel = () => {
             {pestaña.id === 'productos' && <GestionProductos />}
             {pestaña.id === 'arrepentimientos' && pestanaActiva === 'arrepentimientos' && <GestionArrepentimientos />}
             {pestaña.id === 'taller' && <EditorTaller />}
+            {pestaña.id === 'balance' && pestanaActiva === 'balance' && <BalanceVentas />}
+            {pestaña.id === 'clientes' && pestanaActiva === 'clientes' && <GestionClientes />}
+            {pestaña.id === 'resenas' && pestanaActiva === 'resenas' && <GestionResenas />}
+            {pestaña.id === 'envios' && pestanaActiva === 'envios' && <GestionEnvios />}
           </div>
         ))}
       </div>

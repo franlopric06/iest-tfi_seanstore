@@ -1,0 +1,111 @@
+import { useState } from 'react'
+import { Copy, Mail, MessageCircle } from 'lucide-react'
+import { obtenerEnlacePago, registrarPagoManual } from '../../services/compras.js'
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO } from '../../utils/clasesTienda.js'
+import textosPanelTienda from '../../data/textosPanelTienda.js'
+
+const t = textosPanelTienda.detalle
+const MEDIOS = textosPanelTienda.medios
+
+// Para un pedido que espera el pago: el enlace para que pague en la página
+// (copiar, WhatsApp o email) o registrar que ya pagó por otro medio.
+const CobrarPedido = ({ pedido, alRegistrar }) => {
+  const [enlace, setEnlace] = useState(null)
+  const [medio, setMedio] = useState('transferencia')
+  const [aviso, setAviso] = useState(null)
+  const [ocupado, setOcupado] = useState(false)
+  const telefono = String(pedido.telefono).replace(/\D/g, '')
+
+  const accion = async (trabajo) => {
+    setOcupado(true)
+    setAviso(null)
+    try {
+      await trabajo()
+    } catch (error) {
+      setAviso({ ok: false, texto: error.message })
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  const pedirEnlace = (porEmail = false) =>
+    accion(async () => {
+      const resultado = await obtenerEnlacePago(pedido.id, porEmail)
+      setEnlace(resultado.enlace)
+      if (porEmail) setAviso({ ok: resultado.email_enviado, texto: resultado.email_enviado ? t.emailEnviado : t.emailNoEnviado })
+    })
+
+  const copiar = () =>
+    accion(async () => {
+      await navigator.clipboard.writeText(enlace)
+      setAviso({ ok: true, texto: t.copiado })
+    })
+
+  const registrar = () => {
+    const pregunta = t.confirmarRegistro.replace('{codigo}', pedido.codigo).replace('{medio}', MEDIOS[medio])
+    if (!window.confirm(pregunta)) return
+    accion(async () => {
+      await registrarPagoManual(pedido.id, medio)
+      setAviso({ ok: true, texto: t.registrado })
+      alRegistrar()
+    })
+  }
+
+  const mensaje = enlace
+    ? t.mensajeWhatsApp
+        .replace('{nombre}', pedido.nombre_cliente.split(' ')[0])
+        .replace('{codigo}', pedido.codigo)
+        .replace('{enlace}', enlace)
+    : ''
+
+  return (
+    <section aria-labelledby="titulo-cobrar" className="mt-6 grid gap-4 rounded-marca border-2 border-amarillo bg-white p-4 shadow-tarjeta">
+      <div>
+        <h2 id="titulo-cobrar" className="text-lg">{t.cobrar}</h2>
+        <p className="text-sm text-grafito">{t.cobrarAyuda}</p>
+      </div>
+      {pedido.metodo_pago === 'mercadopago' && (
+        <div className="grid gap-2">
+          <p className="font-bold">{t.enlace}</p>
+          {enlace ? (
+            <>
+              <input readOnly value={enlace} aria-label={t.enlace} onFocus={(evento) => evento.target.select()} className={`${CAMPO} text-sm`} />
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={copiar} disabled={ocupado} className={BOTON_SECUNDARIO}>
+                  <Copy aria-hidden="true" size={16} />{t.copiar}
+                </button>
+                <a href={`https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noopener noreferrer" className={BOTON_SECUNDARIO}>
+                  <MessageCircle aria-hidden="true" size={16} />{t.porWhatsApp}
+                </a>
+                <button type="button" onClick={() => pedirEnlace(true)} disabled={ocupado} className={BOTON_SECUNDARIO}>
+                  <Mail aria-hidden="true" size={16} />{t.porEmail}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button type="button" onClick={() => pedirEnlace(false)} disabled={ocupado} className={`${BOTON_PRIMARIO} justify-self-start`}>
+              {t.generarEnlace}
+            </button>
+          )}
+        </div>
+      )}
+      <div className="grid gap-2 border-t border-gris-claro pt-3">
+        <p className="font-bold">{t.yaPago}</p>
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="grid gap-1">
+            <label htmlFor="medio-pago" className="text-sm">{t.medio}</label>
+            <select id="medio-pago" value={medio} onChange={(evento) => setMedio(evento.target.value)} className={CAMPO}>
+              {Object.entries(MEDIOS).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
+            </select>
+          </div>
+          <button type="button" onClick={registrar} disabled={ocupado} className={BOTON_PRIMARIO}>
+            {ocupado ? t.registrando : t.registrar}
+          </button>
+        </div>
+      </div>
+      <p role="status" className={`text-sm font-bold ${aviso?.ok ? 'text-exito' : 'text-error'}`}>{aviso?.texto}</p>
+    </section>
+  )
+}
+
+export default CobrarPedido

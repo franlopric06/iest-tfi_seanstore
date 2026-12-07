@@ -137,7 +137,7 @@ describe("PATCH /api/admin/productos/:id/edicion-rapida", () => {
     expect(respuesta.body).toEqual(productoActualizado);
     expect(consultaSimulada).toHaveBeenCalledWith(
       expect.stringMatching(
-        /UPDATE productos[\s\S]*SET[\s\S]*precio\s*=\s*\$1[\s\S]*stock\s*=\s*\$2[\s\S]*destacado\s*=\s*\$3[\s\S]*WHERE id\s*=\s*\$4[\s\S]*RETURNING/i,
+        /UPDATE productos[\s\S]*SET[\s\S]*precio\s*=\s*\$1[\s\S]*stock\s*=[\s\S]*ELSE \$2[\s\S]*destacado\s*=\s*\$3[\s\S]*WHERE id\s*=\s*\$4[\s\S]*RETURNING/i,
       ),
       [12500, 6, false, "1"],
     );
@@ -234,7 +234,7 @@ describe("POST /api/admin/productos", () => {
     );
     expect(consultaSimulada).toHaveBeenNthCalledWith(
       4,
-      expect.stringMatching(/INSERT INTO productos[\s\S]*VALUES[\s\S]*\$11/s),
+      expect.stringMatching(/INSERT INTO productos[\s\S]*VALUES[\s\S]*\$12/s),
       [
         "TAZ-003",
         "taza-nueva",
@@ -247,6 +247,7 @@ describe("POST /api/admin/productos", () => {
         ["Blanco"],
         false,
         true,
+        false,
       ],
     );
   });
@@ -313,6 +314,7 @@ describe("POST /api/admin/productos", () => {
       ["Blanco"],
       false,
       true,
+      false,
     ]);
   });
 
@@ -389,6 +391,7 @@ describe("PATCH /api/admin/productos/:id", () => {
       ["Blanco", "Negro"],
       true,
       "13",
+      null,
     ]);
   });
 

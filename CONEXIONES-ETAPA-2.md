@@ -15,6 +15,12 @@ En el SQL Editor de Neon, ejecutá `backend/src/db/esquema-compras.sql`. Crea `p
 
 Para revisar que estén: la consulta del final del archivo tiene que mostrar las tres tablas.
 
+**Después (cambio del 07/12):** ejecutá `backend/src/db/migracion-variantes.sql`, también en el SQL Editor de Neon, **antes de subir el código nuevo**. Agrega el stock por color y talle, renombra las 12 bases a "… personalizada" y crea los 25 productos con diseño del catálogo. Si lo corrés dos veces no duplica nada. Para revisar, corré la consulta que está comentada al final del archivo: tiene que listar 37 productos.
+
+**Y después (tanda del 07/12):** ejecutá `backend/src/db/migracion-tienda-completa.sql`, también antes de subir el código. Crea las cuentas de clientes, las zonas de envío, las reseñas y los campos nuevos de los pedidos. Se puede correr dos veces sin problema.
+
+Después de publicar: en el panel, pestaña **Envíos**, cargá el costo de envío de cada zona que quieras cobrar online. Las que quedan vacías se coordinan por WhatsApp. El panel ahora se abre desde `/admin/ingresar` (el botón "Ingresar" de arriba es para los clientes).
+
 ## 3. Mercado Pago (credenciales de prueba)
 
 1. Entrá a Mercado Pago Developers con la cuenta que vayas a usar y abrí **Tus integraciones**.

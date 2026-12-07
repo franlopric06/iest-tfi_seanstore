@@ -10,6 +10,7 @@ export const BORRADOR_VACIO = {
   talles: '',
   colores: '',
   destacado: false,
+  personalizable: false,
 }
 
 // Convierte "S, M, , L" en ["S", "M", "L"]: corta por comas, saca espacios y vacíos.
@@ -29,6 +30,7 @@ export const borradorDesdeProducto = (producto) => ({
   talles: (producto.talles ?? []).join(', '),
   colores: (producto.colores ?? []).join(', '),
   destacado: Boolean(producto.destacado),
+  personalizable: Boolean(producto.personalizable),
 })
 
 const esPrecioValido = (texto) =>
@@ -61,4 +63,5 @@ export const datosDesdeBorrador = (borrador) => ({
   talles: listaDesdeTexto(borrador.talles),
   colores: listaDesdeTexto(borrador.colores),
   destacado: borrador.destacado,
+  personalizable: borrador.personalizable,
 })

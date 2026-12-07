@@ -32,6 +32,7 @@ describe("formularioProducto", () => {
       talles: "",
       colores: "Blanco, Negro",
       destacado: false,
+      personalizable: false,
     });
   });
 

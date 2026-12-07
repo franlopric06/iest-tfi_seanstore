@@ -14,6 +14,7 @@ const producto = {
   descripcion: 'Taza para sublimación con tu diseño.',
   precio: '12000.00',
   stock: 5,
+  personalizable: true,
   foto: { url: '/img/productos/taza-ceramica.webp', alt: 'Taza de cerámica lista para personalizar', generada_con_ia: true },
 }
 
@@ -27,6 +28,11 @@ const armar = (mostrar) =>
 afterEach(cleanup)
 
 describe('TarjetaProducto · tarjeta de producto', () => {
+  it('etapa 2 · un producto con diseño del catálogo no dice "Personalizable"', () => {
+    armar({ ...producto, personalizable: false })
+    expect(screen.queryByText('Personalizable')).not.toBeInTheDocument()
+  })
+
   it('R5 · muestra la foto principal, "Personalizable", el nombre y enlaza al detalle', () => {
     armar()
 

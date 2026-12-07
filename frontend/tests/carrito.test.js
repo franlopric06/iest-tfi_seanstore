@@ -71,6 +71,12 @@ describe('validarCheckout', () => {
 
   it('pide la dirección solo si es envío', () => {
     expect(validarEntrega({ tipo: 'retiro', direccion: '' })).toEqual({})
-    expect(validarEntrega({ tipo: 'envio', direccion: '' })).toEqual({ direccion: 'Falta la dirección de envío' })
+    expect(validarEntrega({ tipo: 'envio', direccion: '' })).toEqual({
+      provincia: 'Elegí tu provincia',
+      localidad: 'Falta la localidad',
+      codigoPostal: 'Revisá el código postal',
+      direccion: 'Falta la calle y el número',
+    })
+    expect(validarEntrega({ tipo: 'envio', direccion: 'San Martín 123', provincia: 'catamarca', localidad: 'Tinogasta', codigoPostal: 'K5340' })).toEqual({})
   })
 })

@@ -1,10 +1,13 @@
 import { BOTON_ACCION_PRINCIPAL } from '../../utils/clasesBotones.js'
+import textosCompra from '../../data/textosCompra.js'
 
 const crearControlesEdicionRapida = ({
   borrador,
   etiquetas,
   resultado,
   sinCambios = false,
+  // Con stock por color y talle, el total se cambia desde la pantalla del producto.
+  stockPorVariante = false,
   alCambiar,
   alGuardar,
 }) => [
@@ -30,8 +33,10 @@ const crearControlesEdicionRapida = ({
       step="1"
       required
       value={borrador.stock}
+      readOnly={stockPorVariante}
+      title={stockPorVariante ? textosCompra.panel.stock.porVariante : undefined}
       onChange={(evento) => alCambiar('stock', evento.target.value)}
-      className="min-h-11 w-full rounded-marca border border-gris-claro px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
+      className={`min-h-11 w-full rounded-marca border border-gris-claro px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta ${stockPorVariante ? 'bg-gris-claro!' : ''}`}
     />
   </label>,
   <label key="destacado" className="flex min-h-11 items-center gap-2 text-sm text-grafito">

@@ -83,6 +83,44 @@ describe("POST /api/pedidos (RF12, RF16, RF17)", () => {
     expect(respuesta.status).toBe(409);
   });
 
+  it("un producto personalizable exige el diseño subido", async () => {
+    const respuesta = await request(app)
+      .post("/api/pedidos")
+      .send(pedidoValido({ items: [{ slug: "taza-ceramica", cantidad: 1, color: "Negro" }] }));
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body.error).toBe("Subí tu diseño para Taza de cerámica.");
+  });
+
+  it("un producto con diseño propio se compra sin subir nada y no guarda diseño aunque llegue uno", async () => {
+    await request(app)
+      .post("/api/pedidos")
+      .send(pedidoValido({ items: [{ slug: "remera", cantidad: 1, talle: "M", diseno_url: pedidoValido().items[0].diseno_url }] }));
+    const item = base.hechas.find((c) => c.sql.includes("INSERT INTO pedido_items"));
+    expect(item.parametros[6]).toBeNull();
+  });
+
+  it("con variantes revisa el stock de ese color y talle", async () => {
+    base = baseSimulada({ variantes: [
+      { producto_id: 2, color: "Blanco", talle: "M", stock: 1 },
+      { producto_id: 2, color: "Blanco", talle: "S", stock: 9 },
+    ] });
+    consultaSimulada.mockImplementation(base.responder);
+    const respuesta = await request(app)
+      .post("/api/pedidos")
+      .send(pedidoValido({ items: [{ slug: "remera", cantidad: 2, talle: "M" }] }));
+    expect(respuesta.status).toBe(409);
+    expect(respuesta.body.error).toBe("No hay stock suficiente de Remera (Blanco, talle M): quedan 1.");
+  });
+
+  it("con variantes, una combinación sin cargar cuenta como sin stock", async () => {
+    base = baseSimulada({ variantes: [{ producto_id: 2, color: "Blanco", talle: "S", stock: 9 }] });
+    consultaSimulada.mockImplementation(base.responder);
+    const respuesta = await request(app)
+      .post("/api/pedidos")
+      .send(pedidoValido({ items: [{ slug: "remera", cantidad: 1, talle: "M" }] }));
+    expect(respuesta.body.error).toBe("Remera (Blanco, talle M) se quedó sin stock.");
+  });
+
   it("responde 400 con el mensaje de la validación", async () => {
     const respuesta = await request(app).post("/api/pedidos").send(pedidoValido({ email: "mal" }));
     expect(respuesta.status).toBe(400);
