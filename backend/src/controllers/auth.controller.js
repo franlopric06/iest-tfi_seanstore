@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import { firmarTokenAdmin } from "../utils/tokenAdmin.js";
 import { consulta } from "../db/conexion.js";
 
 const ERROR_CREDENCIALES = { error: "Email o contraseña incorrectos" };
@@ -34,12 +34,7 @@ export async function ingresar(req, res, next) {
       return;
     }
 
-    const token = jwt.sign(
-      { email: administrador.email, rol: "admin" },
-      secreto,
-      { algorithm: "HS256", subject: String(administrador.id), expiresIn: "2h" },
-    );
-    res.json({ token });
+    res.json({ token: firmarTokenAdmin(administrador) });
   } catch (error) {
     next(error);
   }

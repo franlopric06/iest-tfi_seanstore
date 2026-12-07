@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import { createHash, randomBytes } from "node:crypto";
 import { consulta, transaccion } from "../db/conexion.js";
 import { firmarTokenCliente } from "../middleware/requiereCliente.js";
+import { firmarTokenAdmin } from "../utils/tokenAdmin.js";
 import { email as validarEmail } from "../validaciones/comunes.js";
 import { validarContrasenaCliente, validarPerfil, validarRegistro } from "../validaciones/cuenta.js";
 import { enviarEmail } from "../services/email.js";
@@ -62,6 +63,20 @@ export const registrar = async (req, res, next) => {
   }
 };
 
+// El "Ingresar" de la tienda sirve también para el negocio: si el email y la
+// contraseña son los del panel, devuelve la sesión del panel (rol "admin") y
+// la tienda lo lleva al panel. La protección es la contraseña y el límite de
+// intentos, no esconder la dirección.
+const ingresoAdmin = async (correo, contrasena) => {
+  const { rows } = await consulta(
+    "SELECT id, email, contrasena_hash FROM administradores WHERE email = $1 LIMIT 1",
+    [correo],
+  );
+  const administrador = rows[0];
+  if (!administrador || !(await bcrypt.compare(contrasena, administrador.contrasena_hash))) return null;
+  return administrador;
+};
+
 // POST /api/cuentas/ingresar. Compara siempre contra un hash (aunque el email
 // no exista) para no dar pistas de qué emails tienen cuenta.
 export const ingresar = async (req, res, next) => {
@@ -71,6 +86,11 @@ export const ingresar = async (req, res, next) => {
     const contrasena = req.body?.contrasena;
     if (!correo || typeof contrasena !== "string" || !contrasena) {
       res.status(401).json(ERROR_CREDENCIALES);
+      return;
+    }
+    const administrador = await ingresoAdmin(correo, contrasena);
+    if (administrador) {
+      res.json({ rol: "admin", token: firmarTokenAdmin(administrador) });
       return;
     }
     const { rows } = await consulta("SELECT * FROM usuarios WHERE email = $1", [correo]);

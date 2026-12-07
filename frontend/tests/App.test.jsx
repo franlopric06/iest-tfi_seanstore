@@ -79,11 +79,11 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('redirige de /admin a /admin/ingresar cuando no hay sesión', async () => {
+  it('redirige de /admin al Ingresar de la tienda cuando no hay sesión', async () => {
     window.history.replaceState(null, '', '/admin')
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: 'Ingresar al panel' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Ingresá a tu cuenta' })).toBeInTheDocument()
   })
 
   it('redirige de /admin/ingresar al panel cuando ya hay sesión', async () => {
@@ -91,10 +91,8 @@ describe('App', () => {
     window.history.replaceState(null, '', '/admin/ingresar')
     render(<App />)
 
-     // El panel se carga aparte y ahora es más grande: en compus más lentas tarda
-    // más de 1 segundo, así que se le da hasta 5.
     expect(
-      await screen.findByRole('heading', { name: 'Panel de administración' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: 'Panel de administración' }),
     ).toBeInTheDocument()
   })
 })

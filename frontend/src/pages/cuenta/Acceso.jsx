@@ -5,6 +5,7 @@ import Campo from '../../components/comunes/Campo.jsx'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import CampoContrasena from '../../components/cuenta/CampoContrasena.jsx'
 import useCuenta from '../../hooks/useCuenta.js'
+import useSesion from '../../hooks/useSesion.js'
 import { crearCuenta, ingresarCliente } from '../../services/cuentas.js'
 import { mensajeErrorAcceso, validarAcceso } from '../../utils/validarCuenta.js'
 import { BOTON_PRIMARIO } from '../../utils/clasesTienda.js'
@@ -20,6 +21,7 @@ const Acceso = ({ modo }) => {
   const navegar = useNavigate()
   const [parametros] = useSearchParams()
   const { conectado } = useCuenta()
+  const { sesion } = useSesion()
   const destino = destinoSeguro(parametros.get('volver'))
   const [datos, setDatos] = useState({ nombre: '', email: '', telefono: '', contrasena: '', repetir: '' })
   const [errores, setErrores] = useState({})
@@ -28,6 +30,8 @@ const Acceso = ({ modo }) => {
   const crear = modo === 'crear'
   const sufijo = parametros.get('volver') ? `?volver=${encodeURIComponent(destino)}` : ''
 
+  // El negocio con la sesión del panel abierta va directo al panel.
+  if (sesion) return <Navigate to="/admin" replace />
   if (conectado) return <Navigate to={destino} replace />
 
   const cambiar = (campo) => (evento) => {
@@ -51,7 +55,11 @@ const Acceso = ({ modo }) => {
           contrasena: datos.contrasena,
         })
       } else {
-        await ingresarCliente(datos.email.trim(), datos.contrasena)
+        const resultado = await ingresarCliente(datos.email.trim(), datos.contrasena)
+        if (resultado?.admin) {
+          navegar('/admin', { replace: true })
+          return
+        }
       }
       navegar(destino, { replace: true })
     } catch (error) {

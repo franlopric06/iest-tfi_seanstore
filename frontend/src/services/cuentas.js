@@ -1,4 +1,5 @@
 import { pedir } from './api.js'
+import { guardarSesion } from '../utils/sesion.js'
 import {
   actualizarUsuarioCliente,
   borrarSesionCliente,
@@ -29,10 +30,20 @@ const entrar = (resultado) => {
   return resultado.usuario
 }
 
+// El "Ingresar" común también reconoce al negocio: con los datos del panel,
+// el servidor devuelve la sesión del panel en vez de la de cliente.
+const entrarComoCualquiera = (resultado) => {
+  if (resultado.rol === 'admin') {
+    guardarSesion(resultado.token)
+    return { admin: true }
+  }
+  return entrar(resultado)
+}
+
 export const crearCuenta = (datos) => pedir('/api/cuentas/registro', json('POST', datos)).then(entrar)
 
 export const ingresarCliente = (email, contrasena) =>
-  pedir('/api/cuentas/ingresar', json('POST', { email, contrasena })).then(entrar)
+  pedir('/api/cuentas/ingresar', json('POST', { email, contrasena })).then(entrarComoCualquiera)
 
 export const pedirRecuperacion = (email) => pedir('/api/cuentas/recuperar', json('POST', { email }))
 

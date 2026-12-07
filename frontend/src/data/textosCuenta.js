@@ -8,7 +8,7 @@ const textosCuenta = {
     crear: 'Crear cuenta',
     tituloIngresar: 'Ingresá a tu cuenta',
     tituloCrear: 'Creá tu cuenta',
-    bajadaIngresar: '¿Ya compraste con cuenta? Ingresá con tu email y tu contraseña.',
+    bajadaIngresar: 'Ingresá con tu email y tu contraseña.',
     bajadaCrear: 'Es gratis y te lleva un minuto.',
     nombre: 'Nombre y apellido',
     email: 'Email',

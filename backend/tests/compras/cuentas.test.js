@@ -70,6 +70,24 @@ describe("Cuentas de clientes (etapa 2)", () => {
     expect(inexistente.body).toEqual(mal.body);
   });
 
+  it("con el email y la contraseña del panel devuelve la sesión del panel", async () => {
+    const hashPanel = await bcrypt.hash("clave del panel larga", 4);
+    consultaSimulada.mockImplementation(async (sql) =>
+      sql.includes("FROM administradores")
+        ? { rows: [{ id: 1, email: "admin@seanstore.com", contrasena_hash: hashPanel }] }
+        : { rows: [] },
+    );
+    const bien = await request(app).post("/api/cuentas/ingresar").send({ email: "admin@seanstore.com", contrasena: "clave del panel larga" });
+    expect(bien.status).toBe(200);
+    expect(bien.body.rol).toBe("admin");
+    expect(jwt.verify(bien.body.token, SECRETO)).toMatchObject({ rol: "admin", sub: "1" });
+    const panel = await request(app).get("/api/admin/pedidos").set("Authorization", `Bearer ${bien.body.token}`);
+    expect(panel.status).not.toBe(401);
+
+    const mal = await request(app).post("/api/cuentas/ingresar").send({ email: "admin@seanstore.com", contrasena: "otra" });
+    expect(mal.status).toBe(401);
+  });
+
   it("la sesión de cliente no abre el panel y la del panel no es una cuenta de cliente", async () => {
     const alPanel = await request(app).get("/api/admin/pedidos").set("Authorization", tokenCliente());
     const aCuenta = await request(app).get("/api/cuentas/yo").set("Authorization", tokenAdmin());

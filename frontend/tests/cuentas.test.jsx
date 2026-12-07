@@ -17,6 +17,7 @@ const montar = (ruta = '/ingresar') =>
         <Route path="/crear-cuenta" element={<Acceso modo="crear" />} />
         <Route path="/mi-cuenta" element={<h1>Mi cuenta de prueba</h1>} />
         <Route path="/checkout" element={<h1>Checkout de prueba</h1>} />
+        <Route path="/admin" element={<h1>Panel de prueba</h1>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -53,6 +54,16 @@ describe('Cuentas de clientes (etapa 2)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Ingresar' }))
     expect(cuentas.ingresarCliente).toHaveBeenCalledWith('lucia@ejemplo.com', 'una clave larga')
     expect(await screen.findByRole('heading', { name: 'Checkout de prueba' })).toBeInTheDocument()
+  })
+
+  it('con los datos del negocio lleva al panel', async () => {
+    cuentas.ingresarCliente.mockResolvedValue({ admin: true })
+    const usuario = userEvent.setup()
+    montar()
+    await usuario.type(screen.getByLabelText('Email'), 'admin@seanstore.com')
+    await usuario.type(screen.getByLabelText('Contraseña'), 'clave del panel')
+    await usuario.click(screen.getByRole('button', { name: 'Ingresar' }))
+    expect(await screen.findByRole('heading', { name: 'Panel de prueba' })).toBeInTheDocument()
   })
 
   it('no sigue un "volver" a otro sitio', async () => {

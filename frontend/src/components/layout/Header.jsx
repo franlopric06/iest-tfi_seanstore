@@ -90,7 +90,7 @@ const Header = () => {
   const cerrarSesion = () => {
     salir()
     setMenuAbierto(false)
-    navegar('/admin/ingresar')
+    navegar('/ingresar')
   }
 
   return (

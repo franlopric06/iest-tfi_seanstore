@@ -26,7 +26,6 @@ const Recuperar = lazy(() => import('./pages/cuenta/Recuperar.jsx'))
 const Restablecer = lazy(() => import('./pages/cuenta/Restablecer.jsx'))
 const MiCuenta = lazy(() => import('./pages/cuenta/MiCuenta.jsx'))
 const NoEncontrada = lazy(() => import('./pages/tienda/NoEncontrada.jsx'))
-const Ingresar = lazy(() => import('./pages/admin/Ingresar.jsx'))
 const Panel = lazy(() => import('./pages/admin/Panel.jsx'))
 const EditarProducto = lazy(() => import('./pages/admin/EditarProducto.jsx'))
 const DetallePedido = lazy(() => import('./pages/admin/DetallePedido.jsx'))
@@ -62,10 +61,11 @@ function App() {
               <Route path="/recuperar" element={<Recuperar />} />
               <Route path="/restablecer" element={<Restablecer />} />
               <Route path="/mi-cuenta" element={<MiCuenta />} />
-              {/* El negocio entra al panel por su propia dirección. */}
+              {/* El negocio entra por el mismo "Ingresar" de la tienda; esta
+                  dirección vieja sigue funcionando y lleva ahí. */}
               <Route
                 path="/admin/ingresar"
-                element={sesion ? <Navigate to="/admin" replace /> : <Ingresar />}
+                element={<Navigate to={sesion ? '/admin' : '/ingresar'} replace />}
               />
               <Route element={<RutaProtegida />}>
                 <Route path="/admin" element={<Panel />} />

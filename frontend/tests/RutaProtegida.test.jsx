@@ -21,7 +21,7 @@ const renderizarRuta = () =>
   render(
     <MemoryRouter initialEntries={["/admin"]}>
       <Routes>
-        <Route path="/admin/ingresar" element={<h1>Ingresar al panel</h1>} />
+        <Route path="/ingresar" element={<h1>Ingresar al panel</h1>} />
         <Route element={<RutaProtegida />}>
           <Route path="/admin" element={<h1>Panel protegido</h1>} />
         </Route>
@@ -30,7 +30,7 @@ const renderizarRuta = () =>
   );
 
 describe("RutaProtegida", () => {
-  it("redirige a /admin/ingresar cuando no hay sesión", () => {
+  it("redirige a /ingresar cuando no hay sesión", () => {
     sesionMock.actual = null;
     renderizarRuta();
 
