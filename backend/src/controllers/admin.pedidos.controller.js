@@ -1,0 +1,88 @@
+import { consulta } from "../db/conexion.js";
+import { cambiarEstado, ErrorPedido, SIGUIENTES_ESTADOS } from "../services/pedidos.js";
+
+// Pedidos en el panel (RF36): lista con filtro por estado, detalle con los
+// diseños para descargar y cambio de estado (que manda el email).
+
+const ESTADOS = Object.keys(SIGUIENTES_ESTADOS);
+const esId = (id) => /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
+
+// Arriba los que hay que producir: pagados primero, después en producción, etc.
+const SQL_LISTAR = `
+  SELECT p.id, p.codigo, p.nombre_cliente, p.email, p.telefono, p.tipo_entrega,
+         p.metodo_pago, p.total, p.estado, p.creado_en,
+         (SELECT COALESCE(SUM(i.cantidad), 0)::int FROM pedido_items i WHERE i.pedido_id = p.id) AS unidades
+  FROM pedidos p
+  WHERE ($1::text IS NULL OR p.estado = $1)
+  ORDER BY CASE p.estado
+      WHEN 'pagado' THEN 1 WHEN 'en_produccion' THEN 2 WHEN 'listo' THEN 3
+      WHEN 'pendiente_pago' THEN 4 WHEN 'enviado' THEN 5 ELSE 6 END,
+    p.creado_en DESC
+  LIMIT 200
+`;
+
+export const listar = async (req, res, next) => {
+  try {
+    const estado = req.query.estado || null;
+    if (estado && !ESTADOS.includes(estado)) {
+      res.status(400).json({ error: "Estado inválido." });
+      return;
+    }
+    const { rows } = await consulta(SQL_LISTAR, [estado]);
+    res.json(rows);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const SQL_DETALLE = `
+  SELECT p.*,
+    (SELECT COALESCE(json_agg(json_build_object(
+        'id', i.id, 'nombre', i.nombre_producto, 'cantidad', i.cantidad, 'talle', i.talle,
+        'color', i.color, 'diseno_url', i.diseno_url, 'nota', i.nota,
+        'precio_unitario', i.precio_unitario) ORDER BY i.id), '[]'::json)
+     FROM pedido_items i WHERE i.pedido_id = p.id) AS items
+  FROM pedidos p WHERE p.id = $1
+`;
+
+const conSiguientes = (pedido) => ({
+  ...pedido,
+  siguientes_estados: SIGUIENTES_ESTADOS[pedido.estado].filter(
+    (estado) => estado !== "enviado" || pedido.tipo_entrega === "envio",
+  ),
+});
+
+export const detalle = async (req, res, next) => {
+  try {
+    if (!esId(req.params.id)) {
+      res.status(400).json({ error: "Pedido inválido." });
+      return;
+    }
+    const { rows } = await consulta(SQL_DETALLE, [Number(req.params.id)]);
+    if (rows.length === 0) {
+      res.status(404).json({ error: "No encontramos ese pedido." });
+      return;
+    }
+    res.json(conSiguientes(rows[0]));
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const actualizarEstado = async (req, res, next) => {
+  try {
+    const { estado } = req.body ?? {};
+    if (!esId(req.params.id) || !ESTADOS.includes(estado)) {
+      res.status(400).json({ error: "Datos inválidos." });
+      return;
+    }
+    const { pedido } = await cambiarEstado(Number(req.params.id), estado);
+    res.json(conSiguientes(pedido));
+  } catch (error) {
+    if (error instanceof ErrorPedido) {
+      res.status(error.status).json({ error: error.message });
+      return;
+    }
+    next(error);
+  }
+};

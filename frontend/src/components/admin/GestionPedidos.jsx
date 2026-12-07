@@ -1,0 +1,78 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import Cargando from '../comunes/Cargando.jsx'
+import MensajeError from '../comunes/MensajeError.jsx'
+import EtiquetaEstado from '../compra/EtiquetaEstado.jsx'
+import useObtenerDatos from '../../hooks/useObtenerDatos.js'
+import { obtenerPedidosAdmin } from '../../services/compras.js'
+import formatearPrecio from '../../utils/formatearPrecio.js'
+import { CAMPO } from '../../utils/clasesTienda.js'
+import textosCompra from '../../data/textosCompra.js'
+
+const t = textosCompra.panel.pedidos
+const fecha = (valor) =>
+  new Date(valor).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+
+// Pestaña Pedidos del panel (RF36): los pagados sin producir quedan arriba
+// (el orden lo da la API) y se puede filtrar por estado.
+const GestionPedidos = () => {
+  const [estado, setEstado] = useState('')
+  const { cargando, datos: pedidos, error, reintentar } = useObtenerDatos(() => obtenerPedidosAdmin(estado), [estado])
+
+  return (
+    <div className="grid gap-4 pt-4">
+      <div className="grid max-w-xs gap-1">
+        <label htmlFor="filtro-estado-pedidos" className="font-bold">{t.filtro}</label>
+        <select id="filtro-estado-pedidos" value={estado} onChange={(evento) => setEstado(evento.target.value)} className={CAMPO}>
+          <option value="">{t.todos}</option>
+          {Object.entries(textosCompra.estados).map(([valor, texto]) => (
+            <option key={valor} value={valor}>{texto}</option>
+          ))}
+        </select>
+      </div>
+      {cargando ? (
+        <Cargando etiqueta={t.cargando} cantidad={3} />
+      ) : error ? (
+        <MensajeError alReintentar={reintentar} />
+      ) : pedidos?.length === 0 ? (
+        <p className="py-6 text-grafito">{t.vacio}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[44rem] text-left text-sm">
+            <thead>
+              <tr className="border-b border-gris-claro">
+                {[t.codigo, t.fecha, t.cliente, t.entrega, t.pago, t.total, t.estado, ''].map((titulo, indice) => (
+                  <th key={indice} scope="col" className="py-2 pr-3">{titulo}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {pedidos.map((pedido) => (
+                <tr key={pedido.id} className="border-b border-gris-claro">
+                  <td className="py-2 pr-3 font-titulos">{pedido.codigo}</td>
+                  <td className="py-2 pr-3">{fecha(pedido.creado_en)}</td>
+                  <td className="py-2 pr-3">{pedido.nombre_cliente}</td>
+                  <td className="py-2 pr-3">{t[pedido.tipo_entrega]}</td>
+                  <td className="py-2 pr-3">{t[pedido.metodo_pago]}</td>
+                  <td className="py-2 pr-3">{formatearPrecio(pedido.total)}</td>
+                  <td className="py-2 pr-3"><EtiquetaEstado estado={pedido.estado} /></td>
+                  <td className="py-2">
+                    <Link
+                      to={`/admin/pedidos/${pedido.id}`}
+                      aria-label={t.verAccesible.replace('{codigo}', pedido.codigo)}
+                      className="inline-flex min-h-11 items-center rounded-marca px-3 font-bold text-magenta underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
+                    >
+                      {t.ver}
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default GestionPedidos

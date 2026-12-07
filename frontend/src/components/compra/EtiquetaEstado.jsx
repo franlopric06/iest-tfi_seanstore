@@ -1,0 +1,20 @@
+import textosCompra from '../../data/textosCompra.js'
+
+// Colores de la etiqueta según 06-DISENO-UI.md ("Estados del pedido").
+const COLORES = {
+  pendiente_pago: 'bg-amarillo text-violeta',
+  pagado: 'bg-violeta text-white',
+  en_produccion: 'bg-violeta text-white',
+  listo: 'bg-violeta text-white',
+  enviado: 'bg-exito text-white',
+  entregado: 'bg-exito text-white',
+  cancelado: 'bg-grafito text-white',
+}
+
+const EtiquetaEstado = ({ estado }) => (
+  <span className={`inline-block rounded-marca px-3 py-1 text-xs font-extrabold ${COLORES[estado] ?? COLORES.cancelado}`}>
+    {textosCompra.estados[estado] ?? estado}
+  </span>
+)
+
+export default EtiquetaEstado

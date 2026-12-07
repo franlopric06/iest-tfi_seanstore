@@ -1,0 +1,87 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import { baseSimulada } from "../ayudas/pedidos.js";
+
+const { consultaSimulada, emailSimulado } = vi.hoisted(() => ({ consultaSimulada: vi.fn(), emailSimulado: vi.fn() }));
+
+vi.mock("../../src/db/conexion.js", () => ({
+  consulta: consultaSimulada,
+  transaccion: (trabajo) => trabajo(consultaSimulada),
+}));
+vi.mock("../../src/services/email.js", () => ({ enviarEmail: emailSimulado }));
+
+vi.stubEnv("JWT_SECRET", "secreto-de-prueba-largo");
+const { default: app } = await import("../../src/app.js");
+const TOKEN = jwt.sign({ email: "admin@seanstore.com" }, "secreto-de-prueba-largo", { algorithm: "HS256", subject: "1" });
+
+const pedido = (estado, tipo = "retiro") => ({ id: 42, codigo: "SS-0042", email: "lucia@ejemplo.com", nombre_cliente: "Lucía", total: "24000.00", estado, tipo_entrega: tipo, metodo_pago: "mercadopago" });
+
+let base;
+const usar = (p) => {
+  base = baseSimulada({ pedido: p });
+  consultaSimulada.mockReset().mockImplementation(base.responder);
+};
+
+beforeEach(() => {
+  usar(pedido("pagado"));
+  emailSimulado.mockReset().mockResolvedValue(true);
+});
+
+const patch = (estado, id = 42) =>
+  request(app).patch(`/api/admin/pedidos/${id}/estado`).set("Authorization", `Bearer ${TOKEN}`).send({ estado });
+
+describe("panel · pedidos (RF36)", () => {
+  it("sin sesión responde 401", async () => {
+    expect((await request(app).get("/api/admin/pedidos")).status).toBe(401);
+  });
+
+  it("lista los pedidos y filtra por estado con un parámetro", async () => {
+    consultaSimulada.mockResolvedValue({ rows: [{ codigo: "SS-0042" }] });
+    const respuesta = await request(app).get("/api/admin/pedidos?estado=pagado").set("Authorization", `Bearer ${TOKEN}`);
+    expect(respuesta.status).toBe(200);
+    expect(consultaSimulada.mock.calls[0][1]).toEqual(["pagado"]);
+  });
+
+  it("rechaza un estado inventado en el filtro", async () => {
+    const respuesta = await request(app).get("/api/admin/pedidos?estado=robado").set("Authorization", `Bearer ${TOKEN}`);
+    expect(respuesta.status).toBe(400);
+  });
+
+  it("pasa un pedido pagado a en producción y manda el email", async () => {
+    const respuesta = await patch("en_produccion");
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body.estado).toBe("en_produccion");
+    expect(emailSimulado.mock.calls[0][0].asunto).toBe("Tu pedido está en producción (SS-0042)");
+  });
+
+  it("no deja saltar a un estado que no corresponde", async () => {
+    usar(pedido("pendiente_pago"));
+    const respuesta = await patch("entregado");
+    expect(respuesta.status).toBe(409);
+  });
+
+  it("no deja marcar como enviado un pedido para retirar", async () => {
+    usar(pedido("listo", "retiro"));
+    const respuesta = await patch("enviado");
+    expect(respuesta.status).toBe(409);
+  });
+
+  it("al cancelar un pedido pagado devuelve el stock", async () => {
+    const respuesta = await patch("cancelado");
+    expect(respuesta.status).toBe(200);
+    expect(base.hechas.some((c) => c.sql.includes("SET stock = p.stock + i.cantidad"))).toBe(true);
+  });
+
+  it("al marcar pagado un pedido pendiente descuenta el stock y manda la confirmación", async () => {
+    usar(pedido("pendiente_pago"));
+    await patch("pagado");
+    expect(base.hechas.some((c) => c.sql.includes("SET stock = GREATEST"))).toBe(true);
+    expect(emailSimulado.mock.calls[0][0].asunto).toBe("¡Recibimos tu pedido SS-0042!");
+  });
+
+  it("da 404 si el pedido no existe", async () => {
+    usar(null);
+    expect((await patch("listo")).status).toBe(404);
+  });
+});

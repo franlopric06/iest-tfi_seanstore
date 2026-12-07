@@ -2,12 +2,12 @@
 
 Sean's Store es un negocio de **sublimación y productos personalizados** (tazas, termos, remeras, buzos, camperas, gorras, canilleras y más) de Tinogasta, Catamarca, con local físico y atención por WhatsApp. Este repositorio es su **tienda online**, desarrollada con agentes de IA siguiendo el ciclo **Spec-Driven Development (SDD)**.
 
-## Primera etapa: leé `ETAPA-1.md`
+## Etapa actual: leé `ETAPA-2.md`
 
-La carpeta `docs/` describe **la tienda completa**. **`ETAPA-1.md`** dice **qué se construye ahora** (la entrega del TFI, 28/10/2026): catálogo, pedido por WhatsApp, asistente y un panel chico, con datos de demostración.
+La carpeta `docs/` describe **la tienda completa**. **`ETAPA-1.md`** fue la entrega del TFI (catálogo, pedido por WhatsApp, asistente y panel). **`ETAPA-2.md`** dice **qué se construye ahora** (diciembre de 2026): la compra online completa con carrito, checkout, Mercado Pago, emails, pedidos en el panel, legales y arrepentimiento.
 
-- Leé `docs/` para entender el proyecto, pero **construí solo lo que dice `ETAPA-1.md`**.
-- **Si algo de `docs/` choca con `ETAPA-1.md`, manda `ETAPA-1.md`.** No corrijas ni preguntes por esas diferencias: `docs/` describe la tienda terminada y está bien que tenga más cosas.
+- Leé `docs/` para entender el proyecto, pero **construí solo lo que dicen `ETAPA-1.md` y `ETAPA-2.md`**.
+- **Si algo de `docs/` choca con `ETAPA-2.md`, manda `ETAPA-2.md`** (y después `ETAPA-1.md`). No corrijas ni preguntes por esas diferencias: `docs/` describe la tienda terminada y está bien que tenga más cosas.
 
 **Stack:** React + Vite + Tailwind CSS v4 + Motion · Node.js + Express · PostgreSQL (Neon) · Vitest · Vercel
 **Repositorio:** GitHub (`iest-tfi_seanstore`)
@@ -15,7 +15,7 @@ La carpeta `docs/` describe **la tienda completa**. **`ETAPA-1.md`** dice **qué
 ## Al empezar cada conversación
 
 1. Leé `memory.md`: etapa actual, próxima tarea y decisiones.
-2. Leé `ETAPA-1.md` y `docs/CONSTITUCION.md` (sus 8 principios mandan sobre todo lo demás).
+2. Leé `ETAPA-2.md`, `ETAPA-1.md` y `docs/CONSTITUCION.md` (sus 8 principios mandan sobre todo lo demás).
 3. Leé los archivos que necesite la tarea (tabla de abajo). **Abrilos de verdad con la herramienta de lectura**: nunca respondas sobre un archivo sin haberlo leído en esta conversación. Si te piden un dato de un archivo, citá el texto exacto.
 4. Antes de modificar archivos, explicá qué vas a hacer y en qué archivos, y esperá el "ok".
 5. Hacé **solo lo que se pidió en el mensaje**. Si ves algo más para corregir, mencionalo al final en una línea, pero no lo hagas.
@@ -26,7 +26,9 @@ Una tarea, una conversación. Lo que haya que recordar va a `memory.md`, no al c
 
 | Archivo | Para qué sirve |
 | --- | --- |
-| `ETAPA-1.md` | **Qué se construye ahora** (manda sobre `docs/` si algo choca) |
+| `ETAPA-2.md` | **Qué se construye ahora** (manda sobre `ETAPA-1.md` y `docs/` si algo choca) |
+| `ETAPA-1.md` | Lo que se construyó en la primera etapa (el TFI) |
+| `CONEXIONES-ETAPA-2.md` | Cómo conectar la base, Mercado Pago, Brevo y las variables de la etapa 2 |
 | `docs/CONSTITUCION.md` | Los 8 principios que no se negocian |
 | `memory.md` | Estado actual, próxima tarea, decisiones y problemas resueltos |
 | `DESIGN.md` | Diseño aprobado: secciones del inicio, animaciones y prototipos de `diseno/` |
@@ -90,7 +92,7 @@ No se salta ninguna fase y no se escribe código antes de que el estudiante apru
 
 ### Honestidad
 
-- **Nunca** inventar reseñas, testimonios ni contadores de ventas. Los precios, el stock y las descripciones son los **datos de demostración** de `ETAPA-1.md`; no se inventan otros.
+- **Nunca** inventar reseñas, testimonios ni contadores de ventas. Los precios, el stock y las descripciones son los **datos de demostración** de `ETAPA-1.md`; no se inventan otros. Tampoco se inventan dirección, horarios, CUIT ni medidas de talles: van en `null` hasta que el negocio los pase.
 - Toda imagen o video hecho con IA se muestra con la leyenda «Generado con IA».
 
 ### Usuarios y seguridad
@@ -110,7 +112,7 @@ No se salta ninguna fase y no se escribe código antes de que el estudiante apru
 
 - Usar `/init` ni reescribir completos `AGENTS.md`, `CLAUDE.md`, `memory.md`, `DESIGN.md` o la constitución: solo se editan las partes que cambian.
 - Hacer `git push`, borrar archivos o instalar dependencias que no estén en `03-TECNOLOGIAS.md` sin preguntar.
-- Construir funciones que no estén en `ETAPA-1.md`.
+- Construir funciones que no estén en `ETAPA-1.md` o `ETAPA-2.md`.
 - Deformar, recolorear o redibujar el logo (usar los archivos de `marca/`).
 - Usar `dangerouslySetInnerHTML` o guardar datos personales en `localStorage`.
 

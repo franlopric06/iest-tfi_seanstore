@@ -2,7 +2,7 @@ import { borrarSesion, guardarSesion, obtenerSesion } from '../utils/sesion.js'
 
 const URL_BASE = import.meta.env.VITE_API_URL
 
-const pedir = async (ruta, opciones) => {
+export const pedir = async (ruta, opciones) => {
   let respuesta
 
   try {
@@ -93,6 +93,12 @@ export const obtenerProductos = (opciones = {}) => {
   }
   if (opciones.destacados) {
     parametros.set("destacados", "1")
+  }
+  if (opciones.buscar) {
+    parametros.set("buscar", opciones.buscar)
+  }
+  if (opciones.orden) {
+    parametros.set("orden", opciones.orden)
   }
 
   const consulta = parametros.toString()

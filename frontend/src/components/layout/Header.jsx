@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import textos from '../../data/textos.js'
 import useSesion from '../../hooks/useSesion.js'
+import EnlaceCarrito from '../compra/EnlaceCarrito.jsx'
 
 const FOCO = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2'
 
@@ -88,9 +89,12 @@ const Header = () => {
         >
           <img src="/img/logo-seanstore-negativo.webp" alt={textos.header.altLogo} width="295" height="128" fetchPriority="high" className="h-11 w-auto md:h-16" />
         </Link>
-        <nav aria-label={textos.header.navegacion} className="hidden items-center gap-2 md:flex">
+        <nav aria-label={textos.header.navegacion} className="hidden items-center gap-2 md:ml-auto md:flex">
           <Enlaces sesion={sesion} alSalir={cerrarSesion} clase={claseCompu} />
         </nav>
+        <div className="ml-auto flex items-center md:ml-0">
+          <EnlaceCarrito />
+        </div>
         <button
           type="button"
           aria-expanded={menuAbierto}

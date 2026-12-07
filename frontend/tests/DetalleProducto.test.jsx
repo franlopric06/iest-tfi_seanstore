@@ -353,7 +353,9 @@ describe('Detalle · volver al catálogo y cambio de producto', () => {
   })
 })
 
-describe('Detalle · pedido por WhatsApp (R1, R2, R7, R9, R11)', () => {
+describe('Detalle · "No tengo diseño" por WhatsApp (R1, R2, R7, R9, R11; etapa 2 RF07)', () => {
+  const elegirSinDiseno = () => fireEvent.click(screen.getByRole('button', { name: /No tengo diseño/ }))
+
   beforeEach(() => {
     vi.stubEnv('VITE_WHATSAPP', '543837123456')
   })
@@ -368,6 +370,7 @@ describe('Detalle · pedido por WhatsApp (R1, R2, R7, R9, R11)', () => {
     armar()
 
     await esperarTitulo()
+    elegirSinDiseno()
     const boton = screen.getByRole('button', { name: 'Pedir por WhatsApp' })
     expect(boton).toBeDisabled()
     const avisoColor = screen.getByText('Elegí un color para continuar')
@@ -389,12 +392,14 @@ describe('Detalle · pedido por WhatsApp (R1, R2, R7, R9, R11)', () => {
     armar()
 
     await esperarTitulo()
+    elegirSinDiseno()
     fireEvent.click(screen.getByRole('button', { name: 'Negro' }))
     fireEvent.click(screen.getByRole('button', { name: 'M' }))
+    fireEvent.change(screen.getByLabelText('Contanos tu idea (opcional)'), { target: { value: 'Una foto de mi perro' } })
     fireEvent.click(screen.getByRole('button', { name: 'Pedir por WhatsApp' }))
 
     const mensaje =
-      'Hola! Quiero pedir: Remera, color Negro, talle M, cantidad 1. ¿Cómo seguimos?'
+      'Hola! Quiero pedir: Remera, color Negro, talle M, cantidad 1. ¿Cómo seguimos?\nMi idea: Una foto de mi perro'
     expect(abrir).toHaveBeenCalledWith(
       `https://wa.me/543837123456?text=${encodeURIComponent(mensaje)}`,
       '_blank',
@@ -411,6 +416,7 @@ describe('Detalle · pedido por WhatsApp (R1, R2, R7, R9, R11)', () => {
     armar()
 
     await esperarTitulo()
+    elegirSinDiseno()
     expect(screen.getByRole('button', { name: 'Blanco' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -446,6 +452,8 @@ describe('Detalle · pedido por WhatsApp (R1, R2, R7, R9, R11)', () => {
       'false',
     )
     expect(screen.getByRole('button', { name: 'M' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: /No tengo diseño/ })).toHaveAttribute('aria-pressed', 'false')
+    elegirSinDiseno()
     expect(screen.getByRole('button', { name: 'Pedir por WhatsApp' })).toBeDisabled()
     expect(screen.getByLabelText('Cantidad')).toHaveValue(1)
   })

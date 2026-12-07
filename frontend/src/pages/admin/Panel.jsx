@@ -1,15 +1,20 @@
 import { useRef, useState } from 'react'
 import GestionProductos from '../../components/admin/GestionProductos.jsx'
 import EditorTaller from '../../components/admin/EditorTaller.jsx'
+import GestionPedidos from '../../components/admin/GestionPedidos.jsx'
+import GestionArrepentimientos from '../../components/admin/GestionArrepentimientos.jsx'
+import textosCompra from '../../data/textosCompra.js'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import textos from '../../data/textos.js'
 
 const Panel = () => {
-  const [pestanaActiva, setPestanaActiva] = useState('productos')
+  const [pestanaActiva, setPestanaActiva] = useState('pedidos')
   const botonesPestanas = useRef([])
   const pestañas = [
+    { id: 'pedidos', texto: textosCompra.panel.pedidos.titulo },
     { id: 'productos', texto: textos.panel.pestañas.productos },
     { id: 'taller', texto: textos.panel.pestañas.taller },
+    { id: 'arrepentimientos', texto: textosCompra.panel.arrepentimientos.titulo },
   ]
 
   const moverPestana = (evento, indiceActual) => {
@@ -80,7 +85,9 @@ const Panel = () => {
             tabIndex={0}
             hidden={pestanaActiva !== pestaña.id}
           >
+            {pestaña.id === 'pedidos' && pestanaActiva === 'pedidos' && <GestionPedidos />}
             {pestaña.id === 'productos' && <GestionProductos />}
+            {pestaña.id === 'arrepentimientos' && pestanaActiva === 'arrepentimientos' && <GestionArrepentimientos />}
             {pestaña.id === 'taller' && <EditorTaller />}
           </div>
         ))}

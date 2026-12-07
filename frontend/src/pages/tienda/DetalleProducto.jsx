@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import GaleriaFotos from '../../components/tienda/GaleriaFotos.jsx'
-import PedidoWhatsApp from '../../components/tienda/PedidoWhatsApp.jsx'
+import CompraProducto from '../../components/compra/CompraProducto.jsx'
+import GuiaTalles from '../../components/compra/GuiaTalles.jsx'
 import MensajeError from '../../components/comunes/MensajeError.jsx'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import NoEncontrada from './NoEncontrada.jsx'
@@ -75,8 +76,11 @@ const DetalleProducto = () => {
         <div className="flex flex-col gap-4">
           <h1 className="font-titulos text-2xl md:text-3xl">{producto.nombre}</h1>
 
-          <p className="font-titulos text-2xl text-magenta">
-            {formatearPrecio(producto.precio)}
+          <p className="flex flex-wrap items-baseline gap-3">
+            <span className="font-titulos text-2xl text-magenta">{formatearPrecio(producto.precio)}</span>
+            {Number(producto.precio_anterior) > Number(producto.precio) && (
+              <s className="text-base text-grafito">{formatearPrecio(producto.precio_anterior)}</s>
+            )}
           </p>
 
           {producto.stock === 0 && (
@@ -95,7 +99,9 @@ const DetalleProducto = () => {
             <p className="text-sm">{textos.detalle.talleUnico}</p>
           )}
 
-          <PedidoWhatsApp key={producto.slug} producto={producto} />
+          <GuiaTalles tipo={producto.guia_talles} />
+
+          <CompraProducto key={producto.slug} producto={producto} />
 
           <Link
             to="/catalogo"

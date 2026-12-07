@@ -29,7 +29,9 @@ React + Vite + Tailwind CSS v4 + Motion · Node.js + Express · PostgreSQL (Neon
 | `AGENTS.md`, `CLAUDE.md`, `memory.md` | Arnés del agente: reglas, y memoria del proyecto |
 | `.opencode/commands/` | Comandos `/spec`, `/clarificar`, `/plan`, `/tareas`, `/implementar`, `/verificar` y `/cambio` |
 | `.agents/skills/` | Skills `verificar-criterios`, `revisar-marca` y `registrar-error-ia` |
-| `ETAPA-1.md` | Qué se construye en la primera etapa (manda sobre `docs/` si algo choca) |
+| `ETAPA-1.md` | Qué se construyó en la primera etapa (el TFI) |
+| `ETAPA-2.md` | Qué se construye ahora: la compra online completa (manda sobre `docs/` si algo choca) |
+| `CONEXIONES-ETAPA-2.md` | Cómo conectar la base, Mercado Pago, Brevo y las variables de la etapa 2 |
 | `docs/` | Constitución, especificación del negocio (01 a 10), marca, prompts y declaración de uso de IA |
 | `specs/` | Una carpeta por funcionalidad con su ciclo SDD |
 | `DESIGN.md`, `diseno/`, `marca/` | Diseño aprobado, prototipos y logos |

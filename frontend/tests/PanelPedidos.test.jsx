@@ -1,0 +1,98 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+
+const compras = vi.hoisted(() => ({
+  obtenerPedidosAdmin: vi.fn(),
+  obtenerPedidoAdmin: vi.fn(),
+  cambiarEstadoPedido: vi.fn(),
+  obtenerArrepentimientosAdmin: vi.fn(),
+  cambiarEstadoArrepentimiento: vi.fn(),
+}))
+vi.mock('../src/services/compras.js', () => compras)
+
+const { default: GestionPedidos } = await import('../src/components/admin/GestionPedidos.jsx')
+const { default: DetallePedido } = await import('../src/pages/admin/DetallePedido.jsx')
+const { default: GestionArrepentimientos } = await import('../src/components/admin/GestionArrepentimientos.jsx')
+
+const fila = { id: 42, codigo: 'SS-0042', creado_en: '2026-12-07T15:30:00Z', nombre_cliente: 'Lucía', tipo_entrega: 'retiro', metodo_pago: 'mercadopago', total: '24000.00', estado: 'pagado' }
+const detalle = {
+  ...fila,
+  email: 'lucia@ejemplo.com',
+  telefono: '+5493837123456',
+  mp_pago_id: '999',
+  siguientes_estados: ['en_produccion', 'listo', 'cancelado'],
+  items: [{ id: 1, nombre: 'Taza de cerámica', cantidad: 2, color: 'Negro', talle: null, nota: 'Centrado', diseno_url: 'https://x.public.blob.vercel-storage.com/disenos/a.png', precio_unitario: '12000.00' }],
+}
+
+const enRuta = (elemento, ruta = '/admin') =>
+  render(
+    <MemoryRouter initialEntries={[ruta]}>
+      <Routes>
+        <Route path="/admin" element={elemento} />
+        <Route path="/admin/pedidos/:id" element={elemento} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+beforeEach(() => {
+  compras.obtenerPedidosAdmin.mockReset().mockResolvedValue([fila])
+  compras.obtenerPedidoAdmin.mockReset().mockResolvedValue(detalle)
+  compras.cambiarEstadoPedido.mockReset()
+})
+afterEach(cleanup)
+
+describe('Panel · pedidos (etapa 2 · RF36)', () => {
+  it('lista los pedidos con su estado y filtra por estado', async () => {
+    const usuario = userEvent.setup()
+    enRuta(<GestionPedidos />)
+    expect(await screen.findByText('SS-0042')).toBeInTheDocument()
+    expect(screen.getByText('Pagado', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver el pedido SS-0042' })).toHaveAttribute('href', '/admin/pedidos/42')
+
+    await usuario.selectOptions(screen.getByLabelText('Mostrar'), 'en_produccion')
+    expect(compras.obtenerPedidosAdmin).toHaveBeenLastCalledWith('en_produccion')
+  })
+
+  it('el detalle muestra el diseño para descargar y cambia el estado', async () => {
+    compras.cambiarEstadoPedido.mockResolvedValue({ ...detalle, estado: 'en_produccion', siguientes_estados: ['listo', 'cancelado'] })
+    const usuario = userEvent.setup()
+    enRuta(<DetallePedido />, '/admin/pedidos/42')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'SS-0042' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Descargar el diseño de Taza de cerámica/ })).toHaveAttribute('href', detalle.items[0].diseno_url)
+    expect(screen.getByText('Mercado Pago (pago 999)')).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Pasar a «En producción»' }))
+    expect(compras.cambiarEstadoPedido).toHaveBeenCalledWith(42, 'en_produccion')
+    expect(await screen.findByText('Estado actualizado. Le avisamos al cliente por email.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pasar a «En producción»' })).not.toBeInTheDocument()
+  })
+
+  it('pide confirmación antes de cancelar', async () => {
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const usuario = userEvent.setup()
+    enRuta(<DetallePedido />, '/admin/pedidos/42')
+    await usuario.click(await screen.findByRole('button', { name: 'Pasar a «Cancelado»' }))
+    expect(confirmar).toHaveBeenCalled()
+    expect(compras.cambiarEstadoPedido).not.toHaveBeenCalled()
+    confirmar.mockRestore()
+  })
+})
+
+describe('Panel · arrepentimientos (etapa 2 · RF33)', () => {
+  it('muestra los pendientes y deja aceptarlos', async () => {
+    compras.obtenerArrepentimientosAdmin.mockResolvedValue([
+      { id: 7, codigo: 'ARR-0007', pedido_codigo: 'SS-0042', nombre: 'Lucía', email: 'lucia@ejemplo.com', motivo: null, estado: 'pendiente', creado_en: '2026-12-07T15:30:00Z' },
+    ])
+    compras.cambiarEstadoArrepentimiento.mockResolvedValue({ estado: 'aceptado' })
+    const usuario = userEvent.setup()
+    enRuta(<GestionArrepentimientos />)
+    expect(await screen.findByText('ARR-0007')).toBeInTheDocument()
+    expect(screen.getByText(/Sin motivo/)).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Aceptar' }))
+    expect(compras.cambiarEstadoArrepentimiento).toHaveBeenCalledWith(7, 'aceptado')
+    expect(await screen.findByText('Aceptado')).toBeInTheDocument()
+  })
+})

@@ -3,7 +3,7 @@ import { consulta } from "../db/conexion.js";
 const CAMPOS = `
   p.codigo, p.slug, p.nombre,
   json_build_object('slug', c.slug, 'nombre', c.nombre) AS categoria,
-  p.talles, p.colores, p.descripcion, p.precio, p.stock,
+  p.talles, p.colores, p.descripcion, p.precio, p.precio_anterior, p.stock, p.guia_talles,
   CASE WHEN f.url IS NULL THEN NULL
        ELSE json_build_object('url', f.url, 'alt', f.alt, 'generada_con_ia', f.generada_con_ia)
   END AS foto
@@ -25,8 +25,29 @@ const TODAS_LAS_FOTOS = `
    WHERE g.producto_id = p.id) AS fotos
 `;
 
+// Orden del catálogo (RF03). Cada opción es SQL fijo: lo que manda el
+// navegador solo elige una clave, nunca se pega en la consulta.
+const ORDENES = {
+  precio_asc: "p.precio ASC NULLS LAST, p.nombre",
+  precio_desc: "p.precio DESC NULLS LAST, p.nombre",
+  nuevos: "p.creado_en DESC, p.nombre",
+  vendidos: "p.vendidos DESC, p.nombre",
+};
+
+// Saca tildes para buscar "ceramica" y encontrar "Cerámica".
+const SIN_TILDES = (campo) =>
+  `translate(lower(${campo}), 'áéíóúüñ', 'aeiouun')`;
+
+const normalizarBusqueda = (texto) =>
+  String(texto)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .slice(0, 60);
+
 export const listarProductos = async (req, res) => {
-  const { categoria, destacados } = req.query;
+  const { categoria, destacados, buscar, orden } = req.query;
   const condiciones = ["p.activo = TRUE"];
   const parametros = [];
 
@@ -37,11 +58,21 @@ export const listarProductos = async (req, res) => {
   if (destacados === "1") {
     condiciones.push("p.destacado = TRUE");
   }
+  const buscado = typeof buscar === "string" ? normalizarBusqueda(buscar) : "";
+  if (buscado) {
+    parametros.push(`%${buscado.replace(/[%_\\]/g, (letra) => `\\${letra}`)}%`);
+    const n = parametros.length;
+    condiciones.push(
+      `(${SIN_TILDES("p.nombre")} LIKE $${n} OR ${SIN_TILDES("coalesce(p.descripcion, '')")} LIKE $${n})`,
+    );
+  }
 
   let sql = `SELECT ${CAMPOS} ${BASE} WHERE ${condiciones.join(" AND ")}`;
 
   if (destacados === "1") {
     sql += " ORDER BY p.id LIMIT 4";
+  } else if (ORDENES[orden]) {
+    sql += ` ORDER BY ${ORDENES[orden]}`;
   } else {
     sql += " ORDER BY c.orden, p.nombre";
   }

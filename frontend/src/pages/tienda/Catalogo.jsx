@@ -1,21 +1,36 @@
 import { useMemo } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import Cargando from '../../components/comunes/Cargando.jsx'
 import EstadoVacio from '../../components/comunes/EstadoVacio.jsx'
 import MensajeError from '../../components/comunes/MensajeError.jsx'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import FiltroCategorias from '../../components/tienda/FiltroCategorias.jsx'
+import BuscadorOrden from '../../components/tienda/BuscadorOrden.jsx'
 import TarjetaProducto from '../../components/tienda/TarjetaProducto.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerProductos } from '../../services/api.js'
 import textos from '../../data/textos.js'
 import { URL_SITIO } from '../../data/sitio.js'
+import textosCompra from '../../data/textosCompra.js'
 
 const Catalogo = () => {
   const { slug } = useParams()
+  const [parametros, setParametros] = useSearchParams()
+  const buscar = parametros.get('buscar') ?? ''
+  const orden = parametros.get('orden') ?? ''
 
-  const pedir = slug ? () => obtenerProductos({ categoria: slug }) : () => obtenerProductos()
-  const { cargando, datos: productos, error, reintentar } = useObtenerDatos(pedir, [slug])
+  // La búsqueda y el orden viven en la dirección (?buscar=&orden=) para poder
+  // compartir el enlace o volver atrás sin perderlos.
+  const cambiarParametro = (clave, valor) => {
+    const nuevos = new URLSearchParams(parametros)
+    if (valor) nuevos.set(clave, valor)
+    else nuevos.delete(clave)
+    setParametros(nuevos)
+  }
+
+  const opciones = { ...(slug && { categoria: slug }), ...(buscar && { buscar }), ...(orden && { orden }) }
+  const pedir = Object.keys(opciones).length > 0 ? () => obtenerProductos(opciones) : () => obtenerProductos()
+  const { cargando, datos: productos, error, reintentar } = useObtenerDatos(pedir, [slug, buscar, orden])
 
   const categoria = textos.franja.categorias.find((c) => c.slug === slug)
   const seo = (categoria && textos.catalogo.seoCategorias[slug]) || textos.catalogo.seo
@@ -51,6 +66,13 @@ const Catalogo = () => {
       <MetaPagina titulo={seo.titulo} descripcion={seo.descripcion} jsonLd={jsonLd} />
       <h1 className="pt-8 pb-6 font-titulos text-2xl md:pt-12 md:text-3xl">{textos.catalogo.titulo}</h1>
       <FiltroCategorias marcada={slug} />
+      <BuscadorOrden
+        key={buscar}
+        busqueda={buscar}
+        orden={orden}
+        alBuscar={(texto) => cambiarParametro('buscar', texto)}
+        alOrdenar={(valor) => cambiarParametro('orden', valor)}
+      />
       {cargando ? (
         <Cargando etiqueta={textos.catalogo.cargando} />
       ) : error ? (
@@ -59,8 +81,12 @@ const Catalogo = () => {
         <>
           {Array.isArray(productos) && productos.length === 0 && (
             <EstadoVacio
-              frase={textos.catalogo.vacio.frase}
-              enlace={textos.catalogo.vacio.enlace}
+              frase={
+                buscar
+                  ? textosCompra.catalogo.sinResultados.replace('{busqueda}', buscar)
+                  : textos.catalogo.vacio.frase
+              }
+              enlace={buscar ? textosCompra.catalogo.limpiar : textos.catalogo.vacio.enlace}
             />
           )}
           {Array.isArray(productos) && productos.length > 0 && (
