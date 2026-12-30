@@ -155,3 +155,6 @@ Memoria compartida entre las conversaciones con el agente. Se lee al empezar y s
 - No usar `/init` en OpenCode: reescribe `AGENTS.md`.
 - Las claves van solo en `backend/.env` y en las variables de Vercel.
 - Una cosa por mensaje: el estudiante pide una tarea a la vez y revisa el resultado antes de seguir.
+
+- 30/12/2026: Portada con 4 remeras girando en un aro 3D con sombra (AroRemeras, PiezaRemera, RemeraSvg), basado en el prototipo aprobado por Fran. Se arrastra, al tocar una viene al frente, botón Pausar/Girar y los chips siguen a la remera del frente. Con "reducir movimiento" queda quieto. Se borró RemeraHero.jsx.
+- 30/12/2026: Clientes del panel cuenta también los pedidos hechos sin sesión con el mismo email del cliente.

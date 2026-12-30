@@ -1,21 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import textos from '../../data/textos.js'
-import RemeraHero from './RemeraHero.jsx'
+import AroRemeras from './AroRemeras.jsx'
 
 const ALTURAS_GOTAS = ['h-4', 'h-7', 'h-5', 'h-8', 'h-3', 'h-6']
 
 const HeroSublimado = () => {
   const quieto = useReducedMotion()
+  // El chip marcado es el de la remera que quedó al frente del aro; al tocar
+  // un chip, se le pide al aro que traiga esa remera.
   const [diseno, setDiseno] = useState(0)
-
-  useEffect(() => {
-    if (quieto) return undefined
-    const ciclo = setInterval(() => {
-      setDiseno((actual) => (actual + 1) % textos.hero.chips.length)
-    }, 3000)
-    return () => clearInterval(ciclo)
-  }, [quieto])
+  const aro = useRef(null)
 
   const numeroWhatsapp = import.meta.env.VITE_WHATSAPP
   const enlacePresupuesto = numeroWhatsapp
@@ -55,7 +50,7 @@ const HeroSublimado = () => {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-7 px-5 pb-4 pt-12 md:grid-cols-[1fr_auto] md:items-center md:gap-10 md:pb-4 md:pt-6">
+      <div className="mx-auto grid max-w-7xl gap-7 px-5 pb-4 pt-12 md:grid-cols-2 md:items-center md:gap-10 md:pb-4 md:pt-6">
         <div className="flex-1">
           <motion.h1
             aria-label={textos.hero.titulo}
@@ -84,22 +79,25 @@ const HeroSublimado = () => {
 
           <ul className="mt-8 grid w-full grid-cols-4 gap-2 md:flex md:flex-wrap md:justify-start md:gap-3">
             {textos.hero.chips.map((chip, indice) => (
-              <li
-                key={chip}
-                aria-current={indice === diseno ? 'true' : undefined}
-                className={`rounded-marca border px-1 py-1.5 text-center text-sm font-bold md:px-4 md:text-base ${
-                  indice === diseno
-                    ? 'border-magenta bg-magenta text-white'
-                    : 'border-white/40 text-white/90'
-                }`}
-              >
-                {chip}
+              <li key={chip} className="flex">
+                <button
+                  type="button"
+                  aria-pressed={indice === diseno}
+                  onClick={() => aro.current?.alFrente(indice)}
+                  className={`w-full rounded-marca border px-1 py-1.5 text-center text-sm font-bold transition-colors md:px-4 md:text-base ${
+                    indice === diseno
+                      ? 'border-magenta bg-magenta text-white'
+                      : 'border-white/40 text-white/90 hover:bg-white/10'
+                  }`}
+                >
+                  {chip}
+                </button>
               </li>
             ))}
           </ul>
         </div>
 
-        <RemeraHero diseno={diseno} quieto={quieto} />
+        <AroRemeras ref={aro} quieto={quieto} alCambiarFrente={setDiseno} />
 
         <div className="grid grid-cols-2 gap-4 md:flex md:flex-wrap md:gap-4">
           <a

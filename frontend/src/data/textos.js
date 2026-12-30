@@ -205,19 +205,12 @@ const textos = {
       pedirPresupuesto: 'Pedir presupuesto',
       mensajePresupuesto: "Hola, Sean's Store. Quiero pedir un presupuesto.",
     },
-    disenos: [
-      {
-        altRemera:
-        'Remera blanca con una foto de paisaje con sol y colinas estampada en el pecho',
-      },
-      {
-        altRemera: 'Remera blanca con el número 10 y "Tu nombre" estampados en el pecho',
-      },
-      {
-        altRemera: 'Remera blanca con la frase "Feliz cumple" y subrayado amarillo estampada en el pecho',
-      },
-      { altRemera: 'Remera blanca con "Tu logo" en un recuadro punteado estampado en el pecho' },
-    ],
+    aro: {
+      descripcion:
+        'Cuatro remeras blancas girando en un aro: una con una foto de paisaje, una con el número 10 y "Tu nombre", una con la frase "Feliz cumple" y una con "Tu logo". Se giran con las flechas del teclado.',
+      pausar: 'Pausar',
+      girar: 'Girar',
+    },
   },
   franja: {
     categorias: [

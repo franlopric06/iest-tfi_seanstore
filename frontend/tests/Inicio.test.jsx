@@ -120,7 +120,7 @@ describe('Inicio Â· portada de la tienda', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: textos.hero.titulo })).toBeInTheDocument()
     expect(screen.getByText(textos.hero.bajada)).toBeInTheDocument()
-    textos.hero.chips.forEach((chip) => expect(screen.getByText(chip)).toBeInTheDocument())
+    textos.hero.chips.forEach((chip) => expect(screen.getByRole('button', { name: chip })).toBeInTheDocument())
 
     textos.franja.categorias.forEach(({ nombre }) => {
       expect(screen.getAllByRole('link', { name: nombre }).length).toBeGreaterThan(0)
