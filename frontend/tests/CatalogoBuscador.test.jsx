@@ -21,7 +21,7 @@ const abrir = (ruta = '/catalogo') =>
 afterEach(cleanup)
 
 describe('Catálogo · buscador y orden (etapa 2 · RF03)', () => {
-  it('busca al enviar y ordena con el selector', async () => {
+  it('busca al enviar y ordena desde Filtrar', async () => {
     api.obtenerProductos.mockResolvedValue([])
     const usuario = userEvent.setup()
     abrir()
@@ -29,7 +29,9 @@ describe('Catálogo · buscador y orden (etapa 2 · RF03)', () => {
     expect(api.obtenerProductos).toHaveBeenLastCalledWith({ buscar: 'taza' })
     expect(await screen.findByText('No encontramos productos con "taza"')).toBeInTheDocument()
 
-    await usuario.selectOptions(screen.getByLabelText('Ordenar por'), 'precio_asc')
+    await usuario.click(screen.getByRole('button', { name: /Filtrar/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Menor precio' }))
+    expect(screen.getByRole('button', { name: 'Menor precio' })).toHaveAttribute('aria-pressed', 'true')
     expect(api.obtenerProductos).toHaveBeenLastCalledWith({ buscar: 'taza', orden: 'precio_asc' })
   })
 

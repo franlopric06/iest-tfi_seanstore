@@ -6,7 +6,7 @@ import EtiquetaEstado from '../compra/EtiquetaEstado.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerPedidosAdmin } from '../../services/compras.js'
 import formatearPrecio from '../../utils/formatearPrecio.js'
-import { CAMPO } from '../../utils/clasesTienda.js'
+import MenuFiltros from '../comunes/MenuFiltros.jsx'
 import textosCompra from '../../data/textosCompra.js'
 import textosPanelTienda from '../../data/textosPanelTienda.js'
 import { Plus } from 'lucide-react'
@@ -25,15 +25,22 @@ const GestionPedidos = () => {
   return (
     <div className="grid gap-4 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-      <div className="grid max-w-xs gap-1">
-        <label htmlFor="filtro-estado-pedidos" className="font-bold">{t.filtro}</label>
-        <select id="filtro-estado-pedidos" value={estado} onChange={(evento) => setEstado(evento.target.value)} className={CAMPO}>
-          <option value="">{t.todos}</option>
-          {Object.entries(textosCompra.estados).map(([valor, texto]) => (
-            <option key={valor} value={valor}>{texto}</option>
-          ))}
-        </select>
-      </div>
+      <MenuFiltros
+        alinear="izquierda"
+        activos={estado ? 1 : 0}
+        secciones={[
+          {
+            id: 'estado',
+            titulo: t.filtro,
+            valor: estado,
+            alCambiar: setEstado,
+            opciones: [
+              { valor: '', texto: t.todos },
+              ...Object.entries(textosCompra.estados).map(([valor, texto]) => ({ valor, texto })),
+            ],
+          },
+        ]}
+      />
       <Link to="/admin/pedidos/nuevo" className={BOTON_PRIMARIO}>
         <Plus aria-hidden="true" size={18} />
         {textosPanelTienda.pedidos.nuevo}

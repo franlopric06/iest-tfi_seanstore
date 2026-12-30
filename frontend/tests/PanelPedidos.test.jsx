@@ -51,7 +51,8 @@ describe('Panel · pedidos (etapa 2 · RF36)', () => {
     expect(screen.getByText('Pagado', { selector: 'span' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver el pedido SS-0042' })).toHaveAttribute('href', '/admin/pedidos/42')
 
-    await usuario.selectOptions(screen.getByLabelText('Mostrar'), 'en_produccion')
+    await usuario.click(screen.getByRole('button', { name: /Filtrar/ }))
+    await usuario.click(screen.getByRole('button', { name: 'En producción' }))
     expect(compras.obtenerPedidosAdmin).toHaveBeenLastCalledWith('en_produccion')
   })
 

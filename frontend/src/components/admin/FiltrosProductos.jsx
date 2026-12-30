@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import ListaDesplegable from '../comunes/ListaDesplegable.jsx'
+import MenuFiltros from '../comunes/MenuFiltros.jsx'
 import textos from '../../data/textos.js'
 
 const etiquetas = textos.panel.productos
@@ -13,8 +13,8 @@ const FiltrosProductos = ({ filtros, categorias, alCambiar }) => {
   const cambiar = (campo) => (valor) => alCambiar({ ...filtros, [campo]: valor })
 
   return (
-    <div role="search" className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
-      <div className="relative">
+    <div role="search" className="flex items-center gap-2">
+      <div className="relative flex-1">
         <label htmlFor="filtro-texto" className="sr-only">{etiquetas.buscar}</label>
         <Search aria-hidden="true" size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-grafito" />
         <input
@@ -26,31 +26,32 @@ const FiltrosProductos = ({ filtros, categorias, alCambiar }) => {
           className={`${CLASE_CAMPO} pl-10`}
         />
       </div>
-      <div>
-        <label htmlFor="filtro-categoria" className="sr-only">{etiquetas.filtroCategoria}</label>
-        <ListaDesplegable
-          id="filtro-categoria"
-          valor={filtros.categoria}
-          alCambiar={cambiar('categoria')}
-          opciones={[
-            { valor: '', texto: etiquetas.todasCategorias },
-            ...categorias.map((categoria) => ({ valor: categoria, texto: categoria })),
-          ]}
-        />
-      </div>
-      <div>
-        <label htmlFor="filtro-estado" className="sr-only">{etiquetas.filtroEstado}</label>
-        <ListaDesplegable
-          id="filtro-estado"
-          valor={filtros.estado}
-          alCambiar={cambiar('estado')}
-          opciones={[
-            { valor: 'todos', texto: etiquetas.todos },
-            { valor: 'activos', texto: etiquetas.soloActivos },
-            { valor: 'ocultos', texto: etiquetas.soloOcultos },
-          ]}
-        />
-      </div>
+      <MenuFiltros
+        activos={(filtros.categoria ? 1 : 0) + (filtros.estado !== 'todos' ? 1 : 0)}
+        secciones={[
+          {
+            id: 'categoria',
+            titulo: etiquetas.filtroCategoria,
+            valor: filtros.categoria,
+            alCambiar: cambiar('categoria'),
+            opciones: [
+              { valor: '', texto: etiquetas.todasCategorias },
+              ...categorias.map((categoria) => ({ valor: categoria, texto: categoria })),
+            ],
+          },
+          {
+            id: 'estado',
+            titulo: etiquetas.filtroEstado,
+            valor: filtros.estado,
+            alCambiar: cambiar('estado'),
+            opciones: [
+              { valor: 'todos', texto: etiquetas.todos },
+              { valor: 'activos', texto: etiquetas.soloActivos },
+              { valor: 'ocultos', texto: etiquetas.soloOcultos },
+            ],
+          },
+        ]}
+      />
     </div>
   )
 }

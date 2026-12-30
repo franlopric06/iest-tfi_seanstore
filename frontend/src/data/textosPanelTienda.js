@@ -139,6 +139,8 @@ const textosPanelTienda = {
     bajada: 'Cuenta los pedidos cobrados (pagados, en producción, listos, enviados y entregados) según el día en que se cobraron.',
     desde: 'Desde',
     hasta: 'Hasta',
+    periodo: 'Período',
+    rangoElegido: 'Del {desde} al {hasta}',
     rapidos: { hoy: 'Hoy', semana: '7 días', mes: '30 días', anio: 'Este año' },
     cargando: 'Calculando el balance',
     ingresos: 'Ingresos',

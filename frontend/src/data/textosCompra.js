@@ -2,6 +2,15 @@
 // ningún archivo quede gigante.
 
 const textosCompra = {
+  filtros: {
+    filtrar: 'Filtrar',
+    activos: 'Filtros puestos:',
+    puestos: 'Filtros puestos',
+    listo: 'Listo',
+    categoria: 'Categoría',
+    ordenar: 'Ordenar por',
+    quitar: 'Quitar filtro {filtro}',
+  },
   producto: {
     personalizable: 'Personalizable',
     sinStockVariante: 'No hay stock de esa combinación. Elegí otro color o talle.',
@@ -168,7 +177,7 @@ const textosCompra = {
     buscarAyuda: 'Ej. taza, remera, termo',
     ordenar: 'Ordenar por',
     ordenes: [
-      { valor: '', texto: 'Categoría' },
+      { valor: '', texto: 'Por categoría' },
       { valor: 'precio_asc', texto: 'Menor precio' },
       { valor: 'precio_desc', texto: 'Mayor precio' },
       { valor: 'nuevos', texto: 'Más nuevos' },

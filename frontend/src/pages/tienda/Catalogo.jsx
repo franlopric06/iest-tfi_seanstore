@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Cargando from '../../components/comunes/Cargando.jsx'
 import EstadoVacio from '../../components/comunes/EstadoVacio.jsx'
 import MensajeError from '../../components/comunes/MensajeError.jsx'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
-import FiltroCategorias from '../../components/tienda/FiltroCategorias.jsx'
 import BuscadorOrden from '../../components/tienda/BuscadorOrden.jsx'
 import TarjetaProducto from '../../components/tienda/TarjetaProducto.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
@@ -16,6 +15,7 @@ import textosCompra from '../../data/textosCompra.js'
 const Catalogo = () => {
   const { slug } = useParams()
   const [parametros, setParametros] = useSearchParams()
+  const navegar = useNavigate()
   const buscar = parametros.get('buscar') ?? ''
   const orden = parametros.get('orden') ?? ''
 
@@ -65,13 +65,15 @@ const Catalogo = () => {
     <section className="mx-auto max-w-6xl px-5 pb-16">
       <MetaPagina titulo={seo.titulo} descripcion={seo.descripcion} jsonLd={jsonLd} />
       <h1 className="pt-8 pb-6 font-titulos text-2xl md:pt-12 md:text-3xl">{textos.catalogo.titulo}</h1>
-      <FiltroCategorias marcada={slug} />
       <BuscadorOrden
         key={buscar}
         busqueda={buscar}
         orden={orden}
+        categoria={slug}
+        sufijo={parametros.toString() ? `?${parametros}` : ''}
         alBuscar={(texto) => cambiarParametro('buscar', texto)}
         alOrdenar={(valor) => cambiarParametro('orden', valor)}
+        alQuitarCategoria={() => navegar(`/catalogo${parametros.toString() ? `?${parametros}` : ''}`)}
       />
       {cargando ? (
         <Cargando etiqueta={textos.catalogo.cargando} />

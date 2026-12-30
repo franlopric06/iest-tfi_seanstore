@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Cargando from '../comunes/Cargando.jsx'
 import MensajeError from '../comunes/MensajeError.jsx'
 import GraficoIngresos from './GraficoIngresos.jsx'
+import MenuFiltros from '../comunes/MenuFiltros.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerBalance } from '../../services/compras.js'
 import formatearPrecio from '../../utils/formatearPrecio.js'
@@ -10,6 +11,9 @@ import { CAMPO } from '../../utils/clasesTienda.js'
 import textosPanelTienda from '../../data/textosPanelTienda.js'
 
 const t = textosPanelTienda.balance
+
+// "2026-12-07" → "07/12/2026" (sin pasar por Date, así no cambia de día por la hora).
+const fechaCorta = (dia) => dia.split('-').reverse().join('/')
 
 // Cada cifra con su color de la marca. Sobre el amarillo el texto va violeta.
 const COLORES_CIFRA = {
@@ -99,24 +103,43 @@ const Resultado = ({ balance }) => {
 // Pestaña Balance (RF40): cuánto se vendió en un rango de fechas.
 const BalanceVentas = () => {
   const [rango, setRango] = useState(() => rangoRapido('mes'))
+  // Cuál de los períodos rápidos coincide con las fechas elegidas (si alguno).
+  const periodoElegido =
+    Object.keys(t.rapidos).find((clave) => {
+      const rapido = rangoRapido(clave)
+      return rapido.desde === rango.desde && rapido.hasta === rango.hasta
+    }) ?? ''
   const { cargando, datos, error, reintentar } = useObtenerDatos(() => obtenerBalance(rango.desde, rango.hasta), [rango.desde, rango.hasta])
 
   return (
     <div className="grid gap-4 pt-4">
-      <div className="flex flex-wrap items-end gap-3">
-        {Object.entries(t.rapidos).map(([clave, texto]) => (
-          <button key={clave} type="button" onClick={() => setRango(rangoRapido(clave))} className="min-h-11 rounded-marca border border-gris-claro px-3 text-sm font-bold text-violeta hover:border-violeta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta">
-            {texto}
-          </button>
-        ))}
-        <div className="grid gap-1">
-          <label htmlFor="balance-desde" className="text-sm font-bold">{t.desde}</label>
-          <input id="balance-desde" type="date" value={rango.desde} max={rango.hasta} onChange={(evento) => evento.target.value && setRango({ ...rango, desde: evento.target.value })} className={CAMPO} />
-        </div>
-        <div className="grid gap-1">
-          <label htmlFor="balance-hasta" className="text-sm font-bold">{t.hasta}</label>
-          <input id="balance-hasta" type="date" value={rango.hasta} min={rango.desde} onChange={(evento) => evento.target.value && setRango({ ...rango, hasta: evento.target.value })} className={CAMPO} />
-        </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <MenuFiltros
+          alinear="izquierda"
+          secciones={[
+            {
+              id: 'periodo',
+              titulo: t.periodo,
+              valor: periodoElegido,
+              alCambiar: (clave) => setRango(rangoRapido(clave)),
+              opciones: Object.entries(t.rapidos).map(([valor, texto]) => ({ valor, texto })),
+            },
+          ]}
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-1">
+              <label htmlFor="balance-desde" className="text-sm font-bold text-grafito">{t.desde}</label>
+              <input id="balance-desde" type="date" value={rango.desde} max={rango.hasta} onChange={(evento) => evento.target.value && setRango({ ...rango, desde: evento.target.value })} className={`${CAMPO} px-2 text-sm`} />
+            </div>
+            <div className="grid gap-1">
+              <label htmlFor="balance-hasta" className="text-sm font-bold text-grafito">{t.hasta}</label>
+              <input id="balance-hasta" type="date" value={rango.hasta} min={rango.desde} onChange={(evento) => evento.target.value && setRango({ ...rango, hasta: evento.target.value })} className={`${CAMPO} px-2 text-sm`} />
+            </div>
+          </div>
+        </MenuFiltros>
+        <p className="rounded-full bg-exito/15 px-3 py-1 text-sm font-bold text-exito">
+          {t.rangoElegido.replace('{desde}', fechaCorta(rango.desde)).replace('{hasta}', fechaCorta(rango.hasta))}
+        </p>
       </div>
       {cargando ? <Cargando etiqueta={t.cargando} cantidad={2} /> : error ? <MensajeError alReintentar={reintentar} /> : <Resultado balance={datos} />}
     </div>

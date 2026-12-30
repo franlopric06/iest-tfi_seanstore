@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -123,6 +124,9 @@ describe('Catálogo · filtro por categoría (R7)', () => {
       screen.queryByRole('link', { name: /Taza de cerámica/i }),
     ).not.toBeInTheDocument()
 
+    // La categoría elegida se ve como filtro puesto, y adentro de «Filtrar».
+    expect(screen.getByRole('button', { name: 'Quitar filtro Indumentaria' })).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: /Filtrar/ }))
     const chip = screen.getByRole('link', { name: 'Indumentaria' })
     expect(chip).toHaveAttribute('aria-current', 'page')
     expect(chip).toHaveClass('bg-magenta')
@@ -139,6 +143,7 @@ describe('Catálogo · filtro por categoría (R7)', () => {
 
     await esperarTitulo()
     expect(api.obtenerProductos).toHaveBeenCalledWith()
+    await userEvent.setup().click(screen.getByRole('button', { name: /Filtrar/ }))
     const filtro = screen.getByRole('navigation', { name: 'Filtrar por categoría' })
     expect(within(filtro).getByRole('link', { name: 'Todos' })).toHaveAttribute('aria-current', 'page')
     textos.franja.categorias.forEach(({ nombre }) => {
@@ -151,6 +156,7 @@ describe('Catálogo · filtro por categoría (R7)', () => {
     armar('/catalogo/indumentaria')
 
     await esperarTitulo()
+    await userEvent.setup().click(screen.getByRole('button', { name: /Filtrar/ }))
     const filtro = screen.getByRole('navigation', { name: 'Filtrar por categoría' })
     const todos = within(filtro).getByRole('link', { name: 'Todos' })
     expect(todos).toHaveAttribute('href', '/catalogo')
@@ -227,7 +233,9 @@ describe('Catálogo · estado vacío (R8)', () => {
     expect(screen.getByText(textos.catalogo.vacio.frase)).toBeInTheDocument()
     const enlace = screen.getByRole('link', { name: textos.catalogo.vacio.enlace })
     expect(enlace).toHaveAttribute('href', '/catalogo')
-    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    // No hay grilla de productos (la única lista es la de filtros puestos).
+    expect(screen.getAllByRole('list')).toHaveLength(1)
+    expect(screen.getByRole('list', { name: 'Filtros puestos' })).toBeInTheDocument()
   })
 })
 
