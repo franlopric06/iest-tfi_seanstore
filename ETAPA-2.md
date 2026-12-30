@@ -36,6 +36,7 @@ La primera etapa (`ETAPA-1.md`) fue la entrega del TFI: catálogo, pedido por Wh
 | Número de seguimiento del correo | RF18 | Hecho (tanda del 07/12) |
 | Reseñas verificadas con estrellas | RF27–RF29, RF39 | Hecho (tanda del 07/12) |
 | Clientes registrados y balance de ventas en el panel | RF40 | Hecho (tanda del 07/12) |
+| Aplicación instalable (PWA): ícono en el celular y la compu, abre sin barra del navegador y carga rápido | RNF | Hecho (30/12, pedido de Fran) |
 | Arrepentimientos en el panel | RF37 (solo arrepentimientos) | Hecho |
 
 ## Qué queda para después de la expo

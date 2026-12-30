@@ -1,0 +1,17 @@
+{
+  "name": "Sean's Store · Sublimación y personalizados",
+  "short_name": "Sean's Store",
+  "description": "Tazas, termos, remeras, buzos y más con tu diseño. Comprá online o consultanos por WhatsApp.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2B1B4D",
+  "theme_color": "#2B1B4D",
+  "icons": [
+    { "src": "/img/app/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app/icono-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
