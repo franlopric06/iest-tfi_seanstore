@@ -16,7 +16,7 @@ const GraficoIngresos = ({ serie }) => {
   const elegido = activo === null ? null : serie.puntos[activo]
 
   return (
-    <figure className="grid gap-2">
+    <figure className="grid min-w-0 grid-cols-1 gap-2">
       <div className="flex min-h-6 items-baseline justify-between gap-3 text-sm">
         <figcaption className="font-bold text-violeta">{t.porDia}</figcaption>
         {elegido && (
@@ -50,9 +50,9 @@ const GraficoIngresos = ({ serie }) => {
           ))}
         </div>
       </div>
-      <div aria-hidden="true" className="flex gap-[2px] pr-16 text-[10px] text-grafito">
+      <div aria-hidden="true" className="flex gap-[2px] overflow-hidden pr-16 text-[10px] text-grafito">
         {serie.puntos.map((punto, indice) => (
-          <span key={punto.clave} className="flex-1 text-center">
+          <span key={punto.clave} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center">
             {indice % cadaCuanto === 0 ? etiquetaPunto(punto.clave, serie.porMes) : ''}
           </span>
         ))}

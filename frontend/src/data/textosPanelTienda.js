@@ -128,6 +128,8 @@ const textosPanelTienda = {
     zona: 'Zona',
     costo: 'Costo',
     vacioCoordina: 'Vacío = a coordinar',
+    aCoordinar: 'A coordinar por WhatsApp',
+    cobraOnline: 'Se cobra online',
     guardar: 'Guardar costos',
     guardando: 'Guardando…',
     guardado: 'Costos guardados.',

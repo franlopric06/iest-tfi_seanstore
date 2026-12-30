@@ -39,7 +39,7 @@ const nombreMedio = (fila) =>
 const Resultado = ({ balance }) => {
   const serie = serieIngresos(balance.por_dia, balance.desde, balance.hasta)
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Cifra titulo={t.ingresos} valor={formatearPrecio(balance.ingresos)} detalle={balance.envios > 0 ? `${t.envios}: ${formatearPrecio(balance.envios)}` : null} color="violeta" />
         <Cifra titulo={t.pedidos} valor={balance.pedidos} color="magenta" />
@@ -58,10 +58,10 @@ const Resultado = ({ balance }) => {
           <div className="border-t-4 border-magenta pt-3">
             <GraficoIngresos serie={serie} />
           </div>
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="border-t-4 border-violeta pt-3">
               <h3 className="mb-2 text-base">{t.productos}</h3>
-              <table className="w-full text-left text-sm">
+              <table className="w-full table-fixed break-words text-left text-sm">
                 <thead>
                   <tr className="border-b border-gris-claro">
                     <th scope="col" className="py-1">{t.producto}</th>
@@ -85,7 +85,7 @@ const Resultado = ({ balance }) => {
               <ul className="grid gap-3 text-sm">
                 {balance.por_medio.map((fila) => (
                   <li key={`${fila.metodo_pago}-${fila.medio}`} className="grid gap-1">
-                    <span className="flex justify-between gap-2"><span>{nombreMedio(fila)} · {fila.pedidos}</span><strong>{formatearPrecio(fila.ingresos)}</strong></span>
+                    <span className="flex min-w-0 flex-wrap justify-between gap-x-2"><span className="min-w-0">{nombreMedio(fila)} · {fila.pedidos}</span><strong>{formatearPrecio(fila.ingresos)}</strong></span>
                     <span aria-hidden="true" className="h-2 rounded-full bg-gris-claro">
                       <span className="block h-2 rounded-full bg-magenta" style={{ width: `${(fila.ingresos / balance.ingresos) * 100}%` }} />
                     </span>
@@ -112,7 +112,7 @@ const BalanceVentas = () => {
   const { cargando, datos, error, reintentar } = useObtenerDatos(() => obtenerBalance(rango.desde, rango.hasta), [rango.desde, rango.hasta])
 
   return (
-    <div className="grid gap-4 pt-4">
+    <div className="grid grid-cols-1 gap-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
         <MenuFiltros
           alinear="izquierda"

@@ -36,9 +36,9 @@ const FormularioTextoTaller = ({ contenido }) => {
   }
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="pt-4">
       <form id={ID_FORMULARIO} onSubmit={guardar}>
-        <h3 className="mb-4 font-titulos text-lg text-violeta">
+        <h3 className="mb-4 border-l-4 border-magenta pl-3 font-titulos text-lg text-violeta">
           {textosTaller.tituloEditor}
         </h3>
         <div className="mb-4">
@@ -99,7 +99,7 @@ const FormularioTextoTaller = ({ contenido }) => {
         type="submit"
         form={ID_FORMULARIO}
         disabled={guardando}
-        className="min-h-11 rounded-marca bg-violeta px-6 font-titulos text-white shadow-tarjeta transition-colors hover:bg-magenta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-11 rounded-marca bg-magenta px-6 font-titulos text-white shadow-tarjeta transition-colors hover:bg-violeta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta disabled:cursor-not-allowed disabled:opacity-60"
       >
         {guardando ? textosTaller.guardando : textosTaller.guardar}
       </button>

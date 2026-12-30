@@ -20,8 +20,8 @@ const FotosTaller = ({ fotosIniciales, marcas, alMarcar }) => {
   return (
     <section aria-labelledby="fotos-taller-titulo" className="my-6 flex flex-col gap-4 border-y border-gris-claro py-6">
       <div>
-        <h2 id="fotos-taller-titulo" className="font-titulos text-xl text-violeta">{etiquetas.tituloTaller}</h2>
-        <p className="text-sm text-grafito">{etiquetas.ayudaTaller}</p>
+        <h3 id="fotos-taller-titulo" className="border-l-4 border-amarillo pl-3 font-titulos text-lg text-violeta">{etiquetas.tituloTaller}</h3>
+        <p className="mt-1 pl-4 text-sm text-grafito">{etiquetas.ayudaTaller}</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         {fotos.map((foto, indice) => {
@@ -29,7 +29,7 @@ const FotosTaller = ({ fotosIniciales, marcas, alMarcar }) => {
           const titulo = etiquetas.fotoTaller.replace('{numero}', numero)
           return (
             <article key={numero} aria-label={titulo} className="flex flex-col gap-3">
-              <h3 className="font-bold text-grafito">{titulo}</h3>
+              <h4 className="inline-flex items-center gap-2 font-bold text-violeta"><span aria-hidden="true" className="size-2.5 rounded-full bg-magenta" />{titulo}</h4>
               {foto.url && (
                 <div className="relative">
                   <img src={foto.url} alt={foto.alt} loading="lazy" className="aspect-video w-full rounded-marca object-cover" />

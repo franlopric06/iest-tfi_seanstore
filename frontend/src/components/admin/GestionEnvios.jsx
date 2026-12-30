@@ -39,10 +39,15 @@ const Tabla = ({ zonas }) => {
 
   return (
     <form onSubmit={guardar} className="grid gap-4">
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid divide-y divide-gris-claro border-y border-gris-claro md:grid-cols-2 md:gap-x-8 md:divide-y-0">
         {zonas.map((zona) => (
-          <div key={zona.clave} className={`flex items-center justify-between gap-3 rounded-marca border p-2 ${zona.clave === 'tinogasta' ? 'border-magenta' : 'border-gris-claro'}`}>
-            <label htmlFor={`zona-${zona.clave}`} className="text-sm font-bold">{zona.nombre}</label>
+          <div key={zona.clave} className={`flex items-center justify-between gap-3 border-l-4 py-2 pl-3 md:border-b md:border-b-gris-claro ${costos[zona.clave].trim() === '' ? 'border-l-amarillo' : 'border-l-exito'}`}>
+            <label htmlFor={`zona-${zona.clave}`} className="grid text-sm font-bold">
+              {zona.nombre}
+              <span className={`text-xs font-extrabold ${costos[zona.clave].trim() === '' ? 'text-violeta/70' : 'text-exito'}`}>
+                {costos[zona.clave].trim() === '' ? t.aCoordinar : t.cobraOnline}
+              </span>
+            </label>
             <div className="flex items-center gap-1">
               <span aria-hidden="true" className="text-grafito">$</span>
               <input

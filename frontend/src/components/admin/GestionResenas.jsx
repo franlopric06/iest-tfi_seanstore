@@ -40,11 +40,11 @@ const GestionResenas = () => {
       {datos.length === 0 ? (
         <p className="py-6 text-grafito">{t.vacio}</p>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid divide-y divide-gris-claro border-y border-gris-claro">
           {datos.map((resena) => {
             const estado = cambios[resena.id] ?? resena.estado
             return (
-              <li key={resena.id} className={`grid gap-2 rounded-marca border p-4 ${estado === 'oculta' ? 'border-gris-claro bg-gris-claro/40' : 'border-gris-claro bg-white'}`}>
+              <li key={resena.id} className={`grid gap-2 border-l-4 py-4 pl-3 ${estado === 'oculta' ? 'border-grafito/40 opacity-75' : 'border-amarillo'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Estrellas valor={resena.estrellas} />
                   <span className={`rounded-marca px-2 py-0.5 text-xs font-extrabold ${estado === 'oculta' ? 'bg-grafito text-white' : 'bg-exito text-white'}`}>
