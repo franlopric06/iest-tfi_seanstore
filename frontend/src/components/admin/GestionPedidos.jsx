@@ -61,7 +61,7 @@ const GestionPedidos = () => {
                   <td className="py-2 pr-3 font-titulos">
                     {pedido.codigo}
                     {pedido.origen === 'a_medida' && (
-                      <span className="ml-2 rounded-marca bg-amarillo px-2 py-0.5 font-sans text-xs font-extrabold text-violeta">
+                      <span className="ml-2 whitespace-nowrap rounded-marca bg-amarillo px-2 py-0.5 font-sans text-xs font-extrabold text-violeta">
                         {textosPanelTienda.pedidos.aMedida}
                       </span>
                     )}

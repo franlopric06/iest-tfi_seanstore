@@ -70,7 +70,7 @@ const GestionProductos = () => {
     <div className="flex flex-col gap-4 pt-4">
       <Link
         to="/admin/productos/nuevo"
-        className="flex min-h-11 items-center gap-2 self-start rounded-marca bg-violeta px-5 font-bold text-white shadow-tarjeta transition-colors hover:bg-magenta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2"
+        className="flex min-h-11 items-center gap-2 self-start rounded-marca bg-magenta px-5 font-bold text-white shadow-tarjeta transition-colors hover:bg-violeta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2"
       >
         <Plus aria-hidden="true" size={20} />
         {etiquetas.nuevo}

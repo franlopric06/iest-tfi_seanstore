@@ -3,6 +3,8 @@ import textos from '../../data/textos.js'
 import BotonesProducto from './BotonesProducto.jsx'
 import FotoProductoAdmin from './FotoProductoAdmin.jsx'
 import crearControlesEdicionRapida from './crearControlesEdicionRapida.jsx'
+import { EtiquetaEstadoProducto, EtiquetaStock } from './EtiquetasProducto.jsx'
+import textosPanelTienda from '../../data/textosPanelTienda.js'
 
 const TablaProductos = ({ productos, cambiandoId = null, alEditar, alCambiarEstado }) => {
   const edicion = useEdicionRapida()
@@ -51,13 +53,16 @@ const TablaProductos = ({ productos, cambiandoId = null, alEditar, alCambiarEsta
               return (
                 <tr key={producto.id} className="border-b border-gris-claro align-middle">
                   <td className="p-3"><FotoProductoAdmin producto={producto} /></td>
-                  <th className="p-3" scope="row">{producto.nombre}</th>
+                  <th className="p-3" scope="row">
+                    <span className="block">{producto.nombre}</span>
+                    <span className="mt-1 block"><EtiquetaStock stock={producto.stock} /></span>
+                  </th>
                   <td className="p-3">{producto.codigo}</td>
                   <td className="p-3">{producto.categoria?.nombre}</td>
                   <td className="p-3">{precio}</td>
                   <td className="p-3">{stock}</td>
                   <td className="p-3">{destacado}</td>
-                  <td className="p-3">{producto.activo ? etiquetas.activo : etiquetas.oculto}</td>
+                  <td className="p-3"><EtiquetaEstadoProducto activo={producto.activo} /></td>
                   <td className="p-3">
                     <div className="flex flex-col items-start gap-2">
                       {guardar}
@@ -70,25 +75,26 @@ const TablaProductos = ({ productos, cambiandoId = null, alEditar, alCambiarEsta
           </tbody>
         </table>
       </div>
-      <ul aria-label="Productos en tarjetas" className="flex flex-col gap-4 md:hidden">
+      {/* En el celular: filas separadas por una línea, sin tarjetas. */}
+      <ul aria-label={textosPanelTienda.productos.lista} className="flex flex-col divide-y divide-gris-claro border-y border-gris-claro md:hidden">
         {productos.map((producto) => (
           <li key={producto.id}>
             <article
-              aria-label={`Tarjeta de ${producto.nombre}`}
-              className="flex flex-col gap-3 rounded-marca bg-fondo p-4 shadow-tarjeta"
+              aria-label={textosPanelTienda.productos.fila.replace('{nombre}', producto.nombre)}
+              className="flex flex-col gap-3 py-4"
             >
               <div className="flex items-center gap-3">
                 <FotoProductoAdmin producto={producto} />
-                <div>
-                  <h2 className="font-titulos text-base text-violeta">{producto.nombre}</h2>
-                  <p className="text-sm text-grafito">{producto.codigo}</p>
-                  <p className="text-sm text-grafito">{producto.categoria?.nombre}</p>
+                <div className="min-w-0">
+                  <h3 className="font-titulos text-base text-violeta">{producto.nombre}</h3>
+                  <p className="text-sm text-grafito">{producto.codigo} · {producto.categoria?.nombre}</p>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    <EtiquetaStock stock={producto.stock} />
+                    <EtiquetaEstadoProducto activo={producto.activo} />
+                  </div>
                 </div>
               </div>
-              <p className="text-sm font-bold text-violeta">
-                {producto.activo ? etiquetas.activo : etiquetas.oculto}
-              </p>
-              <div className="flex flex-col gap-3">{controles(producto)}</div>
+              <div className="grid grid-cols-2 gap-3">{controles(producto)}</div>
               {botones(producto)}
             </article>
           </li>

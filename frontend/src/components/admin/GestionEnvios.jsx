@@ -73,11 +73,7 @@ const GestionEnvios = () => {
   const { cargando, datos, error, reintentar } = useObtenerDatos(obtenerZonasAdmin)
   return (
     <div className="grid gap-4 pt-4">
-      <div>
-        <h2 className="text-lg">{t.titulo}</h2>
-        <p className="text-sm text-grafito">{t.bajada}</p>
-        <p className="mt-1 text-sm text-grafito">{t.tinogasta}</p>
-      </div>
+      <p className="text-sm text-grafito">{t.tinogasta}</p>
       {cargando ? <Cargando etiqueta={t.cargando} cantidad={2} /> : error ? <MensajeError alReintentar={reintentar} /> : <Tabla zonas={datos} />}
       <p className="text-xs text-grafito">{t.correo}</p>
     </div>

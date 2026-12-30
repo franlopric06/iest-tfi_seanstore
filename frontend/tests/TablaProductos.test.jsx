@@ -56,7 +56,7 @@ describe("TablaProductos", () => {
     );
     expect(within(tabla).getByText("«Generado con IA»")).toBeInTheDocument();
 
-    const tarjetas = screen.getByLabelText("Productos en tarjetas");
+    const tarjetas = screen.getByLabelText("Productos (lista para celular)");
     expect(tarjetas).toHaveClass("md:hidden");
     expect(tarjetas).toHaveClass("flex", "flex-col");
     expect(screen.getByRole("table").parentElement).toHaveClass("hidden", "md:block");
@@ -67,7 +67,7 @@ describe("TablaProductos", () => {
     const usuario = userEvent.setup();
     render(<TablaProductos productos={productos} />);
 
-    const tarjeta = screen.getByLabelText("Tarjeta de Taza de cerámica");
+    const tarjeta = screen.getByLabelText("Producto Taza de cerámica");
     await usuario.clear(within(tarjeta).getByLabelText("Precio"));
     await usuario.type(within(tarjeta).getByLabelText("Precio"), "12500");
     await usuario.clear(within(tarjeta).getByLabelText("Stock"));
@@ -92,7 +92,7 @@ describe("TablaProductos", () => {
     const usuario = userEvent.setup();
     render(<TablaProductos productos={productos} />);
 
-    const tarjeta = screen.getByLabelText("Tarjeta de Taza de cerámica");
+    const tarjeta = screen.getByLabelText("Producto Taza de cerámica");
     const precio = within(tarjeta).getByLabelText("Precio");
     await usuario.clear(precio);
     await usuario.type(precio, "13000");
@@ -108,7 +108,7 @@ describe("TablaProductos", () => {
     const usuario = userEvent.setup();
     render(<TablaProductos productos={productos} />);
 
-    const tarjeta = screen.getByLabelText("Tarjeta de Taza de cerámica");
+    const tarjeta = screen.getByLabelText("Producto Taza de cerámica");
     await usuario.clear(within(tarjeta).getByLabelText("Precio"));
     await usuario.click(within(tarjeta).getByRole("button", { name: "Guardar" }));
 
@@ -122,7 +122,7 @@ describe("TablaProductos", () => {
     const usuario = userEvent.setup();
     render(<TablaProductos productos={productos} />);
 
-    const tarjeta = screen.getByLabelText("Tarjeta de Taza de cerámica");
+    const tarjeta = screen.getByLabelText("Producto Taza de cerámica");
     const guardar = within(tarjeta).getByRole("button", { name: "Guardar" });
     expect(guardar).toBeDisabled();
     await usuario.type(within(tarjeta).getByLabelText("Stock"), "1");
@@ -135,7 +135,7 @@ describe("TablaProductos", () => {
     const usuario = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<TablaProductos productos={productos} />);
 
-    const tarjeta = screen.getByLabelText("Tarjeta de Taza de cerámica");
+    const tarjeta = screen.getByLabelText("Producto Taza de cerámica");
     await usuario.type(within(tarjeta).getByLabelText("Stock"), "1");
     await usuario.click(within(tarjeta).getByRole("button", { name: "Guardar" }));
     expect(await within(tarjeta).findByRole("status")).toHaveTextContent("Cambios guardados.");

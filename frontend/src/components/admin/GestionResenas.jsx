@@ -36,10 +36,6 @@ const GestionResenas = () => {
 
   return (
     <div className="grid gap-4 pt-4">
-      <div>
-        <h2 className="text-lg">{t.titulo}</h2>
-        <p className="text-sm text-grafito">{t.bajada}</p>
-      </div>
       {aviso && <p role="alert" className="text-sm font-bold text-error">{aviso}</p>}
       {datos.length === 0 ? (
         <p className="py-6 text-grafito">{t.vacio}</p>

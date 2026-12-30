@@ -2,11 +2,19 @@
 // por fuera, seguimiento del correo, clientes, envíos, reseñas y balance.
 
 const textosPanelTienda = {
+  bajadaPanel: 'Pedidos, ventas, productos y clientes de Sean\'s Store.',
   pestanas: {
     balance: 'Balance',
     clientes: 'Clientes',
     resenas: 'Reseñas',
     envios: 'Envíos',
+  },
+  productos: {
+    hayStock: 'Hay stock',
+    quedan: 'Quedan {cantidad}',
+    sinStock: 'Sin stock',
+    lista: 'Productos (lista para celular)',
+    fila: 'Producto {nombre}',
   },
   pedidos: {
     nuevo: 'Nuevo pedido a medida',

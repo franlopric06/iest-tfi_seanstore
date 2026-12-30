@@ -80,13 +80,17 @@ describe("Panel", () => {
       "Arrepentimientos",
     ]);
     expect(pedidos).toHaveAttribute("aria-selected", "true");
-    expect(pedidos).toHaveClass("border-violeta");
+    // La sección elegida se pinta entera de su color (Pedidos: magenta).
+    expect(pedidos).toHaveClass("bg-magenta", "text-white");
     expect(await screen.findByText("Todavía no hay pedidos.")).toBeInTheDocument();
 
     await usuario.click(productos);
 
     expect(productos).toHaveAttribute("aria-selected", "true");
+    expect(productos).toHaveClass("bg-violeta");
+    expect(pedidos).not.toHaveClass("bg-magenta");
     expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", productos.id);
+    expect(screen.getByRole("heading", { level: 2, name: "Productos" })).toBeInTheDocument();
   });
 
   it("cambia de pestaña con las flechas del teclado", async () => {

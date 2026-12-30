@@ -38,9 +38,9 @@ const FormularioTextoTaller = ({ contenido }) => {
   return (
     <div className="p-4 md:p-6">
       <form id={ID_FORMULARIO} onSubmit={guardar}>
-        <h2 className="mb-4 font-titulos text-xl text-violeta">
+        <h3 className="mb-4 font-titulos text-lg text-violeta">
           {textosTaller.tituloEditor}
-        </h2>
+        </h3>
         <div className="mb-4">
           <label htmlFor="editor-taller-titulo" className="mb-1 block font-bold text-grafito">
             {textosTaller.labelTitulo}

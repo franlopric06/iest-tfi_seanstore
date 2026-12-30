@@ -11,11 +11,19 @@ import textosPanelTienda from '../../data/textosPanelTienda.js'
 
 const t = textosPanelTienda.balance
 
-const Cifra = ({ titulo, valor, detalle, destacada = false }) => (
-  <div className={`rounded-marca p-4 ${destacada ? 'bg-violeta text-white' : 'border border-gris-claro bg-white'}`}>
-    <p className={`text-sm ${destacada ? 'text-white/80' : 'text-grafito'}`}>{titulo}</p>
-    <p className={`font-titulos text-2xl ${destacada ? 'text-white' : 'text-violeta'}`}>{valor}</p>
-    {detalle && <p className={`text-xs ${destacada ? 'text-white/80' : 'text-grafito'}`}>{detalle}</p>}
+// Cada cifra con su color de la marca. Sobre el amarillo el texto va violeta.
+const COLORES_CIFRA = {
+  violeta: 'bg-violeta text-white',
+  magenta: 'bg-magenta text-white',
+  exito: 'bg-exito text-white',
+  amarillo: 'bg-amarillo text-violeta',
+}
+
+const Cifra = ({ titulo, valor, detalle, color }) => (
+  <div className={`rounded-marca p-4 ${COLORES_CIFRA[color]}`}>
+    <p className="text-sm font-bold opacity-85">{titulo}</p>
+    <p className="break-words font-titulos text-xl md:text-2xl">{valor}</p>
+    {detalle && <p className="text-xs opacity-85">{detalle}</p>}
   </div>
 )
 
@@ -28,11 +36,12 @@ const Resultado = ({ balance }) => {
   const serie = serieIngresos(balance.por_dia, balance.desde, balance.hasta)
   return (
     <div className="grid gap-5">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Cifra titulo={t.ingresos} valor={formatearPrecio(balance.ingresos)} detalle={balance.envios > 0 ? `${t.envios}: ${formatearPrecio(balance.envios)}` : null} destacada />
-        <Cifra titulo={t.pedidos} valor={balance.pedidos} />
-        <Cifra titulo={t.ticket} valor={formatearPrecio(balance.ticket_promedio)} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Cifra titulo={t.ingresos} valor={formatearPrecio(balance.ingresos)} detalle={balance.envios > 0 ? `${t.envios}: ${formatearPrecio(balance.envios)}` : null} color="violeta" />
+        <Cifra titulo={t.pedidos} valor={balance.pedidos} color="magenta" />
+        <Cifra titulo={t.ticket} valor={formatearPrecio(balance.ticket_promedio)} color="exito" />
         <Cifra
+          color="amarillo"
           titulo={t.pendientes}
           valor={formatearPrecio(balance.pendientes.importe)}
           detalle={t.pendientesDetalle.replace('{cantidad}', balance.pendientes.pedidos).replace('{importe}', formatearPrecio(balance.pendientes.importe))}
@@ -42,11 +51,11 @@ const Resultado = ({ balance }) => {
         <p className="rounded-marca bg-gris-claro/50 p-4 text-grafito">{t.sinVentas}</p>
       ) : (
         <>
-          <div className="rounded-marca border border-gris-claro bg-white p-4">
+          <div className="border-t-4 border-magenta pt-3">
             <GraficoIngresos serie={serie} />
           </div>
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="rounded-marca border border-gris-claro bg-white p-4">
+            <div className="border-t-4 border-violeta pt-3">
               <h3 className="mb-2 text-base">{t.productos}</h3>
               <table className="w-full text-left text-sm">
                 <thead>
@@ -67,7 +76,7 @@ const Resultado = ({ balance }) => {
                 </tbody>
               </table>
             </div>
-            <div className="rounded-marca border border-gris-claro bg-white p-4">
+            <div className="border-t-4 border-exito pt-3">
               <h3 className="mb-2 text-base">{t.porMedio}</h3>
               <ul className="grid gap-3 text-sm">
                 {balance.por_medio.map((fila) => (
@@ -94,10 +103,6 @@ const BalanceVentas = () => {
 
   return (
     <div className="grid gap-4 pt-4">
-      <div>
-        <h2 className="text-lg">{t.titulo}</h2>
-        <p className="text-sm text-grafito">{t.bajada}</p>
-      </div>
       <div className="flex flex-wrap items-end gap-3">
         {Object.entries(t.rapidos).map(([clave, texto]) => (
           <button key={clave} type="button" onClick={() => setRango(rangoRapido(clave))} className="min-h-11 rounded-marca border border-gris-claro px-3 text-sm font-bold text-violeta hover:border-violeta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta">

@@ -27,10 +27,9 @@ const GestionClientes = () => {
   return (
     <div className="grid gap-4 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg">{t.titulo}</h2>
-          <p className="text-sm text-grafito">{t.bajada} {t.cantidad.replace('{cantidad}', datos.length)}</p>
-        </div>
+        <p className="rounded-full bg-gris-claro px-3 py-1 text-sm font-bold text-violeta">
+          {t.cantidad.replace('{cantidad}', datos.length)}
+        </p>
         <div className="grid w-full max-w-xs gap-1">
           <label htmlFor="buscar-clientes" className="text-sm font-bold">{t.buscar}</label>
           <input id="buscar-clientes" type="search" value={buscar} onChange={(evento) => setBuscar(evento.target.value)} className={CAMPO} />
