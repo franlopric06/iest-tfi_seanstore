@@ -8,6 +8,8 @@ const { consultaSimulada, emailSimulado, preferenciaSimulada } = vi.hoisted(() =
   preferenciaSimulada: vi.fn(),
 }));
 
+// La revisión de descuentos vencidos tiene sus propias pruebas.
+vi.mock("../../src/services/descuentos.js", () => ({ vencerDescuentos: vi.fn() }));
 vi.mock("../../src/db/conexion.js", () => ({
   consulta: consultaSimulada,
   transaccion: (trabajo) => trabajo(consultaSimulada),

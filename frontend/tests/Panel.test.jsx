@@ -84,6 +84,7 @@ describe("Panel", () => {
       "Pedidos",
       "Balance",
       "Productos",
+      "Ofertas",
       "Clientes",
       "Reseñas",
       "Envíos",
@@ -109,12 +110,12 @@ describe("Panel", () => {
     render(<Panel />);
 
     const productos = screen.getByRole("tab", { name: "Productos" });
-    const clientes = screen.getByRole("tab", { name: "Clientes" });
+    const ofertas = screen.getByRole("tab", { name: "Ofertas" });
     productos.focus();
     await usuario.keyboard("{ArrowRight}");
 
-    expect(clientes).toHaveFocus();
-    expect(clientes).toHaveAttribute("aria-selected", "true");
+    expect(ofertas).toHaveFocus();
+    expect(ofertas).toHaveAttribute("aria-selected", "true");
   });
 
   it("muestra carga y estado vacío de los productos administrativos", async () => {

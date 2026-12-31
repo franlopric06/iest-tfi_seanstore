@@ -9,6 +9,7 @@ import {
 } from "../controllers/admin.productos.controller.js";
 import { guardarVariantes, obtenerVariantes } from "../controllers/admin.variantes.controller.js";
 import { crearCategoria } from "../controllers/admin.categorias.controller.js";
+import { guardarOfertas, verOfertasAdmin } from "../controllers/ofertas.controller.js";
 
 const adminProductos = Router();
 
@@ -24,5 +25,7 @@ adminProductos.patch("/productos/:id/estado", cambiarEstadoProducto);
 adminProductos.get("/productos/:id/variantes", obtenerVariantes);
 adminProductos.put("/productos/:id/variantes", guardarVariantes);
 adminProductos.post("/categorias", crearCategoria);
+adminProductos.get("/ofertas", verOfertasAdmin);
+adminProductos.put("/ofertas", guardarOfertas);
 
 export default adminProductos;

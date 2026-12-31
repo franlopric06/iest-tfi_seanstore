@@ -18,6 +18,7 @@ const Catalogo = () => {
   const navegar = useNavigate()
   const buscar = parametros.get('buscar') ?? ''
   const orden = parametros.get('orden') ?? ''
+  const conDescuento = parametros.get('descuento') === '1'
 
   // La búsqueda y el orden viven en la dirección (?buscar=&orden=) para poder
   // compartir el enlace o volver atrás sin perderlos.
@@ -28,9 +29,9 @@ const Catalogo = () => {
     setParametros(nuevos)
   }
 
-  const opciones = { ...(slug && { categoria: slug }), ...(buscar && { buscar }), ...(orden && { orden }) }
+  const opciones = { ...(slug && { categoria: slug }), ...(buscar && { buscar }), ...(orden && { orden }), ...(conDescuento && { descuento: true }) }
   const pedir = Object.keys(opciones).length > 0 ? () => obtenerProductos(opciones) : () => obtenerProductos()
-  const { cargando, datos: productos, error, reintentar } = useObtenerDatos(pedir, [slug, buscar, orden])
+  const { cargando, datos: productos, error, reintentar } = useObtenerDatos(pedir, [slug, buscar, orden, conDescuento])
 
   const categoria = textos.franja.categorias.find((c) => c.slug === slug)
   const seo = (categoria && textos.catalogo.seoCategorias[slug]) || textos.catalogo.seo
@@ -70,6 +71,8 @@ const Catalogo = () => {
         busqueda={buscar}
         orden={orden}
         categoria={slug}
+        conDescuento={conDescuento}
+        alDescuento={(valor) => cambiarParametro('descuento', valor)}
         sufijo={parametros.toString() ? `?${parametros}` : ''}
         alBuscar={(texto) => cambiarParametro('buscar', texto)}
         alOrdenar={(valor) => cambiarParametro('orden', valor)}
@@ -86,7 +89,9 @@ const Catalogo = () => {
               frase={
                 buscar
                   ? textosCompra.catalogo.sinResultados.replace('{busqueda}', buscar)
-                  : textos.catalogo.vacio.frase
+                  : conDescuento
+                    ? textosCompra.filtros.sinDescuentos
+                    : textos.catalogo.vacio.frase
               }
               enlace={buscar ? textosCompra.catalogo.limpiar : textos.catalogo.vacio.enlace}
             />

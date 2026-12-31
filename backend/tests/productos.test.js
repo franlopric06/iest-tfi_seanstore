@@ -4,6 +4,8 @@ import app from "../src/app.js";
 
 const { consultaSimulada } = vi.hoisted(() => ({ consultaSimulada: vi.fn() }));
 
+// La revisión de descuentos vencidos tiene sus propias pruebas.
+vi.mock("../src/services/descuentos.js", () => ({ vencerDescuentos: vi.fn() }));
 vi.mock("../src/db/conexion.js", () => ({ consulta: consultaSimulada }));
 
 const productos = [

@@ -7,6 +7,7 @@ import HeroSublimado from '../../components/tienda/HeroSublimado.jsx'
 import NuestroTaller from '../../components/inicio/NuestroTaller.jsx'
 import LosMasPedidos from '../../components/tienda/LosMasPedidos.jsx'
 import NoTenesDiseno from '../../components/tienda/NoTenesDiseno.jsx'
+import SeccionOfertas from '../../components/tienda/SeccionOfertas.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerProductos } from '../../services/api.js'
 import textos from '../../data/textos.js'
@@ -20,6 +21,7 @@ const Inicio = () => {
     <>
       <MetaPagina titulo={textos.inicio.seo.titulo} descripcion={textos.inicio.seo.descripcion} />
       <HeroSublimado />
+      <SeccionOfertas />
       <FranjaCategorias />
       <CintaProductos />
       {error ? (

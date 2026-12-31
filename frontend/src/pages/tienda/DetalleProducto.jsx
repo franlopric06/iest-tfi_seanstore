@@ -7,12 +7,12 @@ import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import NoEncontrada from './NoEncontrada.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerProducto } from '../../services/api.js'
-import formatearPrecio from '../../utils/formatearPrecio.js'
 import seoDetalle from '../../utils/seoDetalle.js'
 import textos from '../../data/textos.js'
 import Estrellas from '../../components/resenas/Estrellas.jsx'
 import ResenasProducto from '../../components/resenas/ResenasProducto.jsx'
 import textosCuenta from '../../data/textosCuenta.js'
+import PrecioProducto from '../../components/tienda/PrecioProducto.jsx'
 
 const EsqueletoDetalle = () => (
   <div
@@ -88,12 +88,7 @@ const DetalleProducto = () => {
             </a>
           )}
 
-          <p className="flex flex-wrap items-baseline gap-3">
-            <span className="font-titulos text-2xl text-magenta">{formatearPrecio(producto.precio)}</span>
-            {Number(producto.precio_anterior) > Number(producto.precio) && (
-              <s className="text-base text-grafito">{formatearPrecio(producto.precio_anterior)}</s>
-            )}
-          </p>
+          <PrecioProducto producto={producto} grande />
 
           {producto.stock === 0 && (
             <span className="self-start rounded-marca bg-error px-3 py-1 text-xs font-extrabold text-white">

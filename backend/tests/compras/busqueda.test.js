@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
 const { consultaSimulada } = vi.hoisted(() => ({ consultaSimulada: vi.fn() }));
+// La revisión de descuentos vencidos tiene sus propias pruebas.
+vi.mock("../../src/services/descuentos.js", () => ({ vencerDescuentos: vi.fn() }));
 vi.mock("../../src/db/conexion.js", () => ({ consulta: consultaSimulada }));
 const { default: app } = await import("../../src/app.js");
 

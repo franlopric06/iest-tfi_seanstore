@@ -5,6 +5,7 @@ import { enviarEmail } from "./email.js";
 import { claveVariante, descontarStock, devolverStock, leerVariantes } from "./stock.js";
 import { calcularEnvio } from "./envios.js";
 import { MOTIVO_VENCIDO } from "./vencidos.js";
+import { vencerDescuentos } from "./descuentos.js";
 
 // Reglas de negocio de los pedidos (RF11-RF17, RF36). Los controladores solo
 // reciben el pedido HTTP y llaman a estas funciones.
@@ -113,6 +114,8 @@ const prepararItems = (items, productos, { variantes, conVariantes }) => {
 
 export const crearPedido = (datos) =>
   transaccion(async (q) => {
+    // Nunca se cobra un descuento que ya venció.
+    await vencerDescuentos(q);
     const slugs = [...new Set(datos.items.map((item) => item.slug))];
     const { rows: productos } = await q(SQL_PRODUCTOS, [slugs]);
     const stock = await leerVariantes(q, productos.map((producto) => producto.id));

@@ -4,6 +4,7 @@ import SeccionFormulario from './SeccionFormulario.jsx'
 import CampoFormulario, { CLASE_CAMPO } from './CampoFormulario.jsx'
 import OpcionesProducto from './OpcionesProducto.jsx'
 import CampoCategoria from './CampoCategoria.jsx'
+import BloqueDescuento from './BloqueDescuento.jsx'
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from '../../utils/clasesTienda.js'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerCategorias } from '../../services/api.js'
@@ -103,6 +104,7 @@ const FormularioProducto = ({ producto = null, guardar, onCancelar, antesDeBoton
             </CampoFormulario>
           </div>
         </SeccionFormulario>
+        <BloqueDescuento borrador={borrador} aviso={avisos.descuento} alCambiar={alCambiar} />
         <SeccionFormulario id="bloque-variantes" titulo={etiquetas.bloqueVariantes} ayuda={etiquetas.bloqueVariantesAyuda} Icono={Palette} color="violeta" nivel={3}>
           <div className="grid gap-4 md:grid-cols-2">
             <CampoFormulario id="producto-talles" etiqueta={etiquetas.talles} aviso={avisos.talles}>

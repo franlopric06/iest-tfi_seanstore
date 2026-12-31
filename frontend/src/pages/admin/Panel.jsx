@@ -6,6 +6,7 @@ import GestionArrepentimientos from '../../components/admin/GestionArrepentimien
 import GestionClientes from '../../components/admin/GestionClientes.jsx'
 import GestionResenas from '../../components/admin/GestionResenas.jsx'
 import GestionEnvios from '../../components/admin/GestionEnvios.jsx'
+import GestionOfertas from '../../components/admin/GestionOfertas.jsx'
 import BalanceVentas from '../../components/admin/BalanceVentas.jsx'
 import EncabezadoPanel from '../../components/admin/EncabezadoPanel.jsx'
 import PestanasPanel from '../../components/admin/PestanasPanel.jsx'
@@ -21,6 +22,7 @@ const PESTANAS = [
   { id: 'pedidos', texto: textosCompra.panel.pedidos.titulo, titulo: textosCompra.panel.pedidos.titulo },
   { id: 'balance', texto: tp.pestanas.balance, titulo: tp.balance.titulo, bajada: tp.balance.bajada },
   { id: 'productos', texto: textos.panel.pestañas.productos, titulo: textos.panel.pestañas.productos },
+  { id: 'ofertas', texto: tp.pestanas.ofertas, titulo: tp.ofertas.titulo, bajada: tp.ofertas.bajada },
   { id: 'clientes', texto: tp.pestanas.clientes, titulo: tp.clientes.titulo, bajada: tp.clientes.bajada },
   { id: 'resenas', texto: tp.pestanas.resenas, titulo: tp.resenas.titulo, bajada: tp.resenas.bajada },
   { id: 'envios', texto: tp.pestanas.envios, titulo: tp.envios.titulo, bajada: tp.envios.bajada },
@@ -44,6 +46,7 @@ const CONTENIDO = {
   envios: GestionEnvios,
   taller: EditorTaller,
   arrepentimientos: GestionArrepentimientos,
+  ofertas: GestionOfertas,
 }
 
 const Panel = () => {

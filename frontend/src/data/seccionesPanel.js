@@ -1,4 +1,4 @@
-import { Camera, Package, ShoppingBag, Star, TrendingUp, Truck, Undo2, Users } from 'lucide-react'
+import { Camera, Package, ShoppingBag, Star, Tag, TrendingUp, Truck, Undo2, Users } from 'lucide-react'
 
 // Ícono y color de cada sección del panel. Las clases van escritas completas
 // para que Tailwind las encuentre (no se arman pegando pedazos de texto).
@@ -19,6 +19,7 @@ export const SECCIONES_PANEL = {
   pedidos: { Icono: ShoppingBag, ...COLORES.magenta },
   balance: { Icono: TrendingUp, ...COLORES.exito },
   productos: { Icono: Package, ...COLORES.violeta },
+  ofertas: { Icono: Tag, ...COLORES.error },
   clientes: { Icono: Users, ...COLORES.grafito },
   resenas: { Icono: Star, ...COLORES.amarillo },
   envios: { Icono: Truck, ...COLORES.magenta },

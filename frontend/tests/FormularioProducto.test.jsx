@@ -40,6 +40,46 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("FormularioProducto", () => {
+  it("activa un descuento con porcentaje y fecha de fin, con la vista previa del precio", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-31T15:00:00Z"));
+    const guardar = vi.fn().mockResolvedValue({});
+    const usuario = userEvent.setup();
+    render(<FormularioProducto producto={{ ...producto, precio: "12000.00" }} guardar={guardar} onCancelar={vi.fn()} />);
+    await esperarCategorias();
+
+    await usuario.click(screen.getByLabelText("Este producto tiene descuento"));
+    const porcentaje = screen.getByLabelText("Descuento (%)");
+    await usuario.clear(porcentaje);
+    await usuario.type(porcentaje, "25");
+    expect(screen.getByText("$ 9.000")).toBeInTheDocument();
+    expect(screen.getByText("El cliente ahorra $ 3.000")).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole("button", { name: /Elegir el día en que termina el descuento/ }));
+    // No deja elegir días que ya pasaron.
+    expect(screen.getByRole("button", { name: "30 de diciembre" })).toBeDisabled();
+    await usuario.click(screen.getByRole("button", { name: "Mes siguiente" }));
+    await usuario.click(screen.getByRole("button", { name: "6 de enero" }));
+    await usuario.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect(guardar).toHaveBeenCalledWith(expect.objectContaining({ precio: 12000, descuento: 25, descuento_hasta: "2027-01-06" }));
+    vi.useRealTimers();
+  });
+
+  it("no deja guardar un descuento fuera de rango", async () => {
+    const guardar = vi.fn();
+    const usuario = userEvent.setup();
+    render(<FormularioProducto producto={producto} guardar={guardar} onCancelar={vi.fn()} />);
+    await esperarCategorias();
+    await usuario.click(screen.getByLabelText("Este producto tiene descuento"));
+    const porcentaje = screen.getByLabelText("Descuento (%)");
+    await usuario.clear(porcentaje);
+    await usuario.type(porcentaje, "95");
+    await usuario.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("El descuento tiene que ser un número entero entre 1 y 90.")).toBeInTheDocument();
+    expect(guardar).not.toHaveBeenCalled();
+  });
+
   it("crea una categoría nueva desde el formulario y la deja elegida", async () => {
     const nueva = { id: 9, nombre: "Cuadros", slug: "cuadros", orden: 5 };
     api.crearCategoria.mockResolvedValue(nueva);
@@ -150,6 +190,8 @@ describe("FormularioProducto", () => {
       colores: ["Rojo", "Azul"],
       destacado: true,
       personalizable: false,
+      descuento: 0,
+      descuento_hasta: null,
     });
     const campos = Object.keys(guardar.mock.calls[0][0]);
     expect(campos).not.toContain("activo");

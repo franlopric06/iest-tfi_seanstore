@@ -11,6 +11,9 @@ export const BORRADOR_VACIO = {
   colores: '',
   destacado: false,
   personalizable: false,
+  conDescuento: false,
+  descuento: '20',
+  descuento_hasta: '',
 }
 
 // Convierte "S, M, , L" en ["S", "M", "L"]: corta por comas, saca espacios y vacíos.
@@ -31,6 +34,9 @@ export const borradorDesdeProducto = (producto) => ({
   colores: (producto.colores ?? []).join(', '),
   destacado: Boolean(producto.destacado),
   personalizable: Boolean(producto.personalizable),
+  conDescuento: Number(producto.descuento) > 0,
+  descuento: Number(producto.descuento) > 0 ? String(producto.descuento) : '20',
+  descuento_hasta: producto.descuento_hasta ?? '',
 })
 
 const esPrecioValido = (texto) =>
@@ -50,6 +56,10 @@ export const validarBorrador = (borrador, etiquetas) => {
   if (listaDesdeTexto(borrador.colores).length === 0) {
     avisos.colores = etiquetas.coloresInvalidos
   }
+  const porcentaje = Number(borrador.descuento)
+  if (borrador.conDescuento && !(Number.isInteger(porcentaje) && porcentaje >= 1 && porcentaje <= 90)) {
+    avisos.descuento = etiquetas.descuentoInvalido
+  }
   return avisos
 }
 
@@ -64,4 +74,7 @@ export const datosDesdeBorrador = (borrador) => ({
   colores: listaDesdeTexto(borrador.colores),
   destacado: borrador.destacado,
   personalizable: borrador.personalizable,
+  // El precio es el normal; el servidor calcula el que se cobra con el descuento.
+  descuento: borrador.conDescuento ? Number(borrador.descuento) : 0,
+  descuento_hasta: borrador.conDescuento && borrador.descuento_hasta ? borrador.descuento_hasta : null,
 })

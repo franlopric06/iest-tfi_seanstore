@@ -36,6 +36,22 @@ const conVarias = {
   ],
 }
 
+describe('TarjetaProducto · con descuento', () => {
+  it('muestra el porcentaje sobre la foto, el precio de antes tachado, el de ahora y hasta cuándo', () => {
+    armar({ ...producto, precio: '9600.00', precio_anterior: '12000.00', descuento: 20, descuento_hasta: '2027-01-06' })
+    expect(screen.getByText('-20%')).toBeInTheDocument()
+    expect(screen.getByText('$ 12.000').closest('s')).not.toBeNull()
+    expect(screen.getByText('$ 9.600')).toBeInTheDocument()
+    expect(screen.getByText('Hasta el 06/01')).toBeInTheDocument()
+  })
+
+  it('sin descuento no muestra precio tachado ni porcentaje', () => {
+    armar()
+    expect(screen.queryByText(/^-\d+%$/)).not.toBeInTheDocument()
+    expect(document.querySelector('s')).toBeNull()
+  })
+})
+
 describe('TarjetaProducto · varias fotos', () => {
   it('muestra todas las fotos, el contador y las flechas fuera del enlace', () => {
     armar(conVarias)

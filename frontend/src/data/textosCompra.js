@@ -10,6 +10,10 @@ const textosCompra = {
     categoria: 'Categoría',
     ordenar: 'Ordenar por',
     quitar: 'Quitar filtro {filtro}',
+    mostrar: 'Mostrar',
+    todos: 'Todos',
+    conDescuento: 'Con descuento',
+    sinDescuentos: 'Ahora no hay productos con descuento. Mirá todo el catálogo.',
   },
   producto: {
     personalizable: 'Personalizable',

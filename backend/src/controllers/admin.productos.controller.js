@@ -2,6 +2,8 @@ import { consulta } from "../db/conexion.js";
 import { validarProducto } from "../validaciones/producto.js";
 import { generarCodigo, prefijoDeNombre } from "../utils/generarCodigo.js";
 import { generarSlug } from "../utils/generarSlug.js";
+import { preciosParaGuardar } from "../utils/descuento.js";
+import { vencerDescuentos } from "../services/descuentos.js";
 
 const SQL_PRODUCTOS_BASE = `
   SELECT
@@ -13,7 +15,10 @@ const SQL_PRODUCTOS_BASE = `
     p.nombre,
     p.categoria_id,
     json_build_object('slug', c.slug, 'nombre', c.nombre) AS categoria,
-    p.precio,
+    COALESCE(p.precio_anterior, p.precio) AS precio,
+    p.precio AS precio_final,
+    p.descuento,
+    to_char(p.descuento_hasta, 'YYYY-MM-DD') AS descuento_hasta,
     p.stock,
     p.descripcion,
     p.talles,
@@ -33,7 +38,9 @@ const SQL_OBTENER_PRODUCTO = `${SQL_PRODUCTOS_BASE} WHERE p.id = $1`;
 
 const SQL_EDICION_RAPIDA = `
   UPDATE productos
-  SET precio = $1, stock = CASE WHEN EXISTS (SELECT 1 FROM producto_variantes v WHERE v.producto_id = productos.id) THEN productos.stock ELSE $2 END, destacado = $3
+  SET precio_anterior = CASE WHEN descuento > 0 THEN $1 ELSE NULL END,
+      precio = CASE WHEN descuento > 0 THEN ROUND($1 * (100 - descuento) / 100.0 / 10) * 10 ELSE $1 END,
+      stock = CASE WHEN EXISTS (SELECT 1 FROM producto_variantes v WHERE v.producto_id = productos.id) THEN productos.stock ELSE $2 END, destacado = $3
   WHERE id = $4
   RETURNING id, codigo, slug, nombre, precio, stock, destacado, activo
 `;
@@ -50,9 +57,10 @@ const SQL_SLUGS_PARECIDOS = `
 
 const SQL_INSERTAR_PRODUCTO = `
   INSERT INTO productos
-    (codigo, slug, nombre, categoria_id, precio, stock, descripcion, talles, colores, destacado, activo, personalizable)
+    (codigo, slug, nombre, categoria_id, precio, stock, descripcion, talles, colores, destacado, activo, personalizable,
+     precio_anterior, descuento, descuento_hasta)
   VALUES
-    ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+    ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
   RETURNING id, codigo, slug, nombre, precio, stock, destacado, activo
 `;
 
@@ -60,6 +68,7 @@ const esIdValido = (id) => /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(
 
 export const listarProductosAdmin = async (_req, res, next) => {
   try {
+    await vencerDescuentos();
     const { rows } = await consulta(SQL_LISTAR_PRODUCTOS, []);
     res.json(rows);
   } catch (error) {
@@ -123,12 +132,13 @@ export const crearProducto = async (req, res, next) => {
       );
 
       try {
+        const precios = preciosParaGuardar(datos);
         const resultado = await consulta(SQL_INSERTAR_PRODUCTO, [
           codigo,
           slug,
           nombre,
           datos.categoria_id,
-          datos.precio,
+          precios.precio,
           datos.stock,
           descripcion,
           datos.talles,
@@ -136,6 +146,9 @@ export const crearProducto = async (req, res, next) => {
           datos.destacado,
           activo,
           datos.personalizable ?? false,
+          precios.precioAnterior,
+          precios.descuento,
+          precios.hasta,
         ]);
         res.status(201).json(resultado.rows[0]);
         return;
@@ -212,11 +225,15 @@ const CAMPOS_EDICION = [
   "destacado",
 ];
 
+// Pueden venir o no (el formulario viejo no los manda).
+const OPCIONALES_EDICION = ["personalizable", "descuento", "descuento_hasta"];
+
 const SQL_EDITAR_PRODUCTO = `
   UPDATE productos
   SET nombre = $1, categoria_id = $2, precio = $3, stock = CASE WHEN EXISTS (SELECT 1 FROM producto_variantes v WHERE v.producto_id = productos.id) THEN productos.stock ELSE $4 END,
       descripcion = $5, talles = $6, colores = $7, destacado = $8,
-      personalizable = COALESCE($10, personalizable)
+      personalizable = COALESCE($10, personalizable),
+      precio_anterior = $11, descuento = $12, descuento_hasta = $13
   WHERE id = $9
   RETURNING id, codigo, slug, nombre, precio, stock, destacado, activo, personalizable
 `;
@@ -229,7 +246,7 @@ export const editarProducto = async (req, res, next) => {
     typeof datos === "object" &&
     !Array.isArray(datos) &&
     Object.keys(datos).length ===
-      CAMPOS_EDICION.length + (Object.hasOwn(datos, "personalizable") ? 1 : 0) &&
+      CAMPOS_EDICION.length + OPCIONALES_EDICION.filter((campo) => Object.hasOwn(datos, campo)).length &&
     CAMPOS_EDICION.every((campo) => Object.hasOwn(datos, campo));
   const errores = validarProducto(datos);
 
@@ -245,10 +262,11 @@ export const editarProducto = async (req, res, next) => {
       return;
     }
 
+    const precios = preciosParaGuardar(datos);
     const { rows } = await consulta(SQL_EDITAR_PRODUCTO, [
       datos.nombre.trim(),
       datos.categoria_id,
-      datos.precio,
+      precios.precio,
       datos.stock,
       typeof datos.descripcion === "string" ? datos.descripcion.trim() : null,
       datos.talles,
@@ -256,6 +274,9 @@ export const editarProducto = async (req, res, next) => {
       datos.destacado,
       id,
       datos.personalizable ?? null,
+      precios.precioAnterior,
+      precios.descuento,
+      precios.hasta,
     ]);
 
     if (rows.length === 0) {

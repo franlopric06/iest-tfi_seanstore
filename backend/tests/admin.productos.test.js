@@ -4,6 +4,8 @@ import request from "supertest";
 
 const { consultaSimulada } = vi.hoisted(() => ({ consultaSimulada: vi.fn() }));
 
+// La revisión de descuentos vencidos tiene sus propias pruebas.
+vi.mock("../src/services/descuentos.js", () => ({ vencerDescuentos: vi.fn() }));
 vi.mock("../src/db/conexion.js", () => ({ consulta: consultaSimulada }));
 
 vi.stubEnv("JWT_SECRET", "secreto-de-prueba-largo");
@@ -137,7 +139,8 @@ describe("PATCH /api/admin/productos/:id/edicion-rapida", () => {
     expect(respuesta.body).toEqual(productoActualizado);
     expect(consultaSimulada).toHaveBeenCalledWith(
       expect.stringMatching(
-        /UPDATE productos[\s\S]*SET[\s\S]*precio\s*=\s*\$1[\s\S]*stock\s*=[\s\S]*ELSE \$2[\s\S]*destacado\s*=\s*\$3[\s\S]*WHERE id\s*=\s*\$4[\s\S]*RETURNING/i,
+        // Con descuento, $1 es el precio normal y lo que se cobra se recalcula.
+        /UPDATE productos[\s\S]*SET[\s\S]*precio\s*=\s*CASE[\s\S]*ELSE \$1 END[\s\S]*stock\s*=[\s\S]*ELSE \$2[\s\S]*destacado\s*=\s*\$3[\s\S]*WHERE id\s*=\s*\$4[\s\S]*RETURNING/i,
       ),
       [12500, 6, false, "1"],
     );
@@ -248,6 +251,9 @@ describe("POST /api/admin/productos", () => {
         false,
         true,
         false,
+        null,
+        0,
+        null,
       ],
     );
   });
@@ -315,6 +321,9 @@ describe("POST /api/admin/productos", () => {
       false,
       true,
       false,
+      null,
+      0,
+      null,
     ]);
   });
 
@@ -391,6 +400,9 @@ describe("PATCH /api/admin/productos/:id", () => {
       ["Blanco", "Negro"],
       true,
       "13",
+      null,
+      null,
+      0,
       null,
     ]);
   });

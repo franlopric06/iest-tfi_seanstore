@@ -41,4 +41,24 @@ describe('Catálogo · buscador y orden (etapa 2 · RF03)', () => {
     expect(screen.getByRole('searchbox', { name: 'Buscar productos' })).toHaveValue('negra')
     expect(api.obtenerProductos).toHaveBeenLastCalledWith({ categoria: 'tazas-termos', buscar: 'negra' })
   })
+
+  it('filtra «Con descuento» desde Filtrar y se puede quitar', async () => {
+    api.obtenerProductos.mockResolvedValue([])
+    const usuario = userEvent.setup()
+    abrir()
+    await usuario.click(screen.getByRole('button', { name: /Filtrar/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Con descuento' }))
+    expect(api.obtenerProductos).toHaveBeenLastCalledWith({ descuento: true })
+    expect(await screen.findByText('Ahora no hay productos con descuento. Mirá todo el catálogo.')).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Listo' }))
+    await usuario.click(screen.getByRole('button', { name: 'Quitar filtro Con descuento' }))
+    expect(api.obtenerProductos).toHaveBeenLastCalledWith()
+  })
+
+  it('el enlace de la portada abre el catálogo ya filtrado', () => {
+    api.obtenerProductos.mockResolvedValue([])
+    abrir('/catalogo?descuento=1')
+    expect(api.obtenerProductos).toHaveBeenLastCalledWith({ descuento: true })
+  })
 })

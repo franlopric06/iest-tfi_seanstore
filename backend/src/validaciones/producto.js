@@ -1,3 +1,5 @@
+import { validarDescuento } from "../utils/descuento.js";
+
 const CAMPOS_ESPERADOS = new Set([
   "nombre",
   "categoria_id",
@@ -9,6 +11,8 @@ const CAMPOS_ESPERADOS = new Set([
   "destacado",
   "activo",
   "personalizable",
+  "descuento",
+  "descuento_hasta",
 ]);
 
 const LIMITE_NOMBRE = 120;
@@ -99,6 +103,7 @@ const validarPersonalizable = (datos) =>
     : "Indicá si el cliente sube su propio diseño.";
 
 const validadoresPorCampo = {
+  descuento: validarDescuento,
   nombre: validarNombre,
   categoria_id: validarCategoriaId,
   precio: validarPrecio,

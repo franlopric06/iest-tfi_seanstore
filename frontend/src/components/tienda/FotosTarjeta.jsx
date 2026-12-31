@@ -8,7 +8,8 @@ const t = textos.fotosTarjeta
 // deslizan con el dedo (cada una frena en su lugar) y en la compu se pasan con
 // las flechas de TarjetaProducto. Con más de una foto muestra «1/4» arriba y
 // puntitos abajo. ref: la tira que se desliza; indice: la foto que se ve.
-const FotosTarjeta = ({ fotos, indice, alDeslizar, prioridad, quieto, ref }) => {
+// descuento: el porcentaje, que va arriba a la izquierda en rojo (0 = sin descuento).
+const FotosTarjeta = ({ fotos, indice, alDeslizar, prioridad, quieto, descuento = 0, ref }) => {
   const varias = fotos.length > 1
   return (
     <div className="relative overflow-hidden rounded-t-marca">
@@ -32,13 +33,18 @@ const FotosTarjeta = ({ fotos, indice, alDeslizar, prioridad, quieto, ref }) => 
               className={`aspect-square w-full object-cover ${quieto ? '' : 'transition-transform duration-500 group-hover:scale-[1.04]'}`}
             />
             {foto.generada_con_ia && (
-              <span className="absolute left-1.5 top-1.5 z-10 rounded-etiqueta bg-grafito/70 px-2 py-0.5 text-[10px] font-semibold text-white">
+              <span className={`absolute left-1.5 z-10 rounded-etiqueta bg-grafito/70 px-2 py-0.5 text-[10px] font-semibold text-white ${descuento ? 'top-9' : 'top-1.5'}`}>
                 {textos.generadoConIA}
               </span>
             )}
           </div>
         ))}
       </div>
+      {descuento > 0 && (
+        <span aria-hidden="true" className="absolute left-1.5 top-1.5 z-10 rounded-etiqueta bg-error px-2 py-0.5 text-sm font-extrabold text-white">
+          -{descuento}%
+        </span>
+      )}
       {varias && (
         <>
           <span

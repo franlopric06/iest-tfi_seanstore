@@ -16,6 +16,7 @@ vi.mock('motion/react', async (importOriginal) => {
 
 const api = vi.hoisted(() => ({
   obtenerProductos: vi.fn(),
+  obtenerOfertas: vi.fn(() => Promise.resolve({ visible: false })),
   obtenerTaller: vi.fn().mockRejectedValue(new Error('sin conexión')),
 }))
 

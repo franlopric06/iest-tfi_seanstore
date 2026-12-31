@@ -33,6 +33,9 @@ describe("formularioProducto", () => {
       colores: "Blanco, Negro",
       destacado: false,
       personalizable: false,
+      conDescuento: false,
+      descuento: "20",
+      descuento_hasta: "",
     });
   });
 
@@ -60,6 +63,9 @@ describe("formularioProducto", () => {
       talles: [],
       colores: ["Rojo"],
       destacado: true,
+      personalizable: undefined,
+      descuento: 0,
+      descuento_hasta: null,
     });
   });
 });

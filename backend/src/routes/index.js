@@ -1,6 +1,7 @@
 import { Router } from "express";
 import salud from "./salud.routes.js";
 import categorias from "./categorias.routes.js";
+import ofertas from "./ofertas.routes.js";
 import productos from "./productos.routes.js";
 import auth from "./auth.routes.js";
 import taller from "./taller.routes.js";
@@ -14,6 +15,7 @@ const rutas = Router();
 
 rutas.use(salud);
 rutas.use(categorias);
+rutas.use(ofertas);
 rutas.use(productos);
 rutas.use(auth);
 rutas.use(taller);

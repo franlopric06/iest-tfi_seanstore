@@ -85,6 +85,11 @@ export const cambiarEstadoProducto = (id, activo) =>
 
 export const obtenerCategorias = () => pedir("/api/categorias")
 
+// Sección de ofertas de la portada: { visible: false } si está oculta o vacía.
+export const obtenerOfertas = () => pedir("/api/ofertas")
+export const obtenerOfertasAdmin = () => pedirAdmin('/api/admin/ofertas')
+export const guardarOfertas = (datos) => enviarAdmin('/api/admin/ofertas', 'PUT', datos)
+
 // Categoría nueva desde el formulario de producto (panel).
 export const crearCategoria = (nombre) => enviarAdmin('/api/admin/categorias', 'POST', { nombre })
 
@@ -102,6 +107,9 @@ export const obtenerProductos = (opciones = {}) => {
   }
   if (opciones.orden) {
     parametros.set("orden", opciones.orden)
+  }
+  if (opciones.descuento) {
+    parametros.set("descuento", "1")
   }
 
   const consulta = parametros.toString()

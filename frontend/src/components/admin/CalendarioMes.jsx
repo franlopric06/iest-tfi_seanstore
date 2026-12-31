@@ -12,8 +12,10 @@ const MOVER = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 // elegido va en magenta, los días del rango (desde-hasta) en magenta clarito,
 // hoy con un punto amarillo, y los que no se pueden elegir (antes de "min",
 // después de "max" o futuros) apagados. Se maneja también con las flechas.
-const CalendarioMes = ({ valor, min, max, rango, alElegir }) => {
-  const tope = max && max < diaArgentina() ? max : diaArgentina()
+// permitirFuturo: para fechas que vienen (como el fin de un descuento).
+const CalendarioMes = ({ valor, min, max, rango, alElegir, permitirFuturo = false }) => {
+  const hoy = diaArgentina()
+  const tope = permitirFuturo ? max ?? '9999-12-31' : max && max < hoy ? max : hoy
   const [mes, setMes] = useState(() => primeroDelMes(valor || tope))
   const [foco, setFoco] = useState(valor || tope)
   const grilla = useRef(null)

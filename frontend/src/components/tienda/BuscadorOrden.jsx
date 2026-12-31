@@ -10,16 +10,26 @@ const tf = textosCompra.filtros
 
 // Buscador y botón «Filtrar» del catálogo (RF03). La búsqueda se aplica al
 // enviar (Enter o la lupa) para no pedir a la API con cada letra. Categoría y
-// orden van adentro del desplegable de «Filtrar»; los que están puestos se
+// orden, y «Con descuento», van adentro del desplegable de «Filtrar»; los que están puestos se
 // ven abajo como etiquetas que se pueden quitar.
 // sufijo: la búsqueda y el orden actuales (?buscar=&orden=), para no perderlos
 // al cambiar de categoría.
-const BuscadorOrden = ({ busqueda, orden, categoria, sufijo = '', alBuscar, alOrdenar, alQuitarCategoria }) => {
+const BuscadorOrden = ({ busqueda, orden, categoria, conDescuento = false, sufijo = '', alBuscar, alOrdenar, alDescuento = () => {}, alQuitarCategoria }) => {
   const [texto, setTexto] = useState(busqueda)
   const categoriaElegida = textos.franja.categorias.find((c) => c.slug === categoria)
   const ordenElegido = t.ordenes.find((opcion) => opcion.valor === orden && orden)
 
   const secciones = [
+    {
+      id: 'mostrar',
+      titulo: tf.mostrar,
+      valor: conDescuento ? '1' : '',
+      alCambiar: alDescuento,
+      opciones: [
+        { valor: '', texto: tf.todos },
+        { valor: '1', texto: tf.conDescuento },
+      ],
+    },
     {
       id: 'categoria',
       titulo: tf.categoria,
@@ -34,6 +44,7 @@ const BuscadorOrden = ({ busqueda, orden, categoria, sufijo = '', alBuscar, alOr
     { id: 'orden', titulo: tf.ordenar, valor: orden, alCambiar: alOrdenar, opciones: t.ordenes },
   ]
   const puestos = [
+    conDescuento && { clave: 'descuento', texto: tf.conDescuento, quitar: () => alDescuento('') },
     categoriaElegida && { clave: 'categoria', texto: categoriaElegida.nombre, quitar: alQuitarCategoria },
     ordenElegido && { clave: 'orden', texto: ordenElegido.texto, quitar: () => alOrdenar('') },
   ].filter(Boolean)

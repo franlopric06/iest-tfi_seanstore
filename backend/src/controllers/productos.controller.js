@@ -1,9 +1,11 @@
 import { consulta } from "../db/conexion.js";
+import { vencerDescuentos } from "../services/descuentos.js";
 
 const CAMPOS = `
   p.codigo, p.slug, p.nombre,
   json_build_object('slug', c.slug, 'nombre', c.nombre) AS categoria,
-  p.talles, p.colores, p.descripcion, p.precio, p.precio_anterior, p.stock, p.guia_talles, p.personalizable,
+  p.talles, p.colores, p.descripcion, p.precio, p.precio_anterior,
+  p.descuento, to_char(p.descuento_hasta, 'YYYY-MM-DD') AS descuento_hasta, p.stock, p.guia_talles, p.personalizable,
   CASE WHEN f.url IS NULL THEN NULL
        ELSE json_build_object('url', f.url, 'alt', f.alt, 'generada_con_ia', f.generada_con_ia)
   END AS foto,
@@ -77,6 +79,9 @@ export const listarProductos = async (req, res) => {
   if (destacados === "1") {
     condiciones.push("p.destacado = TRUE");
   }
+  if (req.query.descuento === "1") {
+    condiciones.push("p.descuento > 0");
+  }
   const buscado = typeof buscar === "string" ? normalizarBusqueda(buscar) : "";
   if (buscado) {
     parametros.push(`%${buscado.replace(/[%_\\]/g, (letra) => `\\${letra}`)}%`);
@@ -96,6 +101,7 @@ export const listarProductos = async (req, res) => {
     sql += " ORDER BY c.orden, p.nombre";
   }
 
+  await vencerDescuentos();
   const { rows } = await consulta(sql, parametros);
   res.json(rows);
 };
@@ -108,6 +114,7 @@ export const obtenerProducto = async (req, res) => {
     WHERE p.activo = TRUE AND p.slug = $1
   `;
 
+  await vencerDescuentos();
   const { rows } = await consulta(sql, [slug]);
 
   if (rows.length === 0) {
@@ -116,3 +123,6 @@ export const obtenerProducto = async (req, res) => {
 
   res.json(rows[0]);
 };
+
+// La sección de ofertas muestra los productos con las mismas columnas que el catálogo.
+export { CAMPOS as CAMPOS_PRODUCTO, BASE as BASE_PRODUCTO, FOTOS_TARJETA };

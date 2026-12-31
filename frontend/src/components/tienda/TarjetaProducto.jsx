@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import formatearPrecio from '../../utils/formatearPrecio.js'
+import PrecioProducto from './PrecioProducto.jsx'
+import { tieneDescuento } from '../../utils/descuento.js'
 import textosCompra from '../../data/textosCompra.js'
 import Estrellas from '../resenas/Estrellas.jsx'
 import FotosTarjeta from './FotosTarjeta.jsx'
@@ -47,7 +48,7 @@ const TarjetaProducto = ({ producto, prioridad = false }) => {
       >
         {fotos.length > 0 ? (
           <div className="relative">
-            <FotosTarjeta ref={tira} fotos={fotos} indice={indice} alDeslizar={setIndice} prioridad={prioridad} quieto={quieto} />
+            <FotosTarjeta ref={tira} fotos={fotos} indice={indice} alDeslizar={setIndice} prioridad={prioridad} quieto={quieto} descuento={tieneDescuento(producto) ? producto.descuento : 0} />
             {!quieto && <PasadaTinta />}
           </div>
         ) : (
@@ -73,9 +74,7 @@ const TarjetaProducto = ({ producto, prioridad = false }) => {
               <span>({producto.resenas_cantidad})</span>
             </p>
           )}
-          <p className="text-magenta text-lg font-bold md:text-2xl">
-            {formatearPrecio(producto.precio)}
-          </p>
+          <PrecioProducto producto={producto} />
           {producto.stock === 0 && (
             <span className="bg-error px-3 py-1 rounded-marca self-start text-white text-xs font-extrabold">
               Sin stock
