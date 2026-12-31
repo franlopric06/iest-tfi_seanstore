@@ -184,3 +184,4 @@ Memoria compartida entre las conversaciones con el agente. Se lee al empezar y s
 - 31/12/2026: Hero en el celu: sin la bajada («Una foto, tu logo…», solo desde md), teléfonos más chicos (--tel min(24vw,6.5rem)) y sin la descripción chica dentro de cada teléfono. El scroll de la página ya no acelera el aro: solo la rueda sobre el aro o un scroll que empieza tocando el aro.
 - 31/12/2026: Botones del hero en el celu más chicos (ancho de su texto, un renglón, text-xs, centrados).
 - 31/12/2026: Celu: botones del hero con justify-evenly; «Elegí qué personalizar» más chico (botones de categorías text-xs/min-h-10, animación de la plancha h-72 y scale 0.72).
+- 31/12/2026: Celu: menos espacio arriba y abajo de la animación de «Elegí qué personalizar» (gap-4, pb-0, h-64) y SeccionFila py-8 (md:py-12).

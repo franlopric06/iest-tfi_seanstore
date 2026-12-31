@@ -48,7 +48,7 @@ const SeccionFila = ({ id, titulo, bajada, raya = 'magenta', enlace, productos }
       whileInView={{ y: 0, opacity: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
-      className="mx-auto max-w-6xl px-5 py-12"
+      className="mx-auto max-w-6xl px-5 py-8 md:py-12"
     >
       <div className="flex flex-wrap items-end justify-between gap-3 pb-6">
         <div className="grid gap-1">

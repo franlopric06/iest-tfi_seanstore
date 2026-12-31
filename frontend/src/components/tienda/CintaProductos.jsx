@@ -29,7 +29,7 @@ const CintaProductos = () => {
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className="mx-auto max-w-7xl px-5"
     >
-      <div className="flex flex-col items-center gap-10 pb-10 pt-16 md:flex-row md:pb-6 md:pt-22">
+      <div className="flex flex-col items-center gap-4 pb-0 pt-16 md:flex-row md:gap-10 md:pb-6 md:pt-22">
         <div className="flex-1">
           <div className="relative self-start pb-2.5">
             <motion.span
@@ -67,10 +67,10 @@ const CintaProductos = () => {
         <div
           role="img"
           aria-label={textos.cinta.etiqueta}
-          className="relative h-72 w-full md:h-135 md:flex-[1.7]"
+          className="relative h-64 w-full md:h-135 md:flex-[1.7]"
         >
           <div aria-hidden="true" className="absolute bottom-12 left-1/6 h-2 w-22 -skew-x-12 bg-amarillo md:bottom-18 md:h-3 md:w-30" />
-          <div className="absolute inset-x-8 inset-y-6 overflow-hidden rounded-marca bg-violeta -skew-x-12 md:inset-x-18 md:inset-y-7">
+          <div className="absolute inset-x-8 inset-y-2 overflow-hidden rounded-marca bg-violeta -skew-x-12 md:inset-x-18 md:inset-y-7">
             <div className="absolute inset-0 skew-x-12 scale-[0.72] md:scale-100">
               {!quieto && <EfectosEstampado key={`efectos-${indice}`} />}
               <PiezaCinta key={`pieza-${indice}`} cosa={piezaActual} quieto={quieto} />
