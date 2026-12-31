@@ -14,8 +14,9 @@ const t = textosCompra.resultado
 
 const mensajeSegun = (pedido) => {
   if (pedido.estado === 'cancelado') return t.cancelado
+  if (pedido.metodo_pago === 'en_local' && pedido.estado === 'pendiente_pago') return t.enLocal
   if (pedido.estado === 'pendiente_pago') return t.pendiente
-  return pedido.metodo_pago === 'en_local' ? t.enLocal : t.aprobado
+  return t.aprobado
 }
 
 // /pago/resultado (RF17): solo MUESTRA el estado del pedido; nunca cambia nada

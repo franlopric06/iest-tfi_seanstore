@@ -1,12 +1,12 @@
 import { Check } from 'lucide-react'
-import textosCompra from '../../data/textosCompra.js'
+import nombreEstado from '../../utils/nombreEstado.js'
 
 // Línea de tiempo del seguimiento (RF18). El envío solo aparece si el pedido
 // va a domicilio. Los pasos ya cumplidos se marcan con un tilde.
 const PASOS_RETIRO = ['pendiente_pago', 'pagado', 'en_produccion', 'listo', 'entregado']
 const PASOS_ENVIO = ['pendiente_pago', 'pagado', 'en_produccion', 'listo', 'enviado', 'entregado']
 
-const LineaTiempo = ({ estado, tipoEntrega }) => {
+const LineaTiempo = ({ estado, tipoEntrega, metodoPago }) => {
   const pasos = tipoEntrega === 'envio' ? PASOS_ENVIO : PASOS_RETIRO
   const actual = pasos.indexOf(estado)
 
@@ -24,7 +24,7 @@ const LineaTiempo = ({ estado, tipoEntrega }) => {
               {hecho ? <Check aria-hidden="true" className="h-4 w-4" /> : <span aria-hidden="true">{indice + 1}</span>}
             </span>
             <span className={indice === actual ? 'font-titulos text-violeta' : hecho ? 'font-bold' : 'text-grafito'}>
-              {textosCompra.estados[paso]}
+              {nombreEstado(paso, metodoPago)}
             </span>
           </li>
         )

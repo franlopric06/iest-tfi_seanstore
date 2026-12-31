@@ -10,7 +10,7 @@ const DetalleSeguimiento = ({ pedido }) => (
   <div className="grid gap-5 rounded-marca bg-white p-5 shadow-tarjeta">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="font-titulos text-xl">{pedido.codigo}</p>
-      <EtiquetaEstado estado={pedido.estado} />
+      <EtiquetaEstado estado={pedido.estado} metodoPago={pedido.metodo_pago} />
     </div>
     {pedido.numero_seguimiento && (
       <p className="rounded-marca bg-gris-claro/60 p-3 text-sm">
@@ -21,7 +21,7 @@ const DetalleSeguimiento = ({ pedido }) => (
     {pedido.estado === 'cancelado' || pedido.estado === 'devuelto' ? (
       <p>{t[pedido.estado]}</p>
     ) : (
-      <LineaTiempo estado={pedido.estado} tipoEntrega={pedido.tipo_entrega} />
+      <LineaTiempo estado={pedido.estado} tipoEntrega={pedido.tipo_entrega} metodoPago={pedido.metodo_pago} />
     )}
     <div>
       <h2 className="mb-2 text-lg">{t.productos}</h2>

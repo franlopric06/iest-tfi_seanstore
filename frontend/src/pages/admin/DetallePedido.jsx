@@ -61,7 +61,7 @@ const DetallePedido = () => {
       <MetaPagina titulo={`${pedido.codigo} · ${t.seo}`} descripcion={t.seo} indexar={false} />
       <section className="mx-auto grid max-w-5xl gap-8 px-5 py-6">
         <EncabezadoPedido pedido={pedido} />
-        <PasosPedido estado={pedido.estado} tipoEntrega={pedido.tipo_entrega} motivo={pedido.motivo_cancelacion} />
+        <PasosPedido estado={pedido.estado} tipoEntrega={pedido.tipo_entrega} metodoPago={pedido.metodo_pago} motivo={pedido.motivo_cancelacion} />
         <DatosPedido pedido={pedido} />
         {pedido.estado === 'pendiente_pago' && (
           <CobrarPedido

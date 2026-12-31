@@ -11,7 +11,7 @@ const MEDIOS = textosPanelTienda.medios
 // (copiar, WhatsApp o email) o registrar que ya pagó por otro medio.
 const CobrarPedido = ({ pedido, alRegistrar }) => {
   const [enlace, setEnlace] = useState(null)
-  const [medio, setMedio] = useState('transferencia')
+  const [medio, setMedio] = useState(pedido.metodo_pago === 'en_local' ? 'efectivo' : 'transferencia')
   const [aviso, setAviso] = useState(null)
   const [ocupado, setOcupado] = useState(false)
   const telefono = String(pedido.telefono).replace(/\D/g, '')

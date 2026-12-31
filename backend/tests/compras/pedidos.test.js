@@ -34,12 +34,13 @@ beforeEach(() => {
 const sqlHechos = () => base.hechas.map((consulta) => consulta.sql);
 
 describe("POST /api/pedidos (RF12, RF16, RF17)", () => {
-  it("crea el pedido con el precio de la base, el código SS-0042 y descuenta stock si paga en el local", async () => {
+  it("si paga en el local queda pendiente de pago y no descuenta stock hasta que se registre el pago", async () => {
     const respuesta = await request(app).post("/api/pedidos").send(pedidoValido());
 
     expect(respuesta.status).toBe(201);
-    expect(respuesta.body).toMatchObject({ codigo: "SS-0042", estado: "pagado", metodo_pago: "en_local", total: "24000.00" });
-    expect(sqlHechos().some((sql) => sql.includes("UPDATE productos"))).toBe(true);
+    expect(respuesta.body).toMatchObject({ codigo: "SS-0042", estado: "pendiente_pago", metodo_pago: "en_local", total: "24000.00" });
+    expect(sqlHechos().some((sql) => sql.includes("UPDATE productos"))).toBe(false);
+    expect(sqlHechos().find((sql) => sql.includes("INSERT INTO pedidos"))).not.toContain("pagado_en");
     expect(emailSimulado).toHaveBeenCalledTimes(1);
     expect(emailSimulado.mock.calls[0][0].asunto).toBe("¡Recibimos tu pedido SS-0042!");
   });

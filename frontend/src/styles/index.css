@@ -28,3 +28,11 @@
   body { @apply bg-fondo font-textos text-violeta antialiased; }
   h1, h2, h3 { @apply font-titulos; }
 }
+
+/* Deja deslizar hacia el costado sin mostrar la barra (pasos del pedido). */
+@utility sin-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

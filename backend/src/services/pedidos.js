@@ -35,9 +35,8 @@ const SQL_INSERTAR_PEDIDO = `
   INSERT INTO pedidos
     (id, codigo, nombre_cliente, email, telefono, tipo_entrega, direccion_envio,
      metodo_pago, subtotal, costo_envio, total, estado, usuario_id, provincia,
-     localidad, codigo_postal, envio_a_coordinar, pagado_en)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,
-          CASE WHEN $18 THEN NOW() END)
+     localidad, codigo_postal, envio_a_coordinar)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
   RETURNING *
 `;
 
@@ -141,9 +140,10 @@ export const crearPedido = (datos) =>
 
     const { rows: nuevo } = await q(SQL_NUEVO_ID);
     const id = Number(nuevo[0].id);
-    // "Pagar al retirar" queda confirmado al toque (05-DATOS.md: estado pagado
-    // también cuando eligió pagar en el local) y descuenta el stock.
-    const estado = datos.metodo_pago === "en_local" ? "pagado" : "pendiente_pago";
+    // Todo pedido nace pendiente de pago, también el de "pagar al retirar": no
+    // suma en el Balance ni descuenta stock hasta que el negocio registra el
+    // pago en el panel (o Mercado Pago lo aprueba).
+    const estado = "pendiente_pago";
 
     const { rows: pedidos } = await q(SQL_INSERTAR_PEDIDO, [
       id,
@@ -163,7 +163,6 @@ export const crearPedido = (datos) =>
       datos.localidad ?? null,
       datos.codigo_postal ?? null,
       envio.aCoordinar,
-      estado === "pagado",
     ]);
 
     const guardados = [];
@@ -183,8 +182,6 @@ export const crearPedido = (datos) =>
       ]);
       guardados.push(rows[0]);
     }
-
-    if (estado === "pagado") await descontarStock(q, id);
 
     return { pedido: pedidos[0], items: guardados };
   });

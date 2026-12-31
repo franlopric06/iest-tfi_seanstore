@@ -126,7 +126,7 @@ const textosCompra = {
     titulo: 'Tu pedido',
     codigo: 'Código de pedido',
     aprobado: '¡Gracias! Tu pedido está confirmado.',
-    enLocal: '¡Gracias! Tu pedido está confirmado. Lo pagás cuando lo retirás.',
+    enLocal: '¡Gracias! Recibimos tu pedido. Lo pagás cuando lo retirás en el local.',
     pendiente: 'Estamos esperando la confirmación del pago. Te avisamos por email.',
     rechazado: 'El pago no se aprobó. Podés intentar de nuevo desde el seguimiento o escribirnos.',
     cancelado: 'Este pedido está cancelado.',
@@ -153,6 +153,7 @@ const textosCompra = {
     numeroCorreoAyuda: 'Con este número seguís el paquete en la página del correo.',
     seo: { titulo: "Seguí tu pedido · Sean's Store", descripcion: 'Consultá el estado de tu pedido con el código y tu email.' },
   },
+  estadoPagaAlRetirar: 'Paga al retirar',
   estados: {
     pendiente_pago: 'Pendiente de pago',
     pagado: 'Pagado',

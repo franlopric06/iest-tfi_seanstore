@@ -18,7 +18,7 @@ const PedidoCuenta = ({ pedido, email }) => {
           <p className="font-titulos text-lg">{t.pedido.replace('{codigo}', pedido.codigo)}</p>
           <p className="text-sm text-grafito">{t.fecha.replace('{fecha}', formatearFecha(pedido.creado_en))}</p>
         </div>
-        <EtiquetaEstado estado={pedido.estado} />
+        <EtiquetaEstado estado={pedido.estado} metodoPago={pedido.metodo_pago} />
       </div>
       <ul className="grid gap-3">
         {(pedido.items ?? []).map((item, indice) => (

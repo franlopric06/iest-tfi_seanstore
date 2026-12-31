@@ -1,4 +1,4 @@
-import textosCompra from '../../data/textosCompra.js'
+import nombreEstado from '../../utils/nombreEstado.js'
 
 // Colores de la etiqueta según 06-DISENO-UI.md ("Estados del pedido").
 const COLORES = {
@@ -12,9 +12,9 @@ const COLORES = {
   devuelto: 'bg-error text-white',
 }
 
-const EtiquetaEstado = ({ estado }) => (
+const EtiquetaEstado = ({ estado, metodoPago }) => (
   <span className={`inline-block rounded-etiqueta px-3 py-1 text-xs font-extrabold ${COLORES[estado] ?? COLORES.cancelado}`}>
-    {textosCompra.estados[estado] ?? estado}
+    {nombreEstado(estado, metodoPago)}
   </span>
 )
 

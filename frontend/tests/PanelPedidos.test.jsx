@@ -52,6 +52,14 @@ describe('Panel · pedidos (etapa 2 · RF36)', () => {
     expect(screen.getByText('Sin descuento')).toBeInTheDocument()
   })
 
+  it('un pedido para pagar en el local dice «Paga al retirar» y ofrece registrar el pago en efectivo', async () => {
+    compras.obtenerPedidoAdmin.mockResolvedValue({ ...detalle, metodo_pago: 'en_local', estado: 'pendiente_pago', siguientes_estados: ['pagado', 'cancelado'] })
+    enRuta(<DetallePedido />, '/admin/pedidos/42')
+    expect(await screen.findByText('Paga al retirar', { selector: 'span.inline-block' })).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: /pasos/i })).getByText('Paga al retirar')).toBeInTheDocument()
+    expect(screen.getByLabelText('¿Cómo te pagó?')).toHaveValue('efectivo')
+  })
+
   it('el detalle muestra el descuento de cada producto y el total descontado', async () => {
     compras.obtenerPedidoAdmin.mockResolvedValue({
       ...detalle,

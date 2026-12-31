@@ -99,7 +99,7 @@ const GestionPedidos = () => {
                       </span>
                     )}
                   </td>
-                  <td className="py-2 pr-3"><EtiquetaEstado estado={pedido.estado} /></td>
+                  <td className="py-2 pr-3"><EtiquetaEstado estado={pedido.estado} metodoPago={pedido.metodo_pago} /></td>
                   <td className="py-2">
                     <Link
                       to={`/admin/pedidos/${pedido.id}`}
