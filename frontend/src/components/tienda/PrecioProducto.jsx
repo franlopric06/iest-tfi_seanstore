@@ -18,12 +18,13 @@ const PrecioProducto = ({ producto, grande = false }) => {
     )
   }
 
-  const rotulo = grande ? 'px-2 py-0.5 text-xs' : 'px-1.5 text-[11px]'
+  // «Antes» y «Ahora» son solo palabras (sin recuadro, para que no parezcan botones).
+  const rotulo = grande ? 'text-sm' : 'text-xs'
   const ahorro = Number(producto.precio_anterior) - Number(producto.precio)
   return (
     <div className={`grid ${grande ? 'gap-1.5' : 'gap-0.5'}`}>
       <p className="flex flex-wrap items-center gap-2">
-        <span className={`rounded-etiqueta bg-gris-claro font-extrabold text-grafito ${rotulo}`}>{t.antes}</span>
+        <span className={`font-bold text-grafito ${rotulo}`}>{t.antes}</span>
         <s className={`text-grafito ${grande ? 'text-base' : 'text-xs md:text-sm'}`}>{formatearPrecio(producto.precio_anterior)}</s>
         {grande && (
           <span className="rounded-etiqueta bg-error px-2 py-0.5 text-sm font-extrabold text-white" aria-label={t.porcentaje.replace('{porcentaje}', producto.descuento)}>
@@ -32,7 +33,7 @@ const PrecioProducto = ({ producto, grande = false }) => {
         )}
       </p>
       <p className="flex flex-wrap items-center gap-2">
-        <span className={`rounded-etiqueta bg-magenta font-extrabold text-white ${rotulo}`}>{t.ahora}</span>
+        <span className={`font-extrabold text-magenta ${rotulo}`}>{t.ahora}</span>
         <span className={claseprecio}>{formatearPrecio(producto.precio)}</span>
       </p>
       {grande && (

@@ -52,6 +52,9 @@ describe('TarjetaProducto · con descuento', () => {
     expect(screen.getByText('$ 9.600')).toBeInTheDocument()
     expect(screen.getByText('Hasta el 06/01')).toBeInTheDocument()
     expect(screen.getByText('Antes')).toBeInTheDocument()
+    // Solo palabras, sin recuadro (no tienen que parecer botones).
+    expect(screen.getByText('Antes').className).not.toMatch(/bg-|rounded/)
+    expect(screen.getByText('Ahora').className).not.toMatch(/bg-|rounded/)
     expect(screen.getByText('Ahora')).toBeInTheDocument()
   })
 
