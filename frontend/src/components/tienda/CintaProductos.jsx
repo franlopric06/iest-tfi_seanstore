@@ -48,12 +48,12 @@ const CintaProductos = () => {
             {textos.cinta.frase}
           </p>
 
-          <nav aria-label="Ir a las categorías" className="mt-4 grid grid-cols-2 gap-2.5">
+          <nav aria-label="Ir a las categorías" className="mt-4 grid grid-cols-2 gap-2 md:gap-2.5">
             {textos.franja.categorias.map(({ nombre, slug }) => (
               <Link
                 key={slug}
                 to={`/catalogo/${slug}`}
-                className="flex min-h-11 items-center justify-between gap-2 rounded-marca bg-white px-3.5 font-titulos text-sm text-violeta shadow-tarjeta transition-colors hover:bg-gris-claro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta md:min-h-12"
+                className="flex min-h-10 items-center justify-between gap-2 rounded-marca bg-white px-3 font-titulos text-xs text-violeta md:min-h-12 md:px-3.5 md:text-sm shadow-tarjeta transition-colors hover:bg-gris-claro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta "
               >
                 {nombre}
                 <span aria-hidden="true" className="text-magenta">
@@ -67,11 +67,11 @@ const CintaProductos = () => {
         <div
           role="img"
           aria-label={textos.cinta.etiqueta}
-          className="relative h-100 w-full md:h-135 md:flex-[1.7]"
+          className="relative h-72 w-full md:h-135 md:flex-[1.7]"
         >
-          <div aria-hidden="true" className="absolute bottom-18 left-1/6 h-3 w-30 -skew-x-12 bg-amarillo" />
+          <div aria-hidden="true" className="absolute bottom-12 left-1/6 h-2 w-22 -skew-x-12 bg-amarillo md:bottom-18 md:h-3 md:w-30" />
           <div className="absolute inset-x-8 inset-y-6 overflow-hidden rounded-marca bg-violeta -skew-x-12 md:inset-x-18 md:inset-y-7">
-            <div className="absolute inset-0 skew-x-12">
+            <div className="absolute inset-0 skew-x-12 scale-[0.72] md:scale-100">
               {!quieto && <EfectosEstampado key={`efectos-${indice}`} />}
               <PiezaCinta key={`pieza-${indice}`} cosa={piezaActual} quieto={quieto} />
             </div>

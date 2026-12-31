@@ -77,7 +77,7 @@ const HeroSublimado = () => {
 
         <AroTelefonos quieto={quieto} />
 
-        <div className="flex flex-wrap justify-center gap-3 md:justify-start md:gap-4">
+        <div className="flex flex-wrap justify-evenly gap-3 md:justify-start md:gap-4">
           <a
             href="/catalogo"
             className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-marca bg-magenta px-4 py-2 text-center font-titulos text-xs leading-tight md:px-6 text-white transition-colors hover:bg-magenta/90 focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2 focus-visible:ring-offset-violeta md:min-h-11 md:justify-start md:text-base"
