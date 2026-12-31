@@ -51,10 +51,14 @@ describe('TarjetaProducto · con descuento', () => {
     expect(screen.getByText('$ 12.000').closest('s')).not.toBeNull()
     expect(screen.getByText('$ 9.600')).toBeInTheDocument()
     expect(screen.getByText('Hasta el 06/01')).toBeInTheDocument()
+    expect(screen.getByText('Antes')).toBeInTheDocument()
+    expect(screen.getByText('Ahora')).toBeInTheDocument()
   })
 
   it('sin descuento no muestra precio tachado ni porcentaje', () => {
     armar()
+    expect(screen.queryByText('Antes')).not.toBeInTheDocument()
+    expect(screen.queryByText('Ahora')).not.toBeInTheDocument()
     expect(screen.queryByText(/^-\d+%$/)).not.toBeInTheDocument()
     expect(document.querySelector('s')).toBeNull()
   })

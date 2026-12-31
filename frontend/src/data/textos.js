@@ -321,13 +321,21 @@ const textos = {
   ofertas: {
     verDescuentos: 'Ver todo con descuento',
   },
+  galeria: {
+    fotos: 'Fotos del producto. Usá las flechas del teclado para pasarlas.',
+    contador: 'Foto {numero} de {total}',
+    anterior: 'Foto anterior',
+    siguiente: 'Foto siguiente',
+    ver: 'Ver foto {numero}: {descripcion}',
+  },
   fila: {
     anteriores: 'Anteriores de {seccion}',
     siguientes: 'Siguientes de {seccion}',
   },
   descuento: {
-    antes: 'Antes {precio}',
-    ahora: 'Ahora {precio}',
+    antes: 'Antes',
+    ahora: 'Ahora',
+    ahorras: 'Ahorrás {importe}',
     porcentaje: '{porcentaje}% de descuento',
     hasta: 'Hasta el {fecha}',
   },

@@ -215,6 +215,21 @@ describe('Detalle · sin fotos (R13)', () => {
   })
 })
 
+describe('Detalle · precio con descuento', () => {
+  it('muestra Antes tachado, Ahora grande, el porcentaje y cuánto se ahorra', async () => {
+    api.obtenerProducto.mockResolvedValue({ ...clonar(), precio: '9600.00', precio_anterior: '12000.00', descuento: 20, descuento_hasta: '2027-01-06' })
+    armar()
+    await esperarTitulo()
+    expect(screen.getByText('Antes')).toBeInTheDocument()
+    expect(screen.getByText('$ 12.000').closest('s')).not.toBeNull()
+    expect(screen.getByText('Ahora')).toBeInTheDocument()
+    expect(screen.getByText('$ 9.600')).toBeInTheDocument()
+    expect(screen.getByLabelText('20% de descuento')).toBeInTheDocument()
+    expect(screen.getByText('Ahorrás $ 2.400')).toBeInTheDocument()
+    expect(screen.getByText('Hasta el 06/01')).toBeInTheDocument()
+  })
+})
+
 describe('Detalle · galería de fotos (R10)', () => {
   it('R10 · la foto de orden = 1 es la principal y las demás son miniaturas', async () => {
     api.obtenerProducto.mockResolvedValue(clonar())
@@ -225,7 +240,7 @@ describe('Detalle · galería de fotos (R10)', () => {
     expect(principal).toHaveAttribute('src', '/img/productos/remera-frontal.webp')
 
     // Las miniaturas son botones; la segunda foto aparece como botón no presionado
-    const botonDos = screen.getByRole('button', { name: altDos })
+    const botonDos = screen.getByRole('button', { name: `Ver foto 2: ${altDos}` })
     expect(botonDos).toHaveAttribute('aria-pressed', 'false')
     const miniatura = botonDos.querySelector('img')
     expect(miniatura).toHaveAttribute('loading', 'lazy')
@@ -240,10 +255,40 @@ describe('Detalle · galería de fotos (R10)', () => {
     armar()
 
     await esperarTitulo()
-    await usuario.click(screen.getByRole('button', { name: altDos }))
+    await usuario.click(screen.getByRole('button', { name: `Ver foto 2: ${altDos}` }))
 
-    const principal = screen.getByRole('img', { name: altDos })
-    expect(principal).toHaveAttribute('src', '/img/productos/remera-atras.webp')
+    expect(screen.getByRole('button', { name: `Ver foto 2: ${altDos}` })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByLabelText('Foto 2 de 2')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: altDos })).toHaveAttribute('src', '/img/productos/remera-atras.webp')
+  })
+
+  it('se pasa de foto con las flechas de los costados y con el teclado', async () => {
+    const usuario = userEvent.setup()
+    api.obtenerProducto.mockResolvedValue(clonar())
+    armar()
+    await esperarTitulo()
+
+    expect(screen.getByRole('button', { name: 'Foto anterior' })).toBeDisabled()
+    await usuario.click(screen.getByRole('button', { name: 'Foto siguiente' }))
+    expect(screen.getByLabelText('Foto 2 de 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Foto siguiente' })).toBeDisabled()
+
+    const tira = screen.getByLabelText(/Fotos del producto/)
+    tira.focus()
+    await usuario.keyboard('{ArrowLeft}')
+    expect(screen.getByLabelText('Foto 1 de 2')).toBeInTheDocument()
+  })
+
+  it('al deslizar con el dedo se marca la foto que quedó a la vista', async () => {
+    api.obtenerProducto.mockResolvedValue(clonar())
+    armar()
+    await esperarTitulo()
+    const tira = screen.getByLabelText(/Fotos del producto/)
+    Object.defineProperty(tira, 'clientWidth', { value: 300, configurable: true })
+    tira.scrollLeft = 300
+    fireEvent.scroll(tira)
+    expect(screen.getByLabelText('Foto 2 de 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Ver foto 2: ${altDos}` })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('R10 · al cambiar de producto la galería vuelve a la primera foto', async () => {
@@ -254,7 +299,7 @@ describe('Detalle · galería de fotos (R10)', () => {
     await esperarTitulo()
 
     // Seleccionar la segunda foto en la remera
-    await usuario.click(screen.getByRole('button', { name: altDos }))
+    await usuario.click(screen.getByRole('button', { name: `Ver foto 2: ${altDos}` }))
     expect(screen.getByRole('img', { name: altDos })).toHaveAttribute(
       'src',
       '/img/productos/remera-atras.webp',
@@ -286,7 +331,9 @@ describe('Detalle · leyenda generado con IA (R12)', () => {
     armar()
 
     await esperarTitulo()
-    expect(screen.getByText('«Generado con IA»')).toBeInTheDocument()
+    // Cada foto lleva su leyenda; la principal (la primera) la tiene.
+    const principal = screen.getByRole('img', { name: altUno }).parentElement
+    expect(within(principal).getByText('«Generado con IA»')).toBeInTheDocument()
   })
 
   it('R12 · cuando la foto principal tiene generada_con_ia false no muestra la leyenda', async () => {
