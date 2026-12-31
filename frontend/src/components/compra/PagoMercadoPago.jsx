@@ -95,6 +95,9 @@ const PagoMercadoPago = ({ pedido, alTerminar }) => {
           paymentMethods: {
             creditCard: 'all',
             debitCard: 'all',
+            // Prepagas (por ejemplo, la tarjeta de Mercado Pago): sin esto, el
+            // formulario las rechaza con payment_method_not_in_allowed_types.
+            prepaidCard: 'all',
             ...(pedido.preferencia_id ? { mercadoPago: 'all' } : {}),
           },
         }}

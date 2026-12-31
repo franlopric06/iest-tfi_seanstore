@@ -190,3 +190,4 @@ Memoria compartida entre las conversaciones con el agente. Se lee al empezar y s
 - 31/12/2026: La franja de categorías tiene z-10 y su mitad de abajo transparente; Ofertas empieza con -mt-16 pt-16 para que su rosado pase por debajo de la diagonal (sin corte recto en la esquina).
 - 31/12/2026: «Elegí qué personalizar» va sobre un fondo lila suave de lado a lado (div bg-violeta/8) para separarla de Ofertas.
 - 31/12/2026: «Antes» y «Ahora» del precio con descuento son solo palabras (gris y magenta), sin recuadro.
+- 31/12/2026: El Payment Brick acepta también tarjetas prepagas (prepaidCard: 'all'); sin eso la tarjeta de Mercado Pago daba payment_method_not_in_allowed_types. onError anota en la consola el tipo y la causa del error.

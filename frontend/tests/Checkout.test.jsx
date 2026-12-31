@@ -20,9 +20,10 @@ vi.mock('../src/services/cuentas.js', () => cuentas)
 // El Brick real necesita internet: acá se reemplaza por un botón que "paga".
 const sdk = vi.hoisted(() => ({
   initMercadoPago: vi.fn(),
-  Payment: ({ initialization, onSubmit }) => (
+  Payment: ({ initialization, customization, onSubmit }) => (
     <button
       type="button"
+      data-medios={Object.keys(customization?.paymentMethods ?? {}).join(',')}
       onClick={() => onSubmit({ selectedPaymentMethod: 'credit_card', formData: { token: 'tok', payment_method_id: 'visa' } }).catch(() => {})}
     >
       Brick por {initialization.amount}
@@ -142,6 +143,8 @@ describe('Checkout en 3 pasos (etapa 2 · RF12, RF13, RF14)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
 
     expect(await screen.findByText('Pedido SS-0043 creado. Completá el pago para confirmarlo.')).toBeInTheDocument()
+    // Acepta crédito, débito y prepagas (como la tarjeta de Mercado Pago).
+    expect(await screen.findByRole('button', { name: 'Brick por 24000' })).toHaveAttribute('data-medios', 'creditCard,debitCard,prepaidCard')
     await usuario.click(await screen.findByRole('button', { name: 'Brick por 24000' }))
     expect(compras.procesarPago).toHaveBeenCalledWith('SS-0043', 'lucia@ejemplo.com', { token: 'tok', payment_method_id: 'visa' })
     expect(await screen.findByTestId('ubicacion')).toHaveTextContent('/pago/resultado?codigo=SS-0043')
