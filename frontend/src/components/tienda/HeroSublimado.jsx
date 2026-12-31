@@ -64,10 +64,11 @@ const HeroSublimado = () => {
           <motion.p
             // Sin opacity 0 al empezar: el texto se ve desde el primer dibujo y
             // solo sube un poco. Así el navegador lo cuenta antes (mejor LCP).
+            // En el celu no se muestra, para que la portada no quede tan larga.
             initial={quieto ? false : { y: 16 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut', delay: 0.15 }}
-            className="mt-5 max-w-xl text-lg text-white/90 md:text-xl"
+            className="mt-5 hidden max-w-xl text-lg text-white/90 md:block md:text-xl"
           >
             {textos.hero.bajada}
           </motion.p>

@@ -12,8 +12,9 @@ const TOPE = 500 // velocidad extra máxima (grados por segundo)
 const INCLINACION = -8 // se mira un poco desde arriba
 const limitar = (valor) => Math.max(-TOPE, Math.min(TOPE, valor))
 
-// Aro de teléfonos que gira siempre. El scroll de la página o la rueda del
-// mouse lo aceleran y el arrastre lo mueve a mano; cuando se suelta, vuelve
+// Aro de teléfonos que gira siempre. La rueda del mouse sobre el aro, o el
+// scroll que empieza tocando el aro, lo aceleran (el resto de la página no) y
+// el arrastre lo mueve a mano; cuando se suelta, vuelve
 // de a poco a la velocidad normal. Tocar un teléfono lleva a ese producto.
 // Con "reducir movimiento" no gira solo. Los estilos se cambian directo en
 // cada cuadro (sin volver a dibujar con React).
@@ -22,7 +23,7 @@ const AroTelefonos = ({ quieto }) => {
   const escena = useRef(null)
   const aro = useRef(null)
   const telefonos = useRef([])
-  const estado = useRef({ angulo: 0, extra: 0, arrastre: null })
+  const estado = useRef({ angulo: 0, extra: 0, arrastre: null, tocando: false })
 
   useEffect(() => {
     const e = estado.current
@@ -54,20 +55,30 @@ const AroTelefonos = ({ quieto }) => {
       cuadro = requestAnimationFrame(avanzar)
     }
 
+    // Solo cuenta el scroll si el dedo empezó arriba del aro.
     const alScroll = () => {
       const diferencia = window.scrollY - ultimoScroll
       ultimoScroll = window.scrollY
-      if (!quieto) e.extra = limitar(e.extra - diferencia * 4)
+      if (e.tocando && !quieto) e.extra = limitar(e.extra - diferencia * 4)
     }
+    const alTocar = () => (e.tocando = true)
+    const alDejarDeTocar = () => (e.tocando = false)
+    const zona = escena.current
 
     dibujar()
     cuadro = requestAnimationFrame(avanzar)
     window.addEventListener('scroll', alScroll, { passive: true })
     window.addEventListener('resize', dibujar)
+    zona?.addEventListener('touchstart', alTocar, { passive: true })
+    window.addEventListener('touchend', alDejarDeTocar)
+    window.addEventListener('touchcancel', alDejarDeTocar)
     return () => {
       cancelAnimationFrame(cuadro)
       window.removeEventListener('scroll', alScroll)
       window.removeEventListener('resize', dibujar)
+      zona?.removeEventListener('touchstart', alTocar)
+      window.removeEventListener('touchend', alDejarDeTocar)
+      window.removeEventListener('touchcancel', alDejarDeTocar)
     }
   }, [quieto])
 
@@ -121,9 +132,9 @@ const AroTelefonos = ({ quieto }) => {
       onPointerUp={alSoltar}
       onPointerCancel={() => (estado.current.arrastre = null)}
       onClickCapture={alClic}
-      className="relative h-[calc(var(--tel)*2.75)] w-full cursor-grab touch-pan-y select-none perspective-[calc(var(--tel)*9)] [--tel:min(30vw,8rem)] active:cursor-grabbing md:row-span-2 md:[--tel:8.75rem]"
+      className="relative h-[calc(var(--tel)*2.45)] w-full md:h-[calc(var(--tel)*2.75)] cursor-grab touch-pan-y select-none perspective-[calc(var(--tel)*9)] [--tel:min(24vw,6.5rem)] active:cursor-grabbing md:row-span-2 md:[--tel:8.75rem]"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[84%] h-[calc(var(--tel)*0.5)] w-[calc(var(--tel)*3.6)] -translate-1/2 rounded-full bg-radial from-black/50 to-transparent to-70%" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[86%] h-[calc(var(--tel)*0.5)] w-[calc(var(--tel)*3.6)] -translate-1/2 rounded-full bg-radial from-black/50 to-transparent to-70%" />
       <div ref={aro} className="absolute left-1/2 top-[47%] transform-3d">
         {PRODUCTOS.map((producto, indice) => (
           <TelefonoProducto

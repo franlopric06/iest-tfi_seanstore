@@ -39,7 +39,7 @@ describe('HeroSublimado · portada con el aro de teléfonos', () => {
     vi.stubEnv('VITE_WHATSAPP', '5493851234567')
     armar()
     expect(screen.getByRole('heading', { level: 1, name: textos.hero.titulo })).toBeInTheDocument()
-    expect(screen.getByText(textos.hero.bajada)).toBeInTheDocument()
+    expect(screen.getByText(textos.hero.bajada)).toHaveClass('hidden', 'md:block')
     expect(screen.getByRole('link', { name: textos.hero.botones.verCatalogo })).toHaveAttribute('href', '/catalogo')
     expect(screen.getByRole('link', { name: textos.hero.botones.pedirPresupuesto })).toHaveAttribute(
       'href',

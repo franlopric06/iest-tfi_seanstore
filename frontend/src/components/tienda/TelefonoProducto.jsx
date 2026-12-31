@@ -16,7 +16,7 @@ const TelefonoProducto = ({ producto, indice, ref }) => {
       data-telefono={indice}
       aria-label={ver}
       draggable="false"
-      className="absolute left-[calc(var(--tel)/-2)] top-[calc(var(--tel)*-1.01)] h-[calc(var(--tel)*2.02)] w-(--tel) rounded-[calc(var(--tel)*0.17)] bg-[#14101f] p-[calc(var(--tel)*0.055)] shadow-[inset_0_0_0_2px_#3d3452,0_10px_24px_rgb(0_0_0/0.45)] outline-none backface-hidden focus-visible:ring-3 focus-visible:ring-amarillo"
+      className="absolute left-[calc(var(--tel)/-2)] top-[calc(var(--tel)*-0.9)] h-[calc(var(--tel)*1.8)] md:top-[calc(var(--tel)*-1.01)] md:h-[calc(var(--tel)*2.02)] w-(--tel) rounded-[calc(var(--tel)*0.17)] bg-[#14101f] p-[calc(var(--tel)*0.055)] shadow-[inset_0_0_0_2px_#3d3452,0_10px_24px_rgb(0_0_0/0.45)] outline-none backface-hidden focus-visible:ring-3 focus-visible:ring-amarillo"
     >
       <span className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--tel)*0.125)] bg-fondo">
         <span aria-hidden="true" className="absolute left-1/2 top-1.5 z-10 h-[calc(var(--tel)*0.07)] w-[30%] -translate-x-1/2 rounded-full bg-[#14101f]" />
@@ -35,7 +35,7 @@ const TelefonoProducto = ({ producto, indice, ref }) => {
         />
         <span className="grid flex-1 content-start gap-1 px-2 py-1.5 text-left">
           <span className="font-titulos text-[calc(var(--tel)*0.11)] leading-tight text-violeta">{producto.nombre}</span>
-          <span className="text-[calc(var(--tel)*0.075)] leading-snug text-grafito">{producto.texto}</span>
+          <span className="hidden text-[calc(var(--tel)*0.075)] leading-snug text-grafito md:block">{producto.texto}</span>
           <span className="mt-0.5 justify-self-start rounded-etiqueta bg-magenta px-2 py-0.5 text-[calc(var(--tel)*0.08)] font-extrabold text-white">{ver}</span>
         </span>
       </span>
