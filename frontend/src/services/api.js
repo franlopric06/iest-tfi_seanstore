@@ -85,6 +85,9 @@ export const cambiarEstadoProducto = (id, activo) =>
 
 export const obtenerCategorias = () => pedir("/api/categorias")
 
+// Categoría nueva desde el formulario de producto (panel).
+export const crearCategoria = (nombre) => enviarAdmin('/api/admin/categorias', 'POST', { nombre })
+
 export const obtenerProductos = (opciones = {}) => {
   const parametros = new URLSearchParams()
 

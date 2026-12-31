@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { elegirOpcion, esperarCategorias } from "./ayudas/listaDesplegable.js";
 
-const api = vi.hoisted(() => ({ obtenerCategorias: vi.fn() }));
+const api = vi.hoisted(() => ({ obtenerCategorias: vi.fn(), crearCategoria: vi.fn() }));
 
 vi.mock("../src/services/api.js", () => api);
 
@@ -33,12 +33,43 @@ const producto = {
 
 beforeEach(() => {
   api.obtenerCategorias.mockReset();
+  api.crearCategoria.mockReset();
   api.obtenerCategorias.mockResolvedValue(categorias);
 });
 
 afterEach(cleanup);
 
 describe("FormularioProducto", () => {
+  it("crea una categoría nueva desde el formulario y la deja elegida", async () => {
+    const nueva = { id: 9, nombre: "Cuadros", slug: "cuadros", orden: 5 };
+    api.crearCategoria.mockResolvedValue(nueva);
+    const guardar = vi.fn().mockResolvedValue({});
+    const usuario = userEvent.setup();
+    render(<FormularioProducto guardar={guardar} onCancelar={vi.fn()} />);
+    await esperarCategorias();
+
+    api.obtenerCategorias.mockResolvedValue([...categorias, nueva]);
+    await usuario.click(screen.getByRole("button", { name: "Nueva categoría" }));
+    // Enter crea la categoría, no guarda el producto.
+    await usuario.type(screen.getByLabelText("Nombre de la categoría nueva"), "Cuadros{Enter}");
+
+    expect(api.crearCategoria).toHaveBeenCalledWith("Cuadros");
+    expect(guardar).not.toHaveBeenCalled();
+    expect(await screen.findByRole("status")).toHaveTextContent("Categoría «Cuadros» creada y elegida.");
+    await waitFor(() => expect(screen.getByLabelText("Categoría")).toHaveTextContent("Cuadros"));
+  });
+
+  it("avisa si la categoría ya existe", async () => {
+    api.crearCategoria.mockRejectedValue(Object.assign(new Error("Ya existe una categoría con ese nombre."), { status: 409 }));
+    const usuario = userEvent.setup();
+    render(<FormularioProducto guardar={vi.fn()} onCancelar={vi.fn()} />);
+    await esperarCategorias();
+    await usuario.click(screen.getByRole("button", { name: "Nueva categoría" }));
+    await usuario.type(screen.getByLabelText("Nombre de la categoría nueva"), "Accesorios");
+    await usuario.click(screen.getByRole("button", { name: "Crear" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ya existe una categoría con ese nombre.");
+  });
+
   it("muestra los campos editables y no expone código ni slug", async () => {
     render(<FormularioProducto guardar={vi.fn()} onCancelar={vi.fn()} />);
 
@@ -77,6 +108,7 @@ describe("FormularioProducto", () => {
   it("muestra la carga y el error de las categorías con reintento", async () => {
     const usuario = userEvent.setup();
     api.obtenerCategorias.mockReset();
+  api.crearCategoria.mockReset();
     api.obtenerCategorias
       .mockRejectedValueOnce(new Error("Falló la API"))
       .mockResolvedValue(categorias);

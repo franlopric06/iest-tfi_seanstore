@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Cargando from '../comunes/Cargando.jsx'
 import MensajeError from '../comunes/MensajeError.jsx'
-import FormularioSubirFoto from './FormularioSubirFoto.jsx'
+import SubirVariasFotos from './SubirVariasFotos.jsx'
 import useAvisoTemporal from '../../hooks/useAvisoTemporal.js'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import {
@@ -20,7 +20,7 @@ const CLASE_BOTON =
   'min-h-11 rounded-marca border border-violeta bg-white px-3 text-sm font-bold text-violeta hover:bg-gris-claro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta disabled:opacity-60'
 
 // Fotos de un producto en el panel (004-T36): ver las que tiene, subir una
-// nueva, borrar y elegir la principal. Borrar pide confirmar en la misma
+// varias nuevas, borrar y elegir la principal. Borrar pide confirmar en la misma
 // tarjeta, sin ventanas emergentes del navegador.
 const FotosProducto = ({ producto, alCambiar }) => {
   const { cargando, datos: fotos, error, reintentar } = useObtenerDatos(
@@ -47,8 +47,7 @@ const FotosProducto = ({ producto, alCambiar }) => {
     }
   }
 
-  const subir = async (foto) => {
-    await subirFotoProducto(producto.id, foto)
+  const alTerminarDeSubir = () => {
     reintentar()
     alCambiar?.()
   }
@@ -98,7 +97,12 @@ const FotosProducto = ({ producto, alCambiar }) => {
           {aviso.texto}
         </p>
       )}
-      <FormularioSubirFoto idBase={`foto-producto-${producto.id}`} conMarcaIA alSubir={subir} />
+      <SubirVariasFotos
+        nombreProducto={producto.nombre}
+        sinFotos={!cargando && !error && fotos.length === 0}
+        subir={(foto) => subirFotoProducto(producto.id, foto)}
+        alTerminar={alTerminarDeSubir}
+      />
     </SeccionFormulario>
   )
 }

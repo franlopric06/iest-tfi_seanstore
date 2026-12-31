@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { FileText, Package, Palette } from 'lucide-react'
-import ListaDesplegable from '../comunes/ListaDesplegable.jsx'
 import SeccionFormulario from './SeccionFormulario.jsx'
 import CampoFormulario, { CLASE_CAMPO } from './CampoFormulario.jsx'
 import OpcionesProducto from './OpcionesProducto.jsx'
+import CampoCategoria from './CampoCategoria.jsx'
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from '../../utils/clasesTienda.js'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerCategorias } from '../../services/api.js'
@@ -78,26 +78,12 @@ const FormularioProducto = ({ producto = null, guardar, onCancelar, antesDeBoton
             <CampoFormulario id="producto-nombre" etiqueta={etiquetas.nombre} aviso={avisos.nombre}>
               <input type="text" maxLength={120} {...propsDe('nombre')} className={CLASE_CAMPO} />
             </CampoFormulario>
-            <CampoFormulario id="producto-categoria_id" etiqueta={etiquetas.categoria} aviso={avisos.categoria_id}>
-              <ListaDesplegable
-                id="producto-categoria_id"
-                valor={borrador.categoria_id}
-                alCambiar={(valor) => alCambiar('categoria_id', valor)}
-                textoVacio={categorias.cargando ? etiquetas.cargandoCategorias : etiquetas.seleccionarCategoria}
-                deshabilitada={categorias.cargando || Boolean(categorias.error)}
-                invalida={Boolean(avisos.categoria_id)}
-                describedBy={avisos.categoria_id ? 'producto-categoria_id-aviso' : undefined}
-                opciones={(categorias.datos ?? []).map((categoria) => ({ valor: String(categoria.id), texto: categoria.nombre }))}
-              />
-              {categorias.error && (
-                <p role="alert" className="flex flex-wrap items-center gap-2 text-sm text-grafito">
-                  {etiquetas.errorCategorias}
-                  <button type="button" onClick={categorias.reintentar} className="min-h-11 rounded-marca px-3 font-bold text-violeta underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta">
-                    {etiquetas.reintentar}
-                  </button>
-                </p>
-              )}
-            </CampoFormulario>
+            <CampoCategoria
+              valor={borrador.categoria_id}
+              aviso={avisos.categoria_id}
+              categorias={categorias}
+              alCambiar={(valor) => alCambiar('categoria_id', valor)}
+            />
             <CampoFormulario id="producto-precio" etiqueta={etiquetas.precio} aviso={avisos.precio}>
               <input type="number" min="0" step="0.01" inputMode="decimal" {...propsDe('precio')} className={CLASE_CAMPO} />
             </CampoFormulario>

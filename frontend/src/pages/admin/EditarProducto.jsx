@@ -7,9 +7,13 @@ import FormularioProducto from '../../components/admin/FormularioProducto.jsx'
 import EnlaceVolver from '../../components/admin/EnlaceVolver.jsx'
 import FotosProducto from '../../components/admin/FotosProducto.jsx'
 import StockVariantes from '../../components/admin/StockVariantes.jsx'
+import ElegirFotos from '../../components/admin/ElegirFotos.jsx'
+import SeccionFormulario from '../../components/admin/SeccionFormulario.jsx'
+import { Camera } from 'lucide-react'
+import { subirPendientes } from '../../utils/fotosPendientes.js'
 import useAvisoTemporal from '../../hooks/useAvisoTemporal.js'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
-import { crearProducto, editarProducto, obtenerProductoAdmin } from '../../services/api.js'
+import { crearProducto, editarProducto, obtenerProductoAdmin, subirFotoProducto } from '../../services/api.js'
 import textos from '../../data/textos.js'
 
 const etiquetas = textos.panel.productos
@@ -28,14 +32,20 @@ const PantallaProducto = ({ id }) => {
     [id],
   )
 
+  // Fotos elegidas al crear: se suben recién cuando el producto existe.
+  const [fotosNuevas, setFotosNuevas] = useState([])
+
   const guardar = async (datos) => {
     if (esNuevo) {
-      // Recién creado, se abre su pantalla de edición para agregarle las fotos.
       const nuevo = await crearProducto(datos)
-      navegar(`/admin/productos/${nuevo.id}`, {
-        replace: true,
-        state: { aviso: { tipo: 'status', texto: etiquetas.creado } },
-      })
+      const fallidas = await subirPendientes(fotosNuevas, (foto) => subirFotoProducto(nuevo.id, foto), datos.nombre)
+      const texto = fallidas.length
+        ? `${etiquetas.creado} ${textos.panel.fotos.noSubieron
+            .replace('{nombres}', fallidas.map((foto) => foto.archivo.name).join(', '))
+            .replace('{motivo}', fallidas.find((foto) => foto.error)?.error ?? '')}`.trim()
+        : etiquetas.creado
+      // Recién creado, se abre su pantalla de edición (stock por color y talle, más fotos).
+      navegar(`/admin/productos/${nuevo.id}`, { replace: true, state: { aviso: { tipo: 'status', texto } } })
       return
     }
     await editarProducto(producto.id, datos)
@@ -62,11 +72,15 @@ const PantallaProducto = ({ id }) => {
         stockPorVariante={Boolean(producto?.tiene_variantes) || stockGrilla !== null}
         stockTotal={stockGrilla}
         antesDeBotones={
-          producto && (
+          producto ? (
             <>
               <StockVariantes producto={producto} alGuardar={setStockGrilla} />
               <FotosProducto producto={producto} />
             </>
+          ) : (
+            <SeccionFormulario id="fotos-nuevas-titulo" titulo={textos.panel.fotos.titulo} ayuda={textos.panel.fotos.alGuardar} Icono={Camera} color="magenta" nivel={3}>
+              <ElegirFotos fotos={fotosNuevas} alCambiar={setFotosNuevas} primeraEsPrincipal />
+            </SeccionFormulario>
           )
         }
       />
