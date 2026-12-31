@@ -44,8 +44,12 @@ const tablaItems = (items) => {
       const variante = [item.talle && `Talle ${escapar(item.talle)}`, item.color && escapar(item.color)]
         .filter(Boolean)
         .join(" · ");
+      const rebaja =
+        Number(item.descuento) > 0 && item.precio_lista
+          ? `<br><span style="color:#2E7D32;font-size:13px">${pesos(item.precio_unitario)} c/u (antes ${pesos(item.precio_lista)}, -${Number(item.descuento)}%)</span>`
+          : "";
       return `<tr>
-<td style="padding:8px 0;border-bottom:1px solid #ECEAF0">${item.cantidad} × ${escapar(item.nombre_producto)}${variante ? `<br><span style="color:#5A5566;font-size:13px">${variante}</span>` : ""}</td>
+<td style="padding:8px 0;border-bottom:1px solid #ECEAF0">${item.cantidad} × ${escapar(item.nombre_producto)}${variante ? `<br><span style="color:#5A5566;font-size:13px">${variante}</span>` : ""}${rebaja}</td>
 <td style="padding:8px 0;border-bottom:1px solid #ECEAF0;text-align:right">${pesos(item.precio_unitario * item.cantidad)}</td>
 </tr>`;
     })

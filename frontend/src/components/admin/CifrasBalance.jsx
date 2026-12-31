@@ -22,7 +22,16 @@ const Cifra = ({ titulo, valor, detalle, color }) => (
 // Las cuatro cifras de arriba del balance: ingresos, pedidos, ticket y lo que espera pago.
 const CifrasBalance = ({ balance }) => (
   <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <Cifra titulo={t.ingresos} valor={formatearPrecio(balance.ingresos)} detalle={balance.envios > 0 ? `${t.envios}: ${formatearPrecio(balance.envios)}` : null} color="violeta" />
+    <Cifra
+      titulo={t.ingresos}
+      valor={formatearPrecio(balance.ingresos)}
+      detalle={
+        [balance.envios > 0 && `${t.envios}: ${formatearPrecio(balance.envios)}`, balance.descuentos > 0 && `${t.descuentos}: -${formatearPrecio(balance.descuentos)}`]
+          .filter(Boolean)
+          .join(' · ') || null
+      }
+      color="violeta"
+    />
     <Cifra titulo={t.pedidos} valor={balance.pedidos} color="magenta" />
     <Cifra titulo={t.ticket} valor={formatearPrecio(balance.ticket_promedio)} color="exito" />
     <Cifra

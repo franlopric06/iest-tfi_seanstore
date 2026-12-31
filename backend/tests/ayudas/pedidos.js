@@ -45,8 +45,8 @@ export const baseSimulada = ({ productos = productosBase(), pedido = null, varia
       return { rows: zonas.filter((zona) => parametros[0].includes(zona.clave)) };
     }
     if (sql.includes("INSERT INTO pedido_items")) {
-      const [pedido_id, producto_id, nombre_producto, cantidad, talle, color, diseno_url, nota, precio_unitario] = parametros;
-      return { rows: [{ id: siguienteItem++, pedido_id, producto_id, nombre_producto, cantidad, talle, color, diseno_url, nota, precio_unitario }] };
+      const [pedido_id, producto_id, nombre_producto, cantidad, talle, color, diseno_url, nota, precio_unitario, precio_lista = null, descuento = 0] = parametros;
+      return { rows: [{ id: siguienteItem++, pedido_id, producto_id, nombre_producto, cantidad, talle, color, diseno_url, nota, precio_unitario, precio_lista, descuento }] };
     }
     if (sql.includes("SELECT * FROM pedidos") || sql.includes("FROM pedidos WHERE codigo")) {
       return { rows: pedido ? [pedido] : [] };

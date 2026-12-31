@@ -43,6 +43,13 @@ describe("panel · pedidos (RF36)", () => {
     expect(consultaSimulada.mock.calls.at(-1)[1]).toEqual(["pagado", null, null]);
   });
 
+  it("cada pedido trae cuánto se descontó (precio normal menos lo cobrado)", async () => {
+    consultaSimulada.mockResolvedValue({ rows: [] });
+    await request(app).get("/api/admin/pedidos").set("Authorization", `Bearer ${TOKEN}`);
+    const [sql] = consultaSimulada.mock.calls.at(-1);
+    expect(sql).toMatch(/SUM\(\(i\.precio_lista - i\.precio_unitario\) \* i\.cantidad\)[\s\S]*AS descuento/);
+  });
+
   it("filtra por fecha de creación con desde y hasta", async () => {
     consultaSimulada.mockResolvedValue({ rows: [] });
     const respuesta = await request(app)

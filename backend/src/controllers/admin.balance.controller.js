@@ -13,7 +13,9 @@ const SQL_RESUMEN = `
   SELECT COUNT(*)::int AS pedidos,
          COALESCE(SUM(p.total), 0) AS ingresos,
          COALESCE(SUM(p.costo_envio), 0) AS envios,
-         COALESCE(SUM((SELECT SUM(i.cantidad) FROM pedido_items i WHERE i.pedido_id = p.id)), 0)::int AS unidades
+         COALESCE(SUM((SELECT SUM(i.cantidad) FROM pedido_items i WHERE i.pedido_id = p.id)), 0)::int AS unidades,
+         COALESCE(SUM((SELECT SUM((i.precio_lista - i.precio_unitario) * i.cantidad) FROM pedido_items i
+                       WHERE i.pedido_id = p.id AND i.precio_lista IS NOT NULL)), 0) AS descuentos
   FROM pedidos p WHERE ${COBRADOS} AND ${EN_RANGO}
 `;
 
@@ -86,7 +88,7 @@ export const balance = async (req, res, next) => {
       consulta(SQL_RESUMEN, anterior),
       consulta(SQL_POR_DIA, anterior),
     ]);
-    const totales = numeros(resumen.rows[0], ["ingresos", "envios"]);
+    const totales = numeros(resumen.rows[0], ["ingresos", "envios", "descuentos"]);
     res.json({
       desde,
       hasta,

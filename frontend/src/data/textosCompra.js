@@ -221,6 +221,8 @@ const textosCompra = {
   panel: {
     pedidos: {
       titulo: 'Pedidos',
+      descuento: 'Descuento',
+      sinDescuento: 'Sin descuento',
       cargando: 'Cargando pedidos',
       vacio: 'Todavía no hay pedidos.',
       filtro: 'Mostrar',

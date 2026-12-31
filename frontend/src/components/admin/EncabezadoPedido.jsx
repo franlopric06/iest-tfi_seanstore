@@ -25,6 +25,9 @@ const EncabezadoPedido = ({ pedido }) => (
       <div className="text-right">
         <p className="text-sm font-bold text-grafito">{t.total}</p>
         <p className="font-titulos text-3xl text-magenta md:text-4xl">{formatearPrecio(pedido.total)}</p>
+        {Number(pedido.descuento) > 0 && (
+          <p className="text-sm font-bold text-exito">{tp.conDescuento.replace('{importe}', formatearPrecio(pedido.descuento))}</p>
+        )}
       </div>
     </div>
   </header>

@@ -23,7 +23,7 @@ const aCentavos = (importe) => Math.round(Number(importe) * 100);
 const aPesos = (centavos) => (centavos / 100).toFixed(2);
 
 const SQL_PRODUCTOS = `
-  SELECT id, slug, nombre, precio, stock, talles, colores, activo, personalizable
+  SELECT id, slug, nombre, precio, precio_anterior, descuento, stock, talles, colores, activo, personalizable
   FROM productos
   WHERE slug = ANY($1::text[])
   FOR UPDATE
@@ -43,8 +43,9 @@ const SQL_INSERTAR_PEDIDO = `
 
 const SQL_INSERTAR_ITEM = `
   INSERT INTO pedido_items
-    (pedido_id, producto_id, nombre_producto, cantidad, talle, color, diseno_url, nota, precio_unitario)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    (pedido_id, producto_id, nombre_producto, cantidad, talle, color, diseno_url, nota, precio_unitario,
+     precio_lista, descuento)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
   RETURNING *
 `;
 
@@ -108,6 +109,10 @@ const prepararItems = (items, productos, { variantes, conVariantes }) => {
       // Los productos con diseño propio no llevan imagen del cliente.
       diseno_url: producto.personalizable ? item.diseno_url : null,
       precio_unitario: producto.precio,
+      // Para saber después cuánto se descontó: el precio normal y el porcentaje
+      // que tenía el producto al momento de la compra.
+      precio_lista: Number(producto.descuento) > 0 && producto.precio_anterior ? producto.precio_anterior : null,
+      descuento: Number(producto.descuento) > 0 && producto.precio_anterior ? Number(producto.descuento) : 0,
     };
   });
 };
@@ -173,6 +178,8 @@ export const crearPedido = (datos) =>
         item.diseno_url,
         item.nota,
         item.precio_unitario,
+        item.precio_lista,
+        item.descuento,
       ]);
       guardados.push(rows[0]);
     }

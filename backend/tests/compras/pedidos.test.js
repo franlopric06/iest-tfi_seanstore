@@ -55,6 +55,25 @@ describe("POST /api/pedidos (RF12, RF16, RF17)", () => {
     expect(emailSimulado).not.toHaveBeenCalled();
   });
 
+  it("guarda en cada producto el precio normal y el descuento que tenía al comprar", async () => {
+    const productos = [{ id: 1, slug: "taza-ceramica", nombre: "Taza de cerámica", precio: "11250.00", precio_anterior: "15000.00", descuento: 25, stock: 10, talles: [], colores: ["Negro"], activo: true, personalizable: true }];
+    base = baseSimulada({ productos });
+    consultaSimulada.mockReset().mockImplementation(base.responder);
+    const respuesta = await request(app).post("/api/pedidos").send(pedidoValido({ items: [{ slug: "taza-ceramica", cantidad: 4, color: "Negro", diseno_url: pedidoValido().items[0].diseno_url }] }));
+    expect(respuesta.status).toBe(201);
+    expect(respuesta.body.total).toBe("45000.00");
+    const item = base.hechas.find((c) => c.sql.includes("INSERT INTO pedido_items"));
+    // ..., precio_unitario, precio_lista, descuento
+    expect(item.parametros.slice(-3)).toEqual(["11250.00", "15000.00", 25]);
+    expect(emailSimulado.mock.calls[0][0].html).toContain("antes $ 15.000, -25%");
+  });
+
+  it("sin descuento guarda el precio normal vacío y descuento 0", async () => {
+    await request(app).post("/api/pedidos").send(pedidoValido());
+    const item = base.hechas.find((c) => c.sql.includes("INSERT INTO pedido_items"));
+    expect(item.parametros.slice(-2)).toEqual([null, 0]);
+  });
+
   it("suma centavos sin errores de redondeo", async () => {
     const respuesta = await request(app)
       .post("/api/pedidos")

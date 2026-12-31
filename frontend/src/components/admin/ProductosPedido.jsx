@@ -40,6 +40,12 @@ const ProductosPedido = ({ items }) => (
             {item.nota && (
               <p className="rounded-etiqueta border-l-4 border-amarillo bg-amarillo/15 px-3 py-1.5 text-sm"><strong>{t.nota}:</strong> {item.nota}</p>
             )}
+            {Number(item.descuento) > 0 && item.precio_lista && (
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="rounded-etiqueta bg-error px-2 py-0.5 text-xs font-extrabold text-white">-{item.descuento}%</span>
+                <s className="text-grafito">{tp.antes.replace('{precio}', formatearPrecio(item.precio_lista))}</s>
+              </p>
+            )}
             <p className="text-sm text-grafito">
               {tp.cadaUno.replace('{precio}', formatearPrecio(item.precio_unitario))} · {tp.subtotal}{' '}
               <strong className="text-violeta">{formatearPrecio(item.precio_unitario * item.cantidad)}</strong>

@@ -44,6 +44,28 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('Panel · pedidos (etapa 2 · RF36)', () => {
+  it('la lista tiene la columna Descuento: lo descontado o una raya si no hubo', async () => {
+    compras.obtenerPedidosAdmin.mockResolvedValue([{ ...fila, descuento: '12000.00' }, { ...fila, id: 43, codigo: 'SS-0043', descuento: '0' }])
+    enRuta(<GestionPedidos />)
+    expect(await screen.findByRole('columnheader', { name: 'Descuento' })).toBeInTheDocument()
+    expect(screen.getByText('-$ 12.000')).toBeInTheDocument()
+    expect(screen.getByText('Sin descuento')).toBeInTheDocument()
+  })
+
+  it('el detalle muestra el descuento de cada producto y el total descontado', async () => {
+    compras.obtenerPedidoAdmin.mockResolvedValue({
+      ...detalle,
+      total: '36000.00',
+      descuento: '12000.00',
+      items: [{ ...detalle.items[0], cantidad: 4, precio_unitario: '9000.00', precio_lista: '12000.00', descuento: 25 }],
+    })
+    enRuta(<DetallePedido />, '/admin/pedidos/42')
+    expect(await screen.findByText('Con $ 12.000 de descuento')).toBeInTheDocument()
+    expect(screen.getByText('-25%')).toBeInTheDocument()
+    expect(screen.getByText('antes $ 12.000').tagName).toBe('S')
+    expect(screen.getByText(/\$ 9\.000 c\/u/)).toBeInTheDocument()
+  })
+
   it('lista los pedidos con su estado y filtra por estado', async () => {
     const usuario = userEvent.setup()
     enRuta(<GestionPedidos />)

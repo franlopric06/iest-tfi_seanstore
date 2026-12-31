@@ -12,7 +12,9 @@ const esId = (id) => /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
 const SQL_LISTAR = `
   SELECT p.id, p.codigo, p.nombre_cliente, p.email, p.telefono, p.tipo_entrega,
          p.metodo_pago, p.total, p.estado, p.creado_en, p.origen, p.medio_pago_manual,
-         (SELECT COALESCE(SUM(i.cantidad), 0)::int FROM pedido_items i WHERE i.pedido_id = p.id) AS unidades
+         (SELECT COALESCE(SUM(i.cantidad), 0)::int FROM pedido_items i WHERE i.pedido_id = p.id) AS unidades,
+         (SELECT COALESCE(SUM((i.precio_lista - i.precio_unitario) * i.cantidad), 0) FROM pedido_items i
+          WHERE i.pedido_id = p.id AND i.precio_lista IS NOT NULL) AS descuento
   FROM pedidos p
   WHERE ($1::text IS NULL OR p.estado = $1)
     AND ($2::date IS NULL OR (p.creado_en AT TIME ZONE 'America/Argentina/Buenos_Aires')::date >= $2::date)
@@ -52,10 +54,12 @@ const SQL_DETALLE = `
     (SELECT COALESCE(json_agg(json_build_object(
         'id', i.id, 'nombre', i.nombre_producto, 'cantidad', i.cantidad, 'talle', i.talle,
         'color', i.color, 'diseno_url', i.diseno_url, 'nota', i.nota,
-        'precio_unitario', i.precio_unitario,
+        'precio_unitario', i.precio_unitario, 'precio_lista', i.precio_lista, 'descuento', i.descuento,
         'foto_producto', (SELECT f.url FROM producto_fotos f
                           WHERE f.producto_id = i.producto_id ORDER BY f.orden LIMIT 1)) ORDER BY i.id), '[]'::json)
-     FROM pedido_items i WHERE i.pedido_id = p.id) AS items
+     FROM pedido_items i WHERE i.pedido_id = p.id) AS items,
+    (SELECT COALESCE(SUM((i.precio_lista - i.precio_unitario) * i.cantidad), 0) FROM pedido_items i
+     WHERE i.pedido_id = p.id AND i.precio_lista IS NOT NULL) AS descuento
   FROM pedidos p WHERE p.id = $1
 `;
 

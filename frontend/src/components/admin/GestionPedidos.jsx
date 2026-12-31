@@ -65,10 +65,10 @@ const GestionPedidos = () => {
         <p className="py-6 text-grafito">{t.vacio}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-left text-sm">
+          <table className="w-full min-w-[50rem] text-left text-sm">
             <thead>
               <tr className="border-b border-gris-claro">
-                {[t.codigo, t.fecha, t.cliente, t.entrega, t.pago, t.total, t.estado, ''].map((titulo, indice) => (
+                {[t.codigo, t.fecha, t.cliente, t.entrega, t.pago, t.total, t.descuento, t.estado, ''].map((titulo, indice) => (
                   <th key={indice} scope="col" className="py-2 pr-3">{titulo}</th>
                 ))}
               </tr>
@@ -79,7 +79,7 @@ const GestionPedidos = () => {
                   <td className="py-2 pr-3 font-titulos">
                     {pedido.codigo}
                     {pedido.origen === 'a_medida' && (
-                      <span className="ml-2 whitespace-nowrap rounded-marca bg-amarillo px-2 py-0.5 font-sans text-xs font-extrabold text-violeta">
+                      <span className="ml-2 whitespace-nowrap rounded-etiqueta bg-amarillo px-2 py-0.5 font-sans text-xs font-extrabold text-violeta">
                         {textosPanelTienda.pedidos.aMedida}
                       </span>
                     )}
@@ -89,6 +89,16 @@ const GestionPedidos = () => {
                   <td className="py-2 pr-3">{t[pedido.tipo_entrega]}</td>
                   <td className="py-2 pr-3">{t[pedido.metodo_pago]}</td>
                   <td className="py-2 pr-3">{formatearPrecio(pedido.total)}</td>
+                  <td className="py-2 pr-3">
+                    {Number(pedido.descuento) > 0 ? (
+                      <span className="whitespace-nowrap font-bold text-exito">-{formatearPrecio(pedido.descuento)}</span>
+                    ) : (
+                      <span className="text-grafito/70">
+                        <span aria-hidden="true">—</span>
+                        <span className="sr-only">{t.sinDescuento}</span>
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2 pr-3"><EtiquetaEstado estado={pedido.estado} /></td>
                   <td className="py-2">
                     <Link
