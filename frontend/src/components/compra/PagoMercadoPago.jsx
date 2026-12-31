@@ -99,7 +99,12 @@ const PagoMercadoPago = ({ pedido, alTerminar }) => {
           },
         }}
         onSubmit={alEnviar}
-        onError={() => setMensaje(t.pagoNoDisponible)}
+        onError={(errorBrick) => {
+          // Queda en la consola del navegador qué dijo Mercado Pago (tipo y
+          // causa), para poder saber por qué falló sin datos de la tarjeta.
+          console.error('[Pago Mercado Pago]', errorBrick?.type, errorBrick?.cause, errorBrick?.message)
+          setMensaje(t.pagoNoDisponible)
+        }}
       />
       <p role="status" className="text-sm font-bold">
         {mensaje}
