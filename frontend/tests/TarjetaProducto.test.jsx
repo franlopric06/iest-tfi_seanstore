@@ -36,6 +36,14 @@ const conVarias = {
   ],
 }
 
+describe('TarjetaProducto · pasada de tinta', () => {
+  it('las rayas quedan dentro de la foto (recortadas) hasta pasar el mouse', () => {
+    armar()
+    const rayas = document.querySelector('.-skew-x-12')
+    expect(rayas.parentElement).toHaveClass('overflow-hidden')
+  })
+})
+
 describe('TarjetaProducto · con descuento', () => {
   it('muestra el porcentaje sobre la foto, el precio de antes tachado, el de ahora y hasta cuándo', () => {
     armar({ ...producto, precio: '9600.00', precio_anterior: '12000.00', descuento: 20, descuento_hasta: '2027-01-06' })

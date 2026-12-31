@@ -47,7 +47,8 @@ const TarjetaProducto = ({ producto, prioridad = false }) => {
         className="block rounded-marca outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2"
       >
         {fotos.length > 0 ? (
-          <div className="relative">
+          {/* overflow-hidden: las rayas de la pasada esperan escondidas a la izquierda. */}
+          <div className="relative overflow-hidden rounded-t-marca">
             <FotosTarjeta ref={tira} fotos={fotos} indice={indice} alDeslizar={setIndice} prioridad={prioridad} quieto={quieto} descuento={tieneDescuento(producto) ? producto.descuento : 0} />
             {!quieto && <PasadaTinta />}
           </div>
