@@ -1,4 +1,5 @@
 import { consulta } from "../db/conexion.js";
+import { cancelarVencidos } from "../services/vencidos.js";
 
 // GET /api/admin/balance?desde=AAAA-MM-DD&hasta=AAAA-MM-DD (etapa 2, RF40).
 // Cuenta como venta todo pedido cobrado (pagado o más adelante, no cancelado),
@@ -67,6 +68,7 @@ const numeros = (fila, campos) => ({
 
 export const balance = async (req, res, next) => {
   try {
+    await cancelarVencidos();
     const desde = req.query.desde ?? haceDias(29);
     const hasta = req.query.hasta ?? hoy();
     if (!esFecha(desde) || !esFecha(hasta) || desde > hasta) {

@@ -40,7 +40,7 @@ describe("panel · pedidos (RF36)", () => {
     consultaSimulada.mockResolvedValue({ rows: [{ codigo: "SS-0042" }] });
     const respuesta = await request(app).get("/api/admin/pedidos?estado=pagado").set("Authorization", `Bearer ${TOKEN}`);
     expect(respuesta.status).toBe(200);
-    expect(consultaSimulada.mock.calls[0][1]).toEqual(["pagado", null, null]);
+    expect(consultaSimulada.mock.calls.at(-1)[1]).toEqual(["pagado", null, null]);
   });
 
   it("filtra por fecha de creación con desde y hasta", async () => {
@@ -49,7 +49,7 @@ describe("panel · pedidos (RF36)", () => {
       .get("/api/admin/pedidos?desde=2026-12-01&hasta=2026-12-15")
       .set("Authorization", `Bearer ${TOKEN}`);
     expect(respuesta.status).toBe(200);
-    const [sql, parametros] = consultaSimulada.mock.calls[0];
+    const [sql, parametros] = consultaSimulada.mock.calls.at(-1);
     expect(parametros).toEqual([null, "2026-12-01", "2026-12-15"]);
     expect(sql).toMatch(/creado_en AT TIME ZONE 'America\/Argentina\/Buenos_Aires'/);
   });

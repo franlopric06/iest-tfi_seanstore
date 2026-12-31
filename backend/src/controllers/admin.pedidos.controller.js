@@ -1,5 +1,6 @@
 import { consulta } from "../db/conexion.js";
 import { cambiarEstado, ErrorPedido, SIGUIENTES_ESTADOS } from "../services/pedidos.js";
+import { cancelarVencidos } from "../services/vencidos.js";
 
 // Pedidos en el panel (RF36): lista con filtro por estado y por fecha, detalle con los
 // diseños para descargar y cambio de estado (que manda el email).
@@ -27,6 +28,7 @@ const esFecha = (texto) => /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Da
 
 export const listar = async (req, res, next) => {
   try {
+    await cancelarVencidos();
     const estado = req.query.estado || null;
     const desde = req.query.desde || null;
     const hasta = req.query.hasta || null;
@@ -66,6 +68,7 @@ const conSiguientes = (pedido) => ({
 
 export const detalle = async (req, res, next) => {
   try {
+    await cancelarVencidos();
     if (!esId(req.params.id)) {
       res.status(400).json({ error: "Pedido inválido." });
       return;

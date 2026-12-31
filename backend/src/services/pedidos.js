@@ -4,6 +4,7 @@ import { emailCambioEstado, emailConfirmacion, tieneEmailDeEstado } from "./plan
 import { enviarEmail } from "./email.js";
 import { claveVariante, descontarStock, devolverStock, leerVariantes } from "./stock.js";
 import { calcularEnvio } from "./envios.js";
+import { MOTIVO_VENCIDO } from "./vencidos.js";
 
 // Reglas de negocio de los pedidos (RF11-RF17, RF36). Los controladores solo
 // reciben el pedido HTTP y llaman a estas funciones.
@@ -191,7 +192,10 @@ export const confirmarPago = async (codigo, pago) => {
   const resultado = await transaccion(async (q) => {
     const { rows } = await q("SELECT * FROM pedidos WHERE codigo = $1 FOR UPDATE", [codigo]);
     const pedido = rows[0];
-    if (!pedido || pedido.estado !== "pendiente_pago" || pedido.metodo_pago !== "mercadopago") {
+    // Un pedido que se canceló solo por vencido y después se pagó igual
+    // (el pago llegó tarde) se reabre: el cliente ya pagó.
+    const vencido = pedido?.estado === "cancelado" && pedido.motivo_cancelacion === MOTIVO_VENCIDO;
+    if (!pedido || (pedido.estado !== "pendiente_pago" && !vencido) || pedido.metodo_pago !== "mercadopago") {
       return null;
     }
     if (pago.status !== "approved") return null;
