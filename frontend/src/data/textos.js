@@ -79,6 +79,10 @@ const textos = {
     formulario: {
       agregar: 'Agregar producto',
       editar: 'Editar producto',
+      bloqueDatos: 'Datos principales',
+      bloqueVariantes: 'Colores y talles',
+      bloqueVariantesAyuda: 'Separalos con comas. Si el producto no tiene talles, dejalo vacío.',
+      bloqueDetalle: 'Descripción y opciones',
       nombre: 'Nombre',
       categoria: 'Categoría',
       seleccionarCategoria: 'Elegí una categoría',

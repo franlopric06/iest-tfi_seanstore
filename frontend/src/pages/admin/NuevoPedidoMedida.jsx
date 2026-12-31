@@ -11,6 +11,7 @@ import formatearPrecio from '../../utils/formatearPrecio.js'
 import { ITEM_VACIO, cuerpoPedidoMedida, subtotalItems } from '../../utils/pedidoMedida.js'
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, opcionGrande } from '../../utils/clasesTienda.js'
 import textosPanelTienda from '../../data/textosPanelTienda.js'
+import EnlaceVolver from '../../components/admin/EnlaceVolver.jsx'
 
 const t = textosPanelTienda.medida
 
@@ -70,7 +71,7 @@ const NuevoPedidoMedida = () => {
   return (
     <section className="mx-auto max-w-4xl px-5 py-8">
       <MetaPagina titulo={`${t.titulo} · Panel`} descripcion={t.bajada} indexar={false} />
-      <Link to="/admin" className="mb-4 inline-flex min-h-11 items-center font-bold text-magenta underline-offset-4 hover:underline">← {textosPanelTienda.medida.cancelar}</Link>
+      <div className="mb-4"><EnlaceVolver seccion="pedidos" texto={textosPanelTienda.medida.cancelar} /></div>
       <h1 className="text-2xl md:text-3xl">{t.titulo}</h1>
       <p className="mb-6 mt-1 text-grafito">{t.bajada}</p>
       <form onSubmit={enviar} className="grid gap-5">

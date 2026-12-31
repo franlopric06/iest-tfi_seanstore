@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import Cargando from '../../components/comunes/Cargando.jsx'
 import MensajeError from '../../components/comunes/MensajeError.jsx'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import FormularioProducto from '../../components/admin/FormularioProducto.jsx'
+import EnlaceVolver from '../../components/admin/EnlaceVolver.jsx'
 import FotosProducto from '../../components/admin/FotosProducto.jsx'
 import StockVariantes from '../../components/admin/StockVariantes.jsx'
 import useAvisoTemporal from '../../hooks/useAvisoTemporal.js'
@@ -13,6 +13,8 @@ import { crearProducto, editarProducto, obtenerProductoAdmin } from '../../servi
 import textos from '../../data/textos.js'
 
 const etiquetas = textos.panel.productos
+// Al guardar o cancelar se vuelve al panel con la sección Productos abierta.
+const LISTA = '/admin?seccion=productos'
 
 // Pantalla propia para crear o editar un producto: /admin/productos/nuevo y
 // /admin/productos/:id. Al tener su dirección, el botón «atrás» del navegador
@@ -37,7 +39,7 @@ const PantallaProducto = ({ id }) => {
       return
     }
     await editarProducto(producto.id, datos)
-    navegar('/admin', { state: { aviso: { tipo: 'status', texto: etiquetas.actualizado } } })
+    navegar(LISTA, { state: { aviso: { tipo: 'status', texto: etiquetas.actualizado } } })
   }
 
   const [aviso] = useAvisoTemporal(ubicacion.state?.aviso ?? null)
@@ -56,7 +58,7 @@ const PantallaProducto = ({ id }) => {
         key={esNuevo ? 'nuevo' : producto.id}
         producto={producto}
         guardar={guardar}
-        onCancelar={() => navegar('/admin')}
+        onCancelar={() => navegar(LISTA)}
         stockPorVariante={Boolean(producto?.tiene_variantes) || stockGrilla !== null}
         stockTotal={stockGrilla}
         antesDeBotones={
@@ -74,15 +76,9 @@ const PantallaProducto = ({ id }) => {
   return (
     <section className="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8">
       <MetaPagina titulo={`${textos.panel.titulo} · Sean's Store`} descripcion={textos.panel.descripcion} indexar={false} />
-      <Link
-        to="/admin"
-        className="flex min-h-11 items-center gap-2 self-start rounded-marca font-bold text-violeta hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
-      >
-        <ArrowLeft aria-hidden="true" size={20} />
-        {etiquetas.volver}
-      </Link>
-      {aviso && <p role="status" className="font-bold text-violeta">{aviso.texto}</p>}
-      <div className="rounded-marca bg-white p-4 shadow-tarjeta md:p-6">{contenido()}</div>
+      <EnlaceVolver seccion="productos" texto={etiquetas.volver} />
+      {aviso && <p role="status" className="rounded-marca border-l-4 border-exito bg-exito/10 p-3 font-bold text-exito">{aviso.texto}</p>}
+      {contenido()}
     </section>
   )
 }

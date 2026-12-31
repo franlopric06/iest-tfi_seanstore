@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import GestionProductos from '../../components/admin/GestionProductos.jsx'
 import EditorTaller from '../../components/admin/EditorTaller.jsx'
 import GestionPedidos from '../../components/admin/GestionPedidos.jsx'
@@ -47,7 +47,12 @@ const CONTENIDO = {
 }
 
 const Panel = () => {
-  const [pestanaActiva, setPestanaActiva] = useState('pedidos')
+  // La sección elegida queda en la dirección (/admin?seccion=productos), así
+  // al volver de un producto o de un pedido se abre la misma sección.
+  const [parametros, setParametros] = useSearchParams()
+  const pedida = parametros.get('seccion')
+  const pestanaActiva = CONTENIDO[pedida] ? pedida : 'pedidos'
+  const setPestanaActiva = (id) => setParametros({ seccion: id }, { replace: true })
 
   return (
     <>

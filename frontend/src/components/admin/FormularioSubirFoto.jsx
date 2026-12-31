@@ -56,7 +56,7 @@ const FormularioSubirFoto = ({ idBase, textoBoton = etiquetas.subir, altInicial 
             setArchivo(evento.target.files?.[0] ?? null)
             setAviso(null)
           }}
-          className="text-sm file:mr-3 file:min-h-11 file:rounded-marca file:border-0 file:bg-gris-claro file:px-4 file:font-bold file:text-violeta"
+          className="w-full cursor-pointer rounded-marca border-2 border-dashed border-magenta/40 bg-white p-3 text-sm text-grafito transition-colors hover:border-magenta file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-marca file:border-0 file:bg-magenta file:px-4 file:font-bold file:text-white hover:file:bg-violeta"
         />
       </div>
       <div className="flex flex-col gap-1 text-sm text-grafito">

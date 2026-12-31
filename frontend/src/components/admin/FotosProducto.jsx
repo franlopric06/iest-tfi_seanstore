@@ -11,6 +11,8 @@ import {
   subirFotoProducto,
 } from '../../services/api.js'
 import textos from '../../data/textos.js'
+import { Camera } from 'lucide-react'
+import SeccionFormulario from './SeccionFormulario.jsx'
 
 const etiquetas = textos.panel.fotos
 
@@ -52,13 +54,7 @@ const FotosProducto = ({ producto, alCambiar }) => {
   }
 
   return (
-    <section aria-labelledby="fotos-producto-titulo" className="flex flex-col gap-4 rounded-marca border border-gris-claro p-4 md:p-6">
-      <div>
-        <h2 id="fotos-producto-titulo" className="font-titulos text-lg text-violeta">
-          {etiquetas.titulo}: {producto.nombre}
-        </h2>
-        <p className="text-sm text-grafito">{etiquetas.ayuda}</p>
-      </div>
+    <SeccionFormulario id="fotos-producto-titulo" titulo={`${etiquetas.titulo}: ${producto.nombre}`} ayuda={etiquetas.ayuda} Icono={Camera} color="magenta" nivel={3}>
       {cargando && <Cargando etiqueta={etiquetas.cargando} cantidad={1} />}
       {error && <MensajeError alReintentar={reintentar} />}
       {!cargando && !error && fotos.length === 0 && <p className="text-sm text-grafito">{etiquetas.sinFotos}</p>}
@@ -103,7 +99,7 @@ const FotosProducto = ({ producto, alCambiar }) => {
         </p>
       )}
       <FormularioSubirFoto idBase={`foto-producto-${producto.id}`} conMarcaIA alSubir={subir} />
-    </section>
+    </SeccionFormulario>
   )
 }
 

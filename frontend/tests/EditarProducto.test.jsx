@@ -67,7 +67,7 @@ describe("EditarProducto", () => {
   it("tiene un enlace para volver a la lista de productos", async () => {
     renderizar("/admin/productos/1");
 
-    expect(await screen.findByRole("link", { name: "Volver a productos" })).toHaveAttribute("href", "/admin");
+    expect(await screen.findByRole("link", { name: "Volver a productos" })).toHaveAttribute("href", "/admin?seccion=productos");
   });
 
   it("B2-R4 · carga el producto, muestra sus fotos y deja Guardar debajo de ellas", async () => {

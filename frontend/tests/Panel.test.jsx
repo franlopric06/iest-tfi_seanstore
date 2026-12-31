@@ -30,8 +30,8 @@ const irAProductos = () =>
 import { MemoryRouter } from "react-router-dom";
 import PanelSinRouter from "../src/pages/admin/Panel.jsx";
 
-const Panel = () => (
-  <MemoryRouter>
+const Panel = ({ ruta = "/admin" }) => (
+  <MemoryRouter initialEntries={[ruta]}>
     <PanelSinRouter />
   </MemoryRouter>
 );
@@ -51,6 +51,17 @@ beforeEach(() => {
 });
 
 describe("Panel", () => {
+  it("abre la sección que viene en la dirección (al volver de un producto)", async () => {
+    render(<Panel ruta="/admin?seccion=productos" />);
+    expect(screen.getByRole("tab", { name: "Productos" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Pedidos" })).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("con una sección inventada en la dirección abre Pedidos", () => {
+    render(<Panel ruta="/admin?seccion=cualquiera" />);
+    expect(screen.getByRole("tab", { name: "Pedidos" })).toHaveAttribute("aria-selected", "true");
+  });
+
   it("muestra el título y evita la indexación", async () => {
     render(<Panel />);
 

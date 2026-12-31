@@ -5,6 +5,8 @@ import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { guardarVariantes, obtenerVariantes } from '../../services/api.js'
 import textosCompra from '../../data/textosCompra.js'
 import { claveCelda, grillaDesdeVariantes, totalGrilla, variantesDesdeGrilla } from '../../utils/stockVariantes.js'
+import { Boxes } from 'lucide-react'
+import SeccionFormulario from './SeccionFormulario.jsx'
 
 const t = textosCompra.panel.stock
 
@@ -121,11 +123,9 @@ const StockVariantes = ({ producto, alGuardar }) => {
   }
 
   return (
-    <section aria-labelledby="stock-variantes-titulo" className="flex flex-col gap-3 rounded-marca border border-gris-claro bg-white p-4">
-      <h3 id="stock-variantes-titulo" className="font-titulos text-violeta">{t.titulo}</h3>
-      <p className="text-sm text-grafito">{t.ayuda}</p>
+    <SeccionFormulario id="stock-variantes-titulo" titulo={t.titulo} ayuda={t.ayuda} Icono={Boxes} color="exito" nivel={3}>
       {contenido()}
-    </section>
+    </SeccionFormulario>
   )
 }
 
