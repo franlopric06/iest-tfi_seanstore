@@ -191,3 +191,4 @@ Memoria compartida entre las conversaciones con el agente. Se lee al empezar y s
 - 31/12/2026: «Elegí qué personalizar» va sobre un fondo lila suave de lado a lado (div bg-violeta/8) para separarla de Ofertas.
 - 31/12/2026: «Antes» y «Ahora» del precio con descuento son solo palabras (gris y magenta), sin recuadro.
 - 31/12/2026: El Payment Brick acepta también tarjetas prepagas (prepaidCard: 'all'); sin eso la tarjeta de Mercado Pago daba payment_method_not_in_allowed_types. onError anota en la consola el tipo y la causa del error.
+- 31/12/2026: PagoMercadoPago: initialization/customization con useMemo y onSubmit/onError con useCallback (la librería re-crea el Brick si cambian por referencia; eso cerraba el medio elegido y mostraba «Verificando…»). Los errores non_critical solo van a la consola; el cartel «pago no disponible» solo con errores critical.

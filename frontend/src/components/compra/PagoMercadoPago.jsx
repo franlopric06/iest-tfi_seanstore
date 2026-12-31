@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { procesarPago } from '../../services/compras.js'
 import textosCompra from '../../data/textosCompra.js'
 
@@ -58,57 +58,77 @@ const PagoMercadoPago = ({ pedido, alTerminar }) => {
     }
   }, [clave])
 
+  // La librería vuelve a crear el formulario de Mercado Pago entero cada vez
+  // que cambia la configuración o una función (las compara por referencia).
+  // Por eso todo queda fijo con useMemo/useCallback: si no, al mostrar un
+  // mensaje se recargaba el formulario y se perdía el medio de pago elegido.
+  const alTerminarRef = useRef(alTerminar)
+  useEffect(() => {
+    alTerminarRef.current = alTerminar
+  }, [alTerminar])
+
+  const inicializacion = useMemo(
+    () => ({
+      amount: Number(pedido.total),
+      preferenceId: pedido.preferencia_id ?? undefined,
+      payer: { email: pedido.email },
+    }),
+    [pedido.total, pedido.preferencia_id, pedido.email]
+  )
+
+  const personalizacion = useMemo(
+    () => ({
+      visual: { style: ESTILO_BRICK },
+      paymentMethods: {
+        creditCard: 'all',
+        debitCard: 'all',
+        // Prepagas (por ejemplo, la tarjeta de Mercado Pago): sin esto, el
+        // formulario las rechaza con payment_method_not_in_allowed_types.
+        prepaidCard: 'all',
+        ...(pedido.preferencia_id ? { mercadoPago: 'all' } : {}),
+      },
+    }),
+    [pedido.preferencia_id]
+  )
+
+  const alEnviar = useCallback(
+    async ({ selectedPaymentMethod, formData }) => {
+      // "Pagar con Mercado Pago" (dinero en cuenta): el Brick lleva al cliente al
+      // sitio de Mercado Pago con la preferencia y después vuelve a /pago/resultado.
+      if (selectedPaymentMethod === 'wallet_purchase') return
+      setMensaje(t.procesando)
+      try {
+        const resultado = await procesarPago(pedido.codigo, pedido.email, formData)
+        if (resultado.estado === 'rejected') {
+          setMensaje(resultado.mensaje)
+          throw new Error(resultado.mensaje)
+        }
+        alTerminarRef.current(resultado)
+      } catch (errorPago) {
+        setMensaje(errorPago.message)
+        throw errorPago
+      }
+    },
+    [pedido.codigo, pedido.email]
+  )
+
+  // Los avisos "non_critical" (un campo incompleto, una tarjeta que no se
+  // acepta) los muestra el propio formulario: solo se anotan en la consola.
+  // Un error "critical" significa que el formulario no pudo funcionar.
+  const alFallar = useCallback((errorBrick) => {
+    console.error('[Pago Mercado Pago]', errorBrick?.type, errorBrick?.cause, errorBrick?.message)
+    if (errorBrick?.type === 'critical') setMensaje(t.pagoNoDisponible)
+  }, [])
+
   if (!clave || error) {
     return <p className="rounded-marca bg-gris-claro p-4 text-sm font-bold">{error ?? t.pagoNoDisponible}</p>
   }
   if (!sdk) return <p role="status" className="text-sm text-grafito">{t.cargandoPago}</p>
 
   const { Payment } = sdk
-  const alEnviar = async ({ selectedPaymentMethod, formData }) => {
-    // "Pagar con Mercado Pago" (dinero en cuenta): el Brick lleva al cliente al
-    // sitio de Mercado Pago con la preferencia y después vuelve a /pago/resultado.
-    if (selectedPaymentMethod === 'wallet_purchase') return
-    setMensaje(t.procesando)
-    try {
-      const resultado = await procesarPago(pedido.codigo, pedido.email, formData)
-      if (resultado.estado === 'rejected') {
-        setMensaje(resultado.mensaje)
-        throw new Error(resultado.mensaje)
-      }
-      alTerminar(resultado)
-    } catch (errorPago) {
-      setMensaje(errorPago.message)
-      throw errorPago
-    }
-  }
-
   return (
     <div className="grid gap-3">
-      <Payment
-        initialization={{
-          amount: Number(pedido.total),
-          preferenceId: pedido.preferencia_id ?? undefined,
-          payer: { email: pedido.email },
-        }}
-        customization={{
-          visual: { style: ESTILO_BRICK },
-          paymentMethods: {
-            creditCard: 'all',
-            debitCard: 'all',
-            // Prepagas (por ejemplo, la tarjeta de Mercado Pago): sin esto, el
-            // formulario las rechaza con payment_method_not_in_allowed_types.
-            prepaidCard: 'all',
-            ...(pedido.preferencia_id ? { mercadoPago: 'all' } : {}),
-          },
-        }}
-        onSubmit={alEnviar}
-        onError={(errorBrick) => {
-          // Queda en la consola del navegador qué dijo Mercado Pago (tipo y
-          // causa), para poder saber por qué falló sin datos de la tarjeta.
-          console.error('[Pago Mercado Pago]', errorBrick?.type, errorBrick?.cause, errorBrick?.message)
-          setMensaje(t.pagoNoDisponible)
-        }}
-      />
+      <Payment initialization={inicializacion} customization={personalizacion} onSubmit={alEnviar} onError={alFallar} />
       <p role="status" className="text-sm font-bold">
         {mensaje}
       </p>
