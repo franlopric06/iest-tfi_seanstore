@@ -101,6 +101,16 @@ afterEach(() => {
 const armar = () => render(<MemoryRouter><Inicio /></MemoryRouter>)
 
 describe('Inicio Â· portada de la tienda', () => {
+  it('la cinta de categorías y envíos va justo debajo del aro, y Ofertas (si está visible) después', async () => {
+    api.obtenerOfertas.mockResolvedValueOnce({ visible: true, titulo: 'Ofertas', productos: destacados.slice(0, 1) })
+    armar()
+    const ofertas = await screen.findByRole('heading', { level: 2, name: 'Ofertas' })
+    const portada = screen.getByRole('heading', { level: 1, name: textos.hero.titulo })
+    const sello = screen.getByText(textos.franja.sellos[0])
+    expect(portada.compareDocumentPosition(sello) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(sello.compareDocumentPosition(ofertas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('ubica Nuestro taller después de "Así de fácil" y antes de "¿No tenés diseño?"', () => {
     armar()
 

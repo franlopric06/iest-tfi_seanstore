@@ -21,8 +21,8 @@ const Inicio = () => {
     <>
       <MetaPagina titulo={textos.inicio.seo.titulo} descripcion={textos.inicio.seo.descripcion} />
       <HeroSublimado />
-      <SeccionOfertas />
       <FranjaCategorias />
+      <SeccionOfertas />
       <CintaProductos />
       {error ? (
         <MensajeError alReintentar={reintentar} />
