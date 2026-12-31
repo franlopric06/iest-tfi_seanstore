@@ -188,3 +188,4 @@ Memoria compartida entre las conversaciones con el agente. Se lee al empezar y s
 - 31/12/2026: Orden del inicio: Hero → FranjaCategorias (cinta que corre + sellos) → SeccionOfertas (si está visible) → CintaProductos → Los más pedidos…
 - 31/12/2026: Hero con más espacio abajo (pb-8, md:pb-16) para que la cinta no toque el aro; la franja blanca de sellos tiene borde inferior amarillo (border-b-4) y sombra para que se note la diagonal.
 - 31/12/2026: La franja de categorías tiene z-10 y su mitad de abajo transparente; Ofertas empieza con -mt-16 pt-16 para que su rosado pase por debajo de la diagonal (sin corte recto en la esquina).
+- 31/12/2026: «Elegí qué personalizar» va sobre un fondo lila suave de lado a lado (div bg-violeta/8) para separarla de Ofertas.
