@@ -25,5 +25,3 @@ export const celdasDelMes = (dia) => {
   return [...Array(hueco).fill(null), ...dias]
 }
 
-// Con dos días tocados en cualquier orden, devuelve el rango ordenado.
-export const ordenarRango = (uno, otro) => (uno <= otro ? { desde: uno, hasta: otro } : { desde: otro, hasta: uno })

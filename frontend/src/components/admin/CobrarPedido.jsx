@@ -59,7 +59,7 @@ const CobrarPedido = ({ pedido, alRegistrar }) => {
     : ''
 
   return (
-    <section aria-labelledby="titulo-cobrar" className="mt-6 grid gap-4 rounded-marca border-2 border-amarillo bg-white p-4 shadow-tarjeta">
+    <section aria-labelledby="titulo-cobrar" className="grid gap-4 rounded-marca border-l-4 border-amarillo bg-amarillo/10 p-5">
       <div>
         <h2 id="titulo-cobrar" className="text-lg">{t.cobrar}</h2>
         <p className="text-sm text-grafito">{t.cobrarAyuda}</p>

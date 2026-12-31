@@ -7,6 +7,7 @@ import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerPedidosAdmin } from '../../services/compras.js'
 import formatearPrecio from '../../utils/formatearPrecio.js'
 import MenuFiltros from '../comunes/MenuFiltros.jsx'
+import CamposFecha from './CamposFecha.jsx'
 import textosCompra from '../../data/textosCompra.js'
 import textosPanelTienda from '../../data/textosPanelTienda.js'
 import { Plus } from 'lucide-react'
@@ -17,17 +18,22 @@ const fecha = (valor) =>
   new Date(valor).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
 // Pestaña Pedidos del panel (RF36): los pagados sin producir quedan arriba
-// (el orden lo da la API) y se puede filtrar por estado.
+// (el orden lo da la API) y se puede filtrar por estado y por fecha.
 const GestionPedidos = () => {
   const [estado, setEstado] = useState('')
-  const { cargando, datos: pedidos, error, reintentar } = useObtenerDatos(() => obtenerPedidosAdmin(estado), [estado])
+  const [fechas, setFechas] = useState({ desde: '', hasta: '' })
+  const { cargando, datos: pedidos, error, reintentar } = useObtenerDatos(
+    () => obtenerPedidosAdmin(estado, fechas.desde, fechas.hasta),
+    [estado, fechas.desde, fechas.hasta]
+  )
+  const conFechas = Boolean(fechas.desde || fechas.hasta)
 
   return (
     <div className="grid gap-4 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
       <MenuFiltros
         alinear="izquierda"
-        activos={estado ? 1 : 0}
+        activos={(estado ? 1 : 0) + (conFechas ? 1 : 0)}
         secciones={[
           {
             id: 'estado',
@@ -40,7 +46,12 @@ const GestionPedidos = () => {
             ],
           },
         ]}
-      />
+      >
+        <div className="grid gap-2">
+          <p className="text-sm font-bold text-grafito">{textosPanelTienda.balance.calendario.fechaPedido}</p>
+          <CamposFecha desde={fechas.desde} hasta={fechas.hasta} alCambiar={setFechas} alQuitar={() => setFechas({ desde: '', hasta: '' })} />
+        </div>
+      </MenuFiltros>
       <Link to="/admin/pedidos/nuevo" className={BOTON_PRIMARIO}>
         <Plus aria-hidden="true" size={18} />
         {textosPanelTienda.pedidos.nuevo}

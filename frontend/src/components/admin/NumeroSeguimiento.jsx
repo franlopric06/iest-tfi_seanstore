@@ -27,7 +27,7 @@ const NumeroSeguimiento = ({ pedido }) => {
   }
 
   return (
-    <form onSubmit={guardar} className="mt-6 grid gap-3 rounded-marca bg-white p-4 shadow-tarjeta">
+    <form onSubmit={guardar} className="grid gap-3 rounded-marca border-l-4 border-violeta bg-violeta/5 p-5">
       <Campo id="numero-seguimiento" etiqueta={t.seguimiento} ayuda={t.seguimientoAyuda} maxLength={60} value={numero} onChange={(evento) => setNumero(evento.target.value)} />
       <button type="submit" disabled={guardando} className={`${BOTON_SECUNDARIO} justify-self-start`}>{t.guardarSeguimiento}</button>
       <p role="status" className={`text-sm font-bold ${aviso?.ok ? 'text-exito' : 'text-error'}`}>{aviso?.texto}</p>

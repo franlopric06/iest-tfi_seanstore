@@ -53,7 +53,26 @@ describe('Panel · pedidos (etapa 2 · RF36)', () => {
 
     await usuario.click(screen.getByRole('button', { name: /Filtrar/ }))
     await usuario.click(screen.getByRole('button', { name: 'En producción' }))
-    expect(compras.obtenerPedidosAdmin).toHaveBeenLastCalledWith('en_produccion')
+    expect(compras.obtenerPedidosAdmin).toHaveBeenLastCalledWith('en_produccion', '', '')
+  })
+
+  it('filtra por fecha con los campos Desde y Hasta y se pueden quitar', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-30T15:00:00Z'))
+    const usuario = userEvent.setup()
+    enRuta(<GestionPedidos />)
+    await screen.findByText('SS-0042')
+    await usuario.click(screen.getByRole('button', { name: /Filtrar/ }))
+    await usuario.click(screen.getByRole('button', { name: /"Desde", ahora Cualquier día/ }))
+    await usuario.click(screen.getByRole('button', { name: '10 de diciembre' }))
+    expect(compras.obtenerPedidosAdmin).toHaveBeenLastCalledWith('', '2026-12-10', '')
+    await usuario.click(screen.getByRole('button', { name: /"Hasta", ahora Cualquier día/ }))
+    expect(screen.getByRole('button', { name: '9 de diciembre' })).toBeDisabled()
+    await usuario.click(screen.getByRole('button', { name: '20 de diciembre' }))
+    expect(compras.obtenerPedidosAdmin).toHaveBeenLastCalledWith('', '2026-12-10', '2026-12-20')
+    await usuario.click(screen.getByRole('button', { name: 'Quitar fechas' }))
+    expect(compras.obtenerPedidosAdmin).toHaveBeenLastCalledWith('', '', '')
+    vi.useRealTimers()
   })
 
   it('el detalle muestra el diseño para descargar y cambia el estado', async () => {

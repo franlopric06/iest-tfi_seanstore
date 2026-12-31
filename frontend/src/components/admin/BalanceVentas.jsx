@@ -2,7 +2,8 @@ import { useState } from 'react'
 import Cargando from '../comunes/Cargando.jsx'
 import MensajeError from '../comunes/MensajeError.jsx'
 import GraficoIngresos from './GraficoIngresos.jsx'
-import CalendarioRango from './CalendarioRango.jsx'
+import CamposFecha from './CamposFecha.jsx'
+import CifrasBalance from './CifrasBalance.jsx'
 import MensajeComparacion from './MensajeComparacion.jsx'
 import MenuFiltros from '../comunes/MenuFiltros.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
@@ -16,22 +17,6 @@ const t = textosPanelTienda.balance
 // "2026-12-07" → "07/12/2026" (sin pasar por Date, así no cambia de día por la hora).
 const fechaCorta = (dia) => dia.split('-').reverse().join('/')
 
-// Cada cifra con su color de la marca. Sobre el amarillo el texto va violeta.
-const COLORES_CIFRA = {
-  violeta: 'bg-violeta text-white',
-  magenta: 'bg-magenta text-white',
-  exito: 'bg-exito text-white',
-  amarillo: 'bg-amarillo text-violeta',
-}
-
-const Cifra = ({ titulo, valor, detalle, color }) => (
-  <div className={`rounded-marca p-4 ${COLORES_CIFRA[color]}`}>
-    <p className="text-sm font-bold opacity-85">{titulo}</p>
-    <p className="break-words font-titulos text-xl md:text-2xl">{valor}</p>
-    {detalle && <p className="text-xs opacity-85">{detalle}</p>}
-  </div>
-)
-
 const nombreMedio = (fila) =>
   fila.metodo_pago === 'manual'
     ? `${textosPanelTienda.medios[fila.medio] ?? fila.medio} (${textosPanelTienda.pedidos.manual.toLowerCase()})`
@@ -42,17 +27,6 @@ const Resultado = ({ balance }) => {
   const serie = serieComparada(balance.por_dia, anterior.por_dia, balance.desde, balance.hasta, anterior.desde)
   return (
     <div className="grid grid-cols-1 gap-5">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Cifra titulo={t.ingresos} valor={formatearPrecio(balance.ingresos)} detalle={balance.envios > 0 ? `${t.envios}: ${formatearPrecio(balance.envios)}` : null} color="violeta" />
-        <Cifra titulo={t.pedidos} valor={balance.pedidos} color="magenta" />
-        <Cifra titulo={t.ticket} valor={formatearPrecio(balance.ticket_promedio)} color="exito" />
-        <Cifra
-          color="amarillo"
-          titulo={t.pendientes}
-          valor={formatearPrecio(balance.pendientes.importe)}
-          detalle={t.pendientesDetalle.replace('{cantidad}', balance.pendientes.pedidos).replace('{importe}', formatearPrecio(balance.pendientes.importe))}
-        />
-      </div>
       {balance.pedidos === 0 ? (
         <p className="rounded-marca bg-gris-claro/50 p-4 text-grafito">{t.sinVentas}</p>
       ) : (
@@ -114,27 +88,35 @@ const BalanceVentas = () => {
     }) ?? ''
   const { cargando, datos, error, reintentar } = useObtenerDatos(() => obtenerBalance(rango.desde, rango.hasta), [rango.desde, rango.hasta])
 
+  // El filtro va debajo de las cifras, arriba del mensaje y del gráfico.
+  const filtro = (
+    <div className="flex flex-wrap items-center gap-3">
+      <MenuFiltros
+        alinear="izquierda"
+        secciones={[
+          {
+            id: 'periodo',
+            titulo: t.periodo,
+            valor: periodoElegido,
+            alCambiar: (clave) => setRango(rangoRapido(clave)),
+            opciones: Object.entries(t.rapidos).map(([valor, texto]) => ({ valor, texto })),
+          },
+        ]}
+      >
+        <CamposFecha desde={rango.desde} hasta={rango.hasta} alCambiar={setRango} />
+      </MenuFiltros>
+      <p className="rounded-etiqueta bg-exito/15 px-3 py-1 text-sm font-bold text-exito">
+        {t.rangoElegido.replace('{desde}', fechaCorta(rango.desde)).replace('{hasta}', fechaCorta(rango.hasta))}
+      </p>
+    </div>
+  )
+
+  // El filtro queda siempre en el mismo lugar (debajo de las cifras), así
+  // no se cierra ni salta mientras se cargan las fechas nuevas.
   return (
-    <div className="grid grid-cols-1 gap-4 pt-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <MenuFiltros
-          alinear="izquierda"
-          secciones={[
-            {
-              id: 'periodo',
-              titulo: t.periodo,
-              valor: periodoElegido,
-              alCambiar: (clave) => setRango(rangoRapido(clave)),
-              opciones: Object.entries(t.rapidos).map(([valor, texto]) => ({ valor, texto })),
-            },
-          ]}
-        >
-          <CalendarioRango key={`${rango.desde}-${rango.hasta}`} desde={rango.desde} hasta={rango.hasta} alCambiar={setRango} />
-        </MenuFiltros>
-        <p className="rounded-etiqueta bg-exito/15 px-3 py-1 text-sm font-bold text-exito">
-          {t.rangoElegido.replace('{desde}', fechaCorta(rango.desde)).replace('{hasta}', fechaCorta(rango.hasta))}
-        </p>
-      </div>
+    <div className="grid grid-cols-1 gap-5 pt-4">
+      {datos && !error ? <CifrasBalance balance={datos} /> : null}
+      {filtro}
       {cargando ? <Cargando etiqueta={t.cargando} cantidad={2} /> : error ? <MensajeError alReintentar={reintentar} /> : <Resultado balance={datos} />}
     </div>
   )

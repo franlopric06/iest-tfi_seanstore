@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { celdasDelMes, ordenarRango, primeroDelMes, sumarDias, sumarMeses } from '../src/utils/calendario.js'
+import { celdasDelMes, primeroDelMes, sumarDias, sumarMeses } from '../src/utils/calendario.js'
 
 describe('Cuentas del calendario', () => {
   it('suma días y meses cruzando el fin de mes y de año', () => {
@@ -18,9 +18,5 @@ describe('Cuentas del calendario', () => {
     expect(celdas.filter(Boolean)).toHaveLength(31)
     // El 1/2/2026 es domingo: seis lugares vacíos.
     expect(celdasDelMes('2026-02-10').indexOf('2026-02-01')).toBe(6)
-  })
-
-  it('ordena el rango aunque se toque primero el día más nuevo', () => {
-    expect(ordenarRango('2026-12-20', '2026-12-05')).toEqual({ desde: '2026-12-05', hasta: '2026-12-20' })
   })
 })

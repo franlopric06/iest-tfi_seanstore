@@ -1,7 +1,7 @@
 import { consulta } from "../db/conexion.js";
 import { cambiarEstado, ErrorPedido, SIGUIENTES_ESTADOS } from "../services/pedidos.js";
 
-// Pedidos en el panel (RF36): lista con filtro por estado, detalle con los
+// Pedidos en el panel (RF36): lista con filtro por estado y por fecha, detalle con los
 // diseños para descargar y cambio de estado (que manda el email).
 
 const ESTADOS = Object.keys(SIGUIENTES_ESTADOS);
@@ -14,6 +14,8 @@ const SQL_LISTAR = `
          (SELECT COALESCE(SUM(i.cantidad), 0)::int FROM pedido_items i WHERE i.pedido_id = p.id) AS unidades
   FROM pedidos p
   WHERE ($1::text IS NULL OR p.estado = $1)
+    AND ($2::date IS NULL OR (p.creado_en AT TIME ZONE 'America/Argentina/Buenos_Aires')::date >= $2::date)
+    AND ($3::date IS NULL OR (p.creado_en AT TIME ZONE 'America/Argentina/Buenos_Aires')::date <= $3::date)
   ORDER BY CASE p.estado
       WHEN 'pagado' THEN 1 WHEN 'en_produccion' THEN 2 WHEN 'listo' THEN 3
       WHEN 'pendiente_pago' THEN 4 WHEN 'enviado' THEN 5 ELSE 6 END,
@@ -21,14 +23,22 @@ const SQL_LISTAR = `
   LIMIT 200
 `;
 
+const esFecha = (texto) => /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Date.parse(texto));
+
 export const listar = async (req, res, next) => {
   try {
     const estado = req.query.estado || null;
+    const desde = req.query.desde || null;
+    const hasta = req.query.hasta || null;
     if (estado && !ESTADOS.includes(estado)) {
       res.status(400).json({ error: "Estado inválido." });
       return;
     }
-    const { rows } = await consulta(SQL_LISTAR, [estado]);
+    if ((desde && !esFecha(desde)) || (hasta && !esFecha(hasta)) || (desde && hasta && desde > hasta)) {
+      res.status(400).json({ error: "Revisá las fechas." });
+      return;
+    }
+    const { rows } = await consulta(SQL_LISTAR, [estado, desde, hasta]);
     res.json(rows);
   } catch (error) {
     next(error);

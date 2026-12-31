@@ -36,8 +36,11 @@ export const seguirPedido = (codigo, email) => {
 export const pedirArrepentimiento = (datos) => enviarJSON('/api/arrepentimiento', datos)
 
 // Panel (requieren sesión de administrador).
-export const obtenerPedidosAdmin = (estado) =>
-  pedirAdmin(`/api/admin/pedidos${estado ? `?estado=${encodeURIComponent(estado)}` : ''}`)
+// Filtros opcionales: estado y fechas de creación (AAAA-MM-DD).
+export const obtenerPedidosAdmin = (estado, desde, hasta) => {
+  const filtros = new URLSearchParams(Object.entries({ estado, desde, hasta }).filter(([, valor]) => valor))
+  return pedirAdmin(`/api/admin/pedidos${filtros.size ? `?${filtros}` : ''}`)
+}
 
 export const obtenerPedidoAdmin = (id) => pedirAdmin(`/api/admin/pedidos/${encodeURIComponent(id)}`)
 
