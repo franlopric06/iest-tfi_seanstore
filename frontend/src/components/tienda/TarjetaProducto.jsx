@@ -1,9 +1,11 @@
+import { useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import formatearPrecio from '../../utils/formatearPrecio.js'
 import textosCompra from '../../data/textosCompra.js'
 import Estrellas from '../resenas/Estrellas.jsx'
-import { fuentesTarjeta } from '../../utils/miniatura.js'
+import FotosTarjeta from './FotosTarjeta.jsx'
 import textos from '../../data/textos.js'
 
 const PasadaTinta = () => (
@@ -14,39 +16,39 @@ const PasadaTinta = () => (
   </span>
 )
 
+const FLECHA =
+  'pointer-events-auto hidden size-9 place-items-center rounded-marca bg-white/90 text-violeta shadow-tarjeta transition-opacity hover:bg-magenta hover:text-white focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta md:grid md:opacity-0 md:group-hover:opacity-100'
+
 // prioridad: las primeras tarjetas, que se ven sin bajar, cargan su foto enseguida.
+// Con varias fotos se deslizan (celu) o se pasan con flechas (compu). Las
+// flechas van fuera del enlace (un botón no puede ir dentro de un enlace).
 const TarjetaProducto = ({ producto, prioridad = false }) => {
   const quieto = useReducedMotion()
+  const tira = useRef(null)
+  const [indice, setIndice] = useState(0)
+  const fotos = producto.fotos?.length ? producto.fotos : producto.foto ? [producto.foto] : []
+  const irA = (numero) => {
+    const elemento = tira.current
+    if (!elemento) return
+    elemento.scrollTo?.({ left: numero * elemento.clientWidth, behavior: quieto ? 'auto' : 'smooth' })
+    setIndice(numero)
+  }
+  const flecha = (texto) => textos.fotosTarjeta[texto].replace('{producto}', producto.nombre)
 
   return (
     <motion.article
       whileHover={quieto ? undefined : { y: -6 }}
       transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-      className="group bg-white rounded-marca shadow-tarjeta hover:shadow-elevada"
+      className="group relative bg-white rounded-marca shadow-tarjeta hover:shadow-elevada"
     >
       <Link
         to={`/producto/${producto.slug}`}
         className="block rounded-marca outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2"
       >
-        {producto.foto ? (
-          <div className="relative overflow-hidden rounded-t-marca">
-            <img
-              src={producto.foto.url}
-              {...fuentesTarjeta(producto.foto.url)}
-              alt={producto.foto.alt}
-              loading={prioridad ? 'eager' : 'lazy'}
-              fetchPriority={prioridad ? 'high' : undefined}
-              decoding="async"
-              width="1024"
-              height="1024"
-              className={`aspect-square w-full object-cover ${quieto ? '' : 'duration-500 transition-transform group-hover:scale-[1.04]'}`}
-            />
+        {fotos.length > 0 ? (
+          <div className="relative">
+            <FotosTarjeta ref={tira} fotos={fotos} indice={indice} alDeslizar={setIndice} prioridad={prioridad} quieto={quieto} />
             {!quieto && <PasadaTinta />}
-            {producto.foto.generada_con_ia && (
-              <span className="absolute bottom-1.5 left-1.5 z-10 rounded-marca bg-grafito/70 px-2 py-0.5 text-[10px] font-semibold text-white">
-                {textos.generadoConIA}
-              </span>
-            )}
           </div>
         ) : (
           <div
@@ -81,6 +83,16 @@ const TarjetaProducto = ({ producto, prioridad = false }) => {
           )}
         </div>
       </Link>
+      {fotos.length > 1 && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-square items-center justify-between px-2">
+          <button type="button" aria-label={flecha('anterior')} disabled={indice === 0} onClick={() => irA(indice - 1)} className={`${FLECHA} disabled:invisible`}>
+            <ChevronLeft aria-hidden="true" size={20} />
+          </button>
+          <button type="button" aria-label={flecha('siguiente')} disabled={indice === fotos.length - 1} onClick={() => irA(indice + 1)} className={`${FLECHA} disabled:invisible`}>
+            <ChevronRight aria-hidden="true" size={20} />
+          </button>
+        </div>
+      )}
     </motion.article>
   )
 }

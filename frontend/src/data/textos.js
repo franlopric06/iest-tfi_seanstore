@@ -306,6 +306,11 @@ const textos = {
       },
     ],
   },
+  fotosTarjeta: {
+    contador: 'Foto {numero} de {total}',
+    anterior: 'Foto anterior de {producto}',
+    siguiente: 'Foto siguiente de {producto}',
+  },
   generadoConIA: '«Generado con IA»',
   detalle: {
     cargando: 'Cargando detalle del producto',

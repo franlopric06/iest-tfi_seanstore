@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import TarjetaProducto from '../src/components/tienda/TarjetaProducto.jsx'
@@ -26,6 +26,47 @@ const armar = (mostrar) =>
   )
 
 afterEach(cleanup)
+
+const conVarias = {
+  ...producto,
+  fotos: [
+    { url: '/img/productos/taza-ceramica.webp', alt: 'Taza de frente', generada_con_ia: true },
+    { url: '/img/productos/taza-lado.webp', alt: 'Taza de costado', generada_con_ia: false },
+    { url: '/img/productos/taza-mano.webp', alt: 'Taza en la mano', generada_con_ia: false },
+  ],
+}
+
+describe('TarjetaProducto · varias fotos', () => {
+  it('muestra todas las fotos, el contador y las flechas fuera del enlace', () => {
+    armar(conVarias)
+    expect(screen.getAllByRole('img')).toHaveLength(3)
+    expect(screen.getByLabelText('Foto 1 de 3')).toBeInTheDocument()
+    const anterior = screen.getByRole('button', { name: 'Foto anterior de Taza de cerámica' })
+    expect(anterior).toBeDisabled()
+    expect(anterior.closest('a')).toBeNull()
+  })
+
+  it('con la flecha pasa a la siguiente y al deslizar se actualiza el contador', () => {
+    armar(conVarias)
+    fireEvent.click(screen.getByRole('button', { name: 'Foto siguiente de Taza de cerámica' }))
+    expect(screen.getByLabelText('Foto 2 de 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Foto anterior de Taza de cerámica' })).toBeEnabled()
+
+    // Deslizar con el dedo hasta la tercera (la tira mide 200 px de ancho).
+    const tira = screen.getByRole('img', { name: 'Taza en la mano' }).closest('.snap-x')
+    Object.defineProperty(tira, 'clientWidth', { value: 200, configurable: true })
+    tira.scrollLeft = 400
+    fireEvent.scroll(tira)
+    expect(screen.getByLabelText('Foto 3 de 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Foto siguiente de Taza de cerámica' })).toBeDisabled()
+  })
+
+  it('con una sola foto no muestra contador ni flechas', () => {
+    armar()
+    expect(screen.queryByLabelText(/Foto 1 de/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+})
 
 describe('TarjetaProducto · tarjeta de producto', () => {
   it('etapa 2 · un producto con diseño del catálogo no dice "Personalizable"', () => {

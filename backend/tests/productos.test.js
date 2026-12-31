@@ -95,6 +95,13 @@ describe("GET /api/productos", () => {
     );
   });
 
+  it("las tarjetas del catálogo traen hasta 6 fotos en orden, para deslizarlas", async () => {
+    await request(app).get("/api/productos");
+    const [sql] = consultaSimulada.mock.calls[0];
+    expect(sql).toMatch(/AS fotos/);
+    expect(sql).toMatch(/ORDER BY orden LIMIT 6/);
+  });
+
   it("R14 · trae la foto principal (orden = 1) o null cuando no hay fotos", async () => {
     const respuesta = await request(app).get("/api/productos");
 

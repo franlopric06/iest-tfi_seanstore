@@ -34,6 +34,16 @@ const TODAS_LAS_FOTOS = `
    WHERE v.producto_id = p.id) AS variantes
 `;
 
+// Para la tarjeta del catálogo: hasta 6 fotos en orden, así se pueden
+// deslizar sin cargar de más (el detalle trae todas).
+const FOTOS_TARJETA = `
+  (SELECT COALESCE(
+    json_agg(json_build_object('url', g.url, 'alt', g.alt, 'generada_con_ia', g.generada_con_ia) ORDER BY g.orden),
+    '[]'::json)
+   FROM (SELECT url, alt, generada_con_ia, orden FROM producto_fotos
+         WHERE producto_id = p.id ORDER BY orden LIMIT 6) g) AS fotos
+`;
+
 // Orden del catálogo (RF03). Cada opción es SQL fijo: lo que manda el
 // navegador solo elige una clave, nunca se pega en la consulta.
 const ORDENES = {
@@ -76,7 +86,7 @@ export const listarProductos = async (req, res) => {
     );
   }
 
-  let sql = `SELECT ${CAMPOS} ${BASE} WHERE ${condiciones.join(" AND ")}`;
+  let sql = `SELECT ${CAMPOS}, ${FOTOS_TARJETA} ${BASE} WHERE ${condiciones.join(" AND ")}`;
 
   if (destacados === "1") {
     sql += " ORDER BY p.id LIMIT 4";
