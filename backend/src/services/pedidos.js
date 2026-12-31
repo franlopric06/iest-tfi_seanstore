@@ -222,11 +222,23 @@ export const SIGUIENTES_ESTADOS = {
   enviado: ["entregado"],
   entregado: [],
   cancelado: [],
+  // Solo se llega aceptando un arrepentimiento (ver devoluciones.js).
+  devuelto: [],
+};
+
+// Para cancelar hace falta un motivo (lo ve el cliente en el email).
+export const validarMotivo = (motivo) => {
+  const texto = typeof motivo === "string" ? motivo.trim() : "";
+  if (texto.length < 3 || texto.length > 300) {
+    throw new ErrorPedido(400, "Contanos el motivo de la cancelación (entre 3 y 300 letras).");
+  }
+  return texto;
 };
 
 const DESCONTARON_STOCK = ["pagado", "en_produccion", "listo"];
 
-export const cambiarEstado = async (id, nuevo) => {
+export const cambiarEstado = async (id, nuevo, { motivo } = {}) => {
+  const motivoCancelacion = nuevo === "cancelado" ? validarMotivo(motivo) : null;
   const resultado = await transaccion(async (q) => {
     const { rows } = await q("SELECT * FROM pedidos WHERE id = $1 FOR UPDATE", [id]);
     const pedido = rows[0];
@@ -246,12 +258,13 @@ export const cambiarEstado = async (id, nuevo) => {
     const { rows: actualizados } = await q(
       `UPDATE pedidos SET estado = $1,
          entregado_en = CASE WHEN $3 THEN NOW() ELSE entregado_en END,
-         pagado_en = CASE WHEN $4 THEN NOW() ELSE pagado_en END
+         pagado_en = CASE WHEN $4 THEN NOW() ELSE pagado_en END,
+         motivo_cancelacion = COALESCE($5, motivo_cancelacion)
        WHERE id = $2 RETURNING *`,
-      [nuevo, id, nuevo === "entregado", nuevo === "pagado"],
+      [nuevo, id, nuevo === "entregado", nuevo === "pagado", motivoCancelacion],
     );
     const { rows: items } = await q(SQL_ITEMS, [id]);
-    return { pedido: actualizados[0], items };
+    return { pedido: { ...actualizados[0], motivo_cancelacion: motivoCancelacion ?? actualizados[0].motivo_cancelacion }, items };
   });
 
   const { pedido, items } = resultado;

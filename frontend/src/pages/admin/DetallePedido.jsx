@@ -10,6 +10,7 @@ import DatosPedido from '../../components/admin/DatosPedido.jsx'
 import ProductosPedido from '../../components/admin/ProductosPedido.jsx'
 import CobrarPedido from '../../components/admin/CobrarPedido.jsx'
 import NumeroSeguimiento from '../../components/admin/NumeroSeguimiento.jsx'
+import VentanaConfirmar from '../../components/comunes/VentanaConfirmar.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { cambiarEstadoPedido, obtenerPedidoAdmin } from '../../services/compras.js'
 import { BOTON_PELIGRO, BOTON_PRIMARIO } from '../../utils/clasesTienda.js'
@@ -26,21 +27,29 @@ const DetallePedido = () => {
   const [actualizado, setActualizado] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [aviso, setAviso] = useState(null)
+  const [cancelando, setCancelando] = useState(false)
 
   if (cargando) return <Cargando etiqueta={t.cargando} cantidad={2} />
   if (error) return <MensajeError alReintentar={reintentar} />
 
   const pedido = { ...datos, ...actualizado }
 
-  const pasarA = async (estado) => {
-    if (estado === 'cancelado' && !window.confirm(t.confirmarCancelar.replace('{codigo}', pedido.codigo))) return
+  // Cancelar abre la ventana que pide el motivo; el resto cambia enseguida.
+  const pasarA = async (estado, motivo) => {
+    if (estado === 'cancelado' && !motivo) {
+      setCancelando(true)
+      return
+    }
     setGuardando(true)
     setAviso(null)
     try {
-      const nuevo = await cambiarEstadoPedido(pedido.id, estado)
+      const nuevo = await cambiarEstadoPedido(pedido.id, estado, motivo)
       setActualizado(nuevo)
       setAviso({ ok: true, texto: t.guardado })
+      setCancelando(false)
     } catch (errorCambio) {
+      // Si falla al cancelar, el error se ve en la ventana (que queda abierta).
+      if (motivo) throw errorCambio
       setAviso({ ok: false, texto: errorCambio.message })
     } finally {
       setGuardando(false)
@@ -52,7 +61,7 @@ const DetallePedido = () => {
       <MetaPagina titulo={`${pedido.codigo} · ${t.seo}`} descripcion={t.seo} indexar={false} />
       <section className="mx-auto grid max-w-5xl gap-8 px-5 py-6">
         <EncabezadoPedido pedido={pedido} />
-        <PasosPedido estado={pedido.estado} tipoEntrega={pedido.tipo_entrega} />
+        <PasosPedido estado={pedido.estado} tipoEntrega={pedido.tipo_entrega} motivo={pedido.motivo_cancelacion} />
         <DatosPedido pedido={pedido} />
         {pedido.estado === 'pendiente_pago' && (
           <CobrarPedido
@@ -95,6 +104,17 @@ const DetallePedido = () => {
           <p role="status" className={`text-sm font-bold ${aviso?.ok ? 'text-exito' : 'text-error'}`}>{aviso?.texto}</p>
         </div>
       </section>
+      <VentanaConfirmar
+        abierta={cancelando}
+        peligro
+        titulo={t.tituloCancelar.replace('{codigo}', pedido.codigo)}
+        texto={t.textoCancelar}
+        motivo={{ etiqueta: t.motivo, ayuda: t.motivoAyuda, corto: t.motivoCorto }}
+        textoConfirmar={t.confirmarCancelar}
+        textoVolver={t.volverAtras}
+        alConfirmar={(motivo) => pasarA('cancelado', motivo)}
+        alCerrar={() => setCancelando(false)}
+      />
     </>
   )
 }

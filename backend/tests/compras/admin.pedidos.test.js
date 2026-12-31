@@ -28,8 +28,8 @@ beforeEach(() => {
   emailSimulado.mockReset().mockResolvedValue(true);
 });
 
-const patch = (estado, id = 42) =>
-  request(app).patch(`/api/admin/pedidos/${id}/estado`).set("Authorization", `Bearer ${TOKEN}`).send({ estado });
+const patch = (estado, id = 42, extra = {}) =>
+  request(app).patch(`/api/admin/pedidos/${id}/estado`).set("Authorization", `Bearer ${TOKEN}`).send({ estado, ...extra });
 
 describe("panel · pedidos (RF36)", () => {
   it("sin sesión responde 401", async () => {
@@ -85,18 +85,34 @@ describe("panel · pedidos (RF36)", () => {
     expect(respuesta.status).toBe(409);
   });
 
-  it("al cancelar un pedido pagado devuelve el stock", async () => {
-    const respuesta = await patch("cancelado");
+  it("al cancelar un pedido pagado devuelve el stock y guarda el motivo", async () => {
+    const respuesta = await patch("cancelado", 42, { motivo: "  El cliente se arrepintió antes de producir  " });
     expect(respuesta.status).toBe(200);
     const devolucion = base.hechas.find((c) => c.sql.includes("UPDATE producto_variantes"));
-    expect(devolucion.parametros).toEqual([42, -1]);
+    expect(devolucion.parametros).toEqual([42, -1, false]);
+    const guardado = base.hechas.find((c) => c.sql.includes("UPDATE pedidos"));
+    expect(guardado.parametros).toContain("El cliente se arrepintió antes de producir");
+    expect(emailSimulado.mock.calls[0][0].html).toContain("El cliente se arrepintió antes de producir");
+  });
+
+  it("no deja cancelar sin un motivo", async () => {
+    const sinMotivo = await patch("cancelado");
+    const corto = await patch("cancelado", 42, { motivo: "no" });
+    expect(sinMotivo.status).toBe(400);
+    expect(corto.status).toBe(400);
+    expect(base.hechas.some((c) => c.sql.includes("UPDATE pedidos"))).toBe(false);
+  });
+
+  it("el estado devuelto no se pone a mano desde el pedido", async () => {
+    usar(pedido("entregado"));
+    expect((await patch("devuelto")).status).toBe(409);
   });
 
   it("al marcar pagado un pedido pendiente descuenta el stock y manda la confirmación", async () => {
     usar(pedido("pendiente_pago"));
     await patch("pagado");
     const descuento = base.hechas.find((c) => c.sql.includes("UPDATE producto_variantes"));
-    expect(descuento.parametros).toEqual([42, 1]);
+    expect(descuento.parametros).toEqual([42, 1, false]);
     expect(emailSimulado.mock.calls[0][0].asunto).toBe("¡Recibimos tu pedido SS-0042!");
   });
 

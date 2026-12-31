@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react'
+import { Check, Undo2, X } from 'lucide-react'
 import textosCompra from '../../data/textosCompra.js'
 import textosPanelTienda from '../../data/textosPanelTienda.js'
 
@@ -8,13 +8,16 @@ const PASOS_ENVIO = ['pendiente_pago', 'pagado', 'en_produccion', 'listo', 'envi
 
 // Los pasos del pedido de izquierda a derecha: los hechos en magenta con un
 // tilde, el actual remarcado y los que faltan en gris. En el celu se desliza.
-const PasosPedido = ({ estado, tipoEntrega }) => {
-  if (estado === 'cancelado') {
+const PasosPedido = ({ estado, tipoEntrega, motivo }) => {
+  if (estado === 'cancelado' || estado === 'devuelto') {
     return (
-      <p className="flex items-center gap-2 rounded-marca bg-error/10 p-3 font-bold text-error">
-        <X aria-hidden="true" size={18} />
-        {tp.cancelado}
-      </p>
+      <div className="grid gap-1 rounded-marca border-l-4 border-error bg-error/10 p-3 text-error">
+        <p className="flex items-center gap-2 font-bold">
+          {estado === 'cancelado' ? <X aria-hidden="true" size={18} /> : <Undo2 aria-hidden="true" size={18} />}
+          {tp[estado]}
+        </p>
+        {motivo && <p className="text-sm text-violeta"><strong>{tp.motivo}:</strong> {motivo}</p>}
+      </div>
     )
   }
   const pasos = tipoEntrega === 'envio' ? PASOS_ENVIO : PASOS_RETIRO

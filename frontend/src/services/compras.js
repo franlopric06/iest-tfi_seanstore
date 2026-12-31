@@ -51,8 +51,9 @@ const patchAdmin = (ruta, datos) =>
     body: JSON.stringify(datos),
   })
 
-export const cambiarEstadoPedido = (id, estado) =>
-  patchAdmin(`/api/admin/pedidos/${encodeURIComponent(id)}/estado`, { estado })
+// motivo: obligatorio para cancelar (lo ve el cliente en el email).
+export const cambiarEstadoPedido = (id, estado, motivo) =>
+  patchAdmin(`/api/admin/pedidos/${encodeURIComponent(id)}/estado`, motivo ? { estado, motivo } : { estado })
 
 export const obtenerArrepentimientosAdmin = () => pedirAdmin('/api/admin/arrepentimientos')
 

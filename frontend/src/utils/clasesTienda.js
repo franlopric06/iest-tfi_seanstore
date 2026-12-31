@@ -11,6 +11,8 @@ export const BOTON_SECUNDARIO = `${BASE} border-2 border-violeta bg-transparent 
 // Para acciones que no tienen vuelta atrás, como cancelar un pedido.
 export const BOTON_PELIGRO = `${BASE} border-2 border-error bg-transparent text-error hover:bg-error hover:text-white`
 
+export const BOTON_PELIGRO_LLENO = `${BASE} bg-error text-white hover:bg-violeta`
+
 export const CAMPO =
   'min-h-11 w-full rounded-marca border border-gris-claro bg-white px-3 py-2 text-violeta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta aria-[invalid=true]:border-error'
 

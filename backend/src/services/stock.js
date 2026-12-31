@@ -33,7 +33,7 @@ const SQL_MOVER_VARIANTES = `
   SET stock = GREATEST(v.stock - $2 * i.cantidad, 0)
   FROM (SELECT producto_id, COALESCE(color, '') AS color, COALESCE(talle, '') AS talle,
                SUM(cantidad)::int AS cantidad
-        FROM pedido_items WHERE pedido_id = $1
+        FROM pedido_items WHERE pedido_id = $1 AND (NOT $3::boolean OR diseno_url IS NULL)
         GROUP BY producto_id, COALESCE(color, ''), COALESCE(talle, '')) i
   WHERE v.producto_id = i.producto_id AND v.color = i.color AND v.talle = i.talle
 `;
@@ -47,17 +47,19 @@ const SQL_MOVER_PRODUCTOS = `
         ELSE GREATEST(p.stock - $2 * i.cantidad, 0)
       END
   FROM (SELECT producto_id, SUM(cantidad)::int AS cantidad FROM pedido_items
-        WHERE pedido_id = $1 GROUP BY producto_id) i
+        WHERE pedido_id = $1 AND (NOT $3::boolean OR diseno_url IS NULL) GROUP BY producto_id) i
   WHERE p.id = i.producto_id
 `;
 
-export const moverStock = async (q, pedidoId, signo) => {
-  await q(SQL_MOVER_VARIANTES, [pedidoId, signo]);
-  await q(SQL_MOVER_PRODUCTOS, [pedidoId, signo]);
+// soloSinDiseno: en una devolución solo vuelve a la venta lo que no lleva el
+// diseño que subió el cliente (eso no se puede vender a otro).
+export const moverStock = async (q, pedidoId, signo, soloSinDiseno = false) => {
+  await q(SQL_MOVER_VARIANTES, [pedidoId, signo, soloSinDiseno]);
+  await q(SQL_MOVER_PRODUCTOS, [pedidoId, signo, soloSinDiseno]);
 };
 
 export const descontarStock = (q, pedidoId) => moverStock(q, pedidoId, 1);
-export const devolverStock = (q, pedidoId) => moverStock(q, pedidoId, -1);
+export const devolverStock = (q, pedidoId, soloSinDiseno = false) => moverStock(q, pedidoId, -1, soloSinDiseno);
 
 // Deja productos.stock igual a la suma de sus variantes (después de editarlas).
 export const SQL_SINCRONIZAR_STOCK = `

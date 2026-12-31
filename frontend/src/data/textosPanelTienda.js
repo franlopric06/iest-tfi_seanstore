@@ -31,6 +31,8 @@ const textosPanelTienda = {
     hecho: 'Hecho el {fecha}',
     pasos: 'Pasos del pedido',
     cancelado: 'Este pedido está cancelado.',
+    devuelto: 'Este pedido fue devuelto (arrepentimiento aceptado).',
+    motivo: 'Motivo',
     cadaUno: '{precio} c/u',
     subtotal: 'Subtotal',
     pagoManual: 'Cobrado aparte: {medio}',

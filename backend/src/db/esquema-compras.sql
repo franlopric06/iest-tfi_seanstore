@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS pedidos (
   costo_envio     NUMERIC(12,2) NOT NULL DEFAULT 0,
   total           NUMERIC(12,2) NOT NULL DEFAULT 0,
   estado          VARCHAR(20) NOT NULL DEFAULT 'pendiente_pago' CHECK (estado IN
-                  ('pendiente_pago', 'pagado', 'en_produccion', 'listo', 'enviado', 'entregado', 'cancelado')),
+                  ('pendiente_pago', 'pagado', 'en_produccion', 'listo', 'enviado', 'entregado', 'cancelado', 'devuelto')),
+  motivo_cancelacion VARCHAR(300),
   mp_pago_id      VARCHAR(100) UNIQUE,
   entregado_en    TIMESTAMPTZ,
   creado_en       TIMESTAMPTZ NOT NULL DEFAULT NOW()

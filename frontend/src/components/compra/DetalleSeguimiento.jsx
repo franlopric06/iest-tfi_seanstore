@@ -18,8 +18,8 @@ const DetalleSeguimiento = ({ pedido }) => (
         <span className="mt-1 block text-grafito">{t.numeroCorreoAyuda}</span>
       </p>
     )}
-    {pedido.estado === 'cancelado' ? (
-      <p>{t.cancelado}</p>
+    {pedido.estado === 'cancelado' || pedido.estado === 'devuelto' ? (
+      <p>{t[pedido.estado]}</p>
     ) : (
       <LineaTiempo estado={pedido.estado} tipoEntrega={pedido.tipo_entrega} />
     )}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
@@ -85,19 +85,36 @@ describe('Panel · pedidos (etapa 2 · RF36)', () => {
     expect(screen.getByText('Mercado Pago (pago 999)')).toBeInTheDocument()
 
     await usuario.click(screen.getByRole('button', { name: 'Pasar a «En producción»' }))
-    expect(compras.cambiarEstadoPedido).toHaveBeenCalledWith(42, 'en_produccion')
+    expect(compras.cambiarEstadoPedido).toHaveBeenCalledWith(42, 'en_produccion', undefined)
     expect(await screen.findByText('Estado actualizado. Le avisamos al cliente por email.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pasar a «En producción»' })).not.toBeInTheDocument()
   })
 
-  it('pide confirmación antes de cancelar', async () => {
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  it('al cancelar abre una ventana propia que pide el motivo', async () => {
+    compras.cambiarEstadoPedido.mockResolvedValue({ ...detalle, estado: 'cancelado', motivo_cancelacion: 'Sin stock del color', siguientes_estados: [] })
     const usuario = userEvent.setup()
     enRuta(<DetallePedido />, '/admin/pedidos/42')
     await usuario.click(await screen.findByRole('button', { name: 'Pasar a «Cancelado»' }))
-    expect(confirmar).toHaveBeenCalled()
+    const ventana = screen.getByRole('dialog', { name: '¿Cancelar el pedido SS-0042?' })
+    // Sin motivo no cancela.
+    await usuario.click(within(ventana).getByRole('button', { name: 'Cancelar pedido' }))
+    expect(within(ventana).getByRole('alert')).toHaveTextContent('Escribí el motivo')
     expect(compras.cambiarEstadoPedido).not.toHaveBeenCalled()
-    confirmar.mockRestore()
+    await usuario.type(within(ventana).getByLabelText('Motivo de la cancelación'), 'Sin stock del color')
+    await usuario.click(within(ventana).getByRole('button', { name: 'Cancelar pedido' }))
+    expect(compras.cambiarEstadoPedido).toHaveBeenCalledWith(42, 'cancelado', 'Sin stock del color')
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText('Este pedido está cancelado.')).toBeInTheDocument()
+    expect(screen.getByText('Sin stock del color')).toBeInTheDocument()
+  })
+
+  it('«Volver» cierra la ventana sin cancelar', async () => {
+    const usuario = userEvent.setup()
+    enRuta(<DetallePedido />, '/admin/pedidos/42')
+    await usuario.click(await screen.findByRole('button', { name: 'Pasar a «Cancelado»' }))
+    await usuario.click(screen.getByRole('button', { name: 'Volver' }))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(compras.cambiarEstadoPedido).not.toHaveBeenCalled()
   })
 })
 
@@ -106,13 +123,17 @@ describe('Panel · arrepentimientos (etapa 2 · RF33)', () => {
     compras.obtenerArrepentimientosAdmin.mockResolvedValue([
       { id: 7, codigo: 'ARR-0007', pedido_codigo: 'SS-0042', nombre: 'Lucía', email: 'lucia@ejemplo.com', motivo: null, estado: 'pendiente', creado_en: '2026-12-07T15:30:00Z' },
     ])
-    compras.cambiarEstadoArrepentimiento.mockResolvedValue({ estado: 'aceptado' })
+    compras.cambiarEstadoArrepentimiento.mockResolvedValue({ estado: 'aceptado', pedido_estado: 'devuelto' })
     const usuario = userEvent.setup()
     enRuta(<GestionArrepentimientos />)
     expect(await screen.findByText('ARR-0007')).toBeInTheDocument()
     expect(screen.getByText(/Sin motivo/)).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Aceptar' }))
+    // Primero pide confirmación con la ventana propia.
+    expect(compras.cambiarEstadoArrepentimiento).not.toHaveBeenCalled()
+    await usuario.click(screen.getByRole('button', { name: 'Sí, aceptar' }))
     expect(compras.cambiarEstadoArrepentimiento).toHaveBeenCalledWith(7, 'aceptado')
     expect(await screen.findByText('Aceptado')).toBeInTheDocument()
+    expect(screen.getByText('El pedido SS-0042 quedó como «Devuelto».')).toBeInTheDocument()
   })
 })

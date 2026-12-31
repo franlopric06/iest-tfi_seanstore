@@ -9,6 +9,7 @@ const COLORES = {
   enviado: 'bg-exito text-white',
   entregado: 'bg-exito text-white',
   cancelado: 'bg-grafito text-white',
+  devuelto: 'bg-error text-white',
 }
 
 const EtiquetaEstado = ({ estado }) => (

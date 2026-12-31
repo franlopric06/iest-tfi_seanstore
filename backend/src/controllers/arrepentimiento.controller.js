@@ -1,7 +1,8 @@
 import { consulta, transaccion } from "../db/conexion.js";
 import { validarArrepentimiento } from "../validaciones/arrepentimiento.js";
 import { codigoArrepentimiento } from "../utils/codigos.js";
-import { emailArrepentimiento } from "../services/plantillasEmail.js";
+import { emailArrepentimiento, emailCambioEstado } from "../services/plantillasEmail.js";
+import { resolverPedidoArrepentido } from "../services/devoluciones.js";
 import { enviarEmail } from "../services/email.js";
 
 // POST /api/arrepentimiento (RF33): registra el pedido de arrepentimiento,
@@ -50,6 +51,8 @@ export const listarAdmin = async (_req, res, next) => {
 };
 
 // PATCH /api/admin/arrepentimientos/:id/estado
+// Al aceptarlo, el pedido pasa a "devuelto" (o se cancela si no se entregó),
+// vuelve el stock y se le avisa al cliente por email (ver devoluciones.js).
 export const cambiarEstadoAdmin = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -58,15 +61,24 @@ export const cambiarEstadoAdmin = async (req, res, next) => {
       res.status(400).json({ error: "Datos inválidos." });
       return;
     }
-    const { rows } = await consulta(
-      "UPDATE arrepentimientos SET estado = $1 WHERE id = $2 RETURNING *",
-      [estado, Number(id)],
-    );
-    if (rows.length === 0) {
+    const resultado = await transaccion(async (q) => {
+      const { rows: previos } = await q("SELECT * FROM arrepentimientos WHERE id = $1 FOR UPDATE", [Number(id)]);
+      if (previos.length === 0) return null;
+      const { rows } = await q("UPDATE arrepentimientos SET estado = $1 WHERE id = $2 RETURNING *", [estado, Number(id)]);
+      const recienAceptado = estado === "aceptado" && previos[0].estado !== "aceptado";
+      const pedido = recienAceptado ? await resolverPedidoArrepentido(q, rows[0]) : null;
+      return { tramite: rows[0], pedido };
+    });
+    if (!resultado) {
       res.status(404).json({ error: "No encontramos ese pedido de arrepentimiento." });
       return;
     }
-    res.json(rows[0]);
+    const { tramite, pedido } = resultado;
+    if (pedido) {
+      const { asunto, html } = emailCambioEstado(pedido, pedido.estado);
+      await enviarEmail({ para: pedido.email, nombre: pedido.nombre_cliente, asunto, html });
+    }
+    res.json(pedido ? { ...tramite, pedido_id: pedido.id, pedido_estado: pedido.estado } : tramite);
   } catch (error) {
     next(error);
   }

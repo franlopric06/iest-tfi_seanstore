@@ -94,6 +94,10 @@ const MENSAJES_ESTADO = {
     "Tu pedido fue cancelado",
     "Tu pedido fue cancelado. Si tenés dudas o no lo pediste vos, escribinos por WhatsApp.",
   ],
+  devuelto: [
+    "Registramos la devolución de tu pedido",
+    "Aceptamos tu pedido de arrepentimiento y registramos la devolución. Te vamos a escribir para coordinar el reintegro del dinero.",
+  ],
 };
 
 export const tieneEmailDeEstado = (estado) => Object.hasOwn(MENSAJES_ESTADO, estado);
@@ -107,13 +111,17 @@ export const emailCambioEstado = (pedido, estado) => {
         : "Tu pedido está terminado. Ya podés pasar a retirarlo por el local."
       : texto;
   // Con el número de seguimiento del correo, el cliente sigue el paquete.
+  const motivo =
+    (estado === "cancelado" || estado === "devuelto") && pedido.motivo_cancelacion
+      ? `<p>Motivo: <strong>${escapar(pedido.motivo_cancelacion)}</strong></p>`
+      : "";
   const seguimiento =
     estado === "enviado" && pedido.numero_seguimiento
       ? `<p>Número de seguimiento del correo: <strong>${escapar(pedido.numero_seguimiento)}</strong></p>`
       : "";
   return {
     asunto: `${asunto} (${pedido.codigo})`,
-    html: marco(asunto, `<p>${detalle}</p>${seguimiento}${boton("Ver mi pedido", enlaceSeguimiento(pedido))}`),
+    html: marco(asunto, `<p>${detalle}</p>${motivo}${seguimiento}${boton("Ver mi pedido", enlaceSeguimiento(pedido))}`),
   };
 };
 

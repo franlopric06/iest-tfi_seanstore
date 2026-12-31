@@ -8,8 +8,8 @@ import { SQL_ZONAS } from "../services/envios.js";
 // sesión con el mismo email (si no, una compra como invitado no aparecía).
 const SQL_CLIENTES = `
   SELECT u.id, u.nombre, u.email, u.telefono, u.creado_en,
-    COUNT(p.id) FILTER (WHERE p.estado NOT IN ('pendiente_pago', 'cancelado'))::int AS pedidos,
-    COALESCE(SUM(p.total) FILTER (WHERE p.estado NOT IN ('pendiente_pago', 'cancelado')), 0) AS total_gastado,
+    COUNT(p.id) FILTER (WHERE p.estado NOT IN ('pendiente_pago', 'cancelado', 'devuelto'))::int AS pedidos,
+    COALESCE(SUM(p.total) FILTER (WHERE p.estado NOT IN ('pendiente_pago', 'cancelado', 'devuelto')), 0) AS total_gastado,
     MAX(p.creado_en) AS ultimo_pedido
   FROM usuarios u
   LEFT JOIN pedidos p

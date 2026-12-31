@@ -83,12 +83,12 @@ export const detalle = async (req, res, next) => {
 
 export const actualizarEstado = async (req, res, next) => {
   try {
-    const { estado } = req.body ?? {};
+    const { estado, motivo } = req.body ?? {};
     if (!esId(req.params.id) || !ESTADOS.includes(estado)) {
       res.status(400).json({ error: "Datos inválidos." });
       return;
     }
-    const { pedido } = await cambiarEstado(Number(req.params.id), estado);
+    const { pedido } = await cambiarEstado(Number(req.params.id), estado, { motivo });
     res.json(conSiguientes(pedido));
   } catch (error) {
     if (error instanceof ErrorPedido) {
