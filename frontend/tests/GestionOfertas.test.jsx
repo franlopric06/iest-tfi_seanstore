@@ -25,6 +25,9 @@ class ObservadorFalso {
 
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', ObservadorFalso)
+  vi.stubGlobal('ResizeObserver', ObservadorFalso)
+  // El carrusel pregunta por el tamaño de pantalla con matchMedia.
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }))
   Object.values(api).forEach((funcion) => funcion.mockReset())
   api.obtenerProductosAdmin.mockResolvedValue(productos)
   api.obtenerOfertasAdmin.mockResolvedValue({ titulo: 'Ofertas', bajada: null, visible: false, productos: [] })
@@ -94,6 +97,8 @@ describe('Portada · sección de ofertas', () => {
     expect(screen.getByText('$ 9.600')).toBeInTheDocument()
     expect(screen.getByText('Hasta el 06/01')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Ver todo con descuento/ })).toHaveAttribute('href', '/catalogo?descuento=1')
+    expect(screen.getByRole('button', { name: 'Siguientes de Ofertas por el Día de Reyes' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Anteriores de Ofertas por el Día de Reyes' })).toBeDisabled()
   })
 
   it('oculta: no muestra nada', async () => {

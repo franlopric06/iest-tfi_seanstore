@@ -10,7 +10,7 @@ import FotosTarjeta from './FotosTarjeta.jsx'
 import textos from '../../data/textos.js'
 
 const PasadaTinta = () => (
-  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex w-1/2 gap-2.5 -skew-x-12 -translate-x-full opacity-85 transition-transform duration-500 ease-out group-hover:translate-x-[300%]">
+  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex w-1/2 gap-2.5 -skew-x-12 -translate-x-[130%] opacity-85 transition-transform duration-500 ease-out group-hover:translate-x-[300%]">
     <span className="flex-1 basis-2/5 bg-magenta" />
     <span className="flex-1 basis-2/5 bg-violeta" />
     <span className="flex-1 basis-1/5 bg-amarillo opacity-90" />

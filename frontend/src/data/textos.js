@@ -321,6 +321,10 @@ const textos = {
   ofertas: {
     verDescuentos: 'Ver todo con descuento',
   },
+  fila: {
+    anteriores: 'Anteriores de {seccion}',
+    siguientes: 'Siguientes de {seccion}',
+  },
   descuento: {
     antes: 'Antes {precio}',
     ahora: 'Ahora {precio}',
