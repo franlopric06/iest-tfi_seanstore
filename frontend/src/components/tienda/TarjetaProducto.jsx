@@ -23,6 +23,8 @@ const FLECHA =
 // prioridad: las primeras tarjetas, que se ven sin bajar, cargan su foto enseguida.
 // Con varias fotos se deslizan (celu) o se pasan con flechas (compu). Las
 // flechas van fuera del enlace (un botón no puede ir dentro de un enlace).
+// La foto recorta (overflow-hidden) las rayas de la pasada, que esperan
+// escondidas a la izquierda hasta que se pasa el mouse.
 const TarjetaProducto = ({ producto, prioridad = false }) => {
   const quieto = useReducedMotion()
   const tira = useRef(null)
@@ -47,7 +49,6 @@ const TarjetaProducto = ({ producto, prioridad = false }) => {
         className="block rounded-marca outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2"
       >
         {fotos.length > 0 ? (
-          {/* overflow-hidden: las rayas de la pasada esperan escondidas a la izquierda. */}
           <div className="relative overflow-hidden rounded-t-marca">
             <FotosTarjeta ref={tira} fotos={fotos} indice={indice} alDeslizar={setIndice} prioridad={prioridad} quieto={quieto} descuento={tieneDescuento(producto) ? producto.descuento : 0} />
             {!quieto && <PasadaTinta />}
