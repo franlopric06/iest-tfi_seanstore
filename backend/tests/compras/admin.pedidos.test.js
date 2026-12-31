@@ -123,6 +123,51 @@ describe("panel · pedidos (RF36)", () => {
     expect(emailSimulado.mock.calls[0][0].asunto).toBe("¡Recibimos tu pedido SS-0042!");
   });
 
+  describe("pagar al retirar: se produce, se avisa que está listo y se cobra al retirar", () => {
+    const enLocal = (estado) => ({ ...pedido(estado), metodo_pago: "en_local" });
+    const pagar = (medio = "efectivo") =>
+      request(app).post("/api/admin/pedidos/42/pago-manual").set("Authorization", `Bearer ${TOKEN}`).send({ medio });
+
+    it("de «Paga al retirar» pasa a en producción sin descontar stock ni pasar por pagado", async () => {
+      usar(enLocal("pendiente_pago"));
+      expect((await patch("pagado")).status).toBe(409);
+      usar(enLocal("pendiente_pago"));
+      const respuesta = await patch("en_produccion");
+      expect(respuesta.status).toBe(200);
+      expect(base.hechas.some((c) => c.sql.includes("UPDATE producto_variantes"))).toBe(false);
+      expect(emailSimulado.mock.calls[0][0].asunto).toBe("Tu pedido está en producción (SS-0042)");
+    });
+
+    it("el pago se registra recién cuando está listo, descuenta el stock y sigue siendo de pago en el local", async () => {
+      usar(enLocal("en_produccion"));
+      expect((await pagar()).status).toBe(409);
+      usar(enLocal("listo"));
+      const respuesta = await pagar();
+      expect(respuesta.status).toBe(200);
+      const guardado = base.hechas.find((c) => c.sql.includes("UPDATE pedidos"));
+      expect(guardado.parametros).toEqual(["efectivo", 42, "en_local"]);
+      expect(base.hechas.find((c) => c.sql.includes("UPDATE producto_variantes")).parametros).toEqual([42, 1, false]);
+    });
+
+    it("estando listo sin pagar solo se puede cancelar, y no devuelve stock", async () => {
+      usar(enLocal("listo"));
+      expect((await patch("entregado")).status).toBe(409);
+      usar(enLocal("listo"));
+      expect((await patch("cancelado", 42, { motivo: "No vino a retirarlo" })).status).toBe(200);
+      expect(base.hechas.some((c) => c.sql.includes("UPDATE producto_variantes"))).toBe(false);
+    });
+
+    it("ya pagado pasa a entregado, y si se cancela devuelve el stock", async () => {
+      usar(enLocal("pagado"));
+      expect((await patch("en_produccion")).status).toBe(409);
+      usar(enLocal("pagado"));
+      expect((await patch("entregado")).status).toBe(200);
+      usar(enLocal("pagado"));
+      await patch("cancelado", 42, { motivo: "Se arrepintió en el local" });
+      expect(base.hechas.find((c) => c.sql.includes("UPDATE producto_variantes")).parametros).toEqual([42, -1, false]);
+    });
+  });
+
   it("da 404 si el pedido no existe", async () => {
     usar(null);
     expect((await patch("listo")).status).toBe(404);

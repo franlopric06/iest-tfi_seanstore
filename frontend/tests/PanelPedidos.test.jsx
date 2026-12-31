@@ -8,6 +8,8 @@ const compras = vi.hoisted(() => ({
   obtenerPedidoAdmin: vi.fn(),
   cambiarEstadoPedido: vi.fn(),
   obtenerArrepentimientosAdmin: vi.fn(),
+  registrarPagoManual: vi.fn(),
+  obtenerEnlacePago: vi.fn(),
   cambiarEstadoArrepentimiento: vi.fn(),
 }))
 vi.mock('../src/services/compras.js', () => compras)
@@ -52,12 +54,30 @@ describe('Panel · pedidos (etapa 2 · RF36)', () => {
     expect(screen.getByText('Sin descuento')).toBeInTheDocument()
   })
 
-  it('un pedido para pagar en el local dice «Paga al retirar» y ofrece registrar el pago en efectivo', async () => {
-    compras.obtenerPedidoAdmin.mockResolvedValue({ ...detalle, metodo_pago: 'en_local', estado: 'pendiente_pago', siguientes_estados: ['pagado', 'cancelado'] })
+  it('pagar al retirar: «Paga al retirar» primero, el pago después de «Listo» y sin bloque de cobro todavía', async () => {
+    compras.obtenerPedidoAdmin.mockResolvedValue({ ...detalle, metodo_pago: 'en_local', estado: 'pendiente_pago', siguientes_estados: ['en_produccion', 'listo', 'cancelado'] })
     enRuta(<DetallePedido />, '/admin/pedidos/42')
     expect(await screen.findByText('Paga al retirar', { selector: 'span.inline-block' })).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: /pasos/i })).getByText('Paga al retirar')).toBeInTheDocument()
+    const pasos = within(screen.getByRole('list', { name: /pasos/i })).getAllByRole('listitem').map((li) => li.textContent)
+    expect(pasos).toEqual(['Paga al retirar', 'En producción', 'Listo', 'Pagado', 'Entregado'])
+    expect(screen.queryByText('Cobrar este pedido')).not.toBeInTheDocument()
+  })
+
+  it('pagar al retirar, ya listo: se registra el pago en efectivo con la ventana propia', async () => {
+    const usuario = userEvent.setup()
+    compras.registrarPagoManual.mockReset().mockResolvedValue({ estado: 'pagado' })
+    compras.obtenerPedidoAdmin.mockResolvedValue({ ...detalle, metodo_pago: 'en_local', estado: 'listo', total: '45000.00', siguientes_estados: ['cancelado'] })
+    enRuta(<DetallePedido />, '/admin/pedidos/42')
+    expect(await screen.findByText('Cobrar este pedido')).toBeInTheDocument()
+    expect(screen.getByText(/Cuando pase a retirar, registrá el pago/)).toBeInTheDocument()
+    expect(screen.queryByText('Ver enlace de pago')).not.toBeInTheDocument()
     expect(screen.getByLabelText('¿Cómo te pagó?')).toHaveValue('efectivo')
+    await usuario.click(screen.getByRole('button', { name: 'Registrar pago' }))
+    const ventana = screen.getByRole('dialog', { name: '¿Registrar el pago?' })
+    expect(within(ventana).getByText('$ 45.000')).toBeInTheDocument()
+    expect(within(ventana).getByText('Efectivo')).toBeInTheDocument()
+    await usuario.click(within(ventana).getByRole('button', { name: 'Sí, registrar' }))
+    expect(compras.registrarPagoManual).toHaveBeenCalledWith(42, 'efectivo')
   })
 
   it('el detalle muestra el descuento de cada producto y el total descontado', async () => {

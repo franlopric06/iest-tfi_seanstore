@@ -6,7 +6,9 @@ import { cancelarVencidos } from "../services/vencidos.js";
 // por la fecha en que se cobró, en hora de Argentina.
 
 const ZONA = "America/Argentina/Buenos_Aires";
-const COBRADOS = "p.estado IN ('pagado', 'en_produccion', 'listo', 'enviado', 'entregado')";
+// pagado_en: un pedido para pagar al retirar puede estar en producción o
+// listo sin haberse cobrado todavía.
+const COBRADOS = "p.estado IN ('pagado', 'en_produccion', 'listo', 'enviado', 'entregado') AND p.pagado_en IS NOT NULL";
 const EN_RANGO = `(p.pagado_en AT TIME ZONE '${ZONA}')::date BETWEEN $1::date AND $2::date`;
 
 const SQL_RESUMEN = `
@@ -43,7 +45,9 @@ const SQL_PRODUCTOS = `
 
 const SQL_PENDIENTES = `
   SELECT COUNT(*)::int AS pedidos, COALESCE(SUM(p.total), 0) AS importe
-  FROM pedidos p WHERE p.estado = 'pendiente_pago'
+  FROM pedidos p
+  WHERE p.estado = 'pendiente_pago'
+     OR (p.metodo_pago = 'en_local' AND p.pagado_en IS NULL AND p.estado IN ('en_produccion', 'listo'))
 `;
 
 const esFecha = (texto) => typeof texto === "string" && /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Date.parse(texto));

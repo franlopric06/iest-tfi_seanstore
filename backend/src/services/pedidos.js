@@ -237,6 +237,25 @@ export const SIGUIENTES_ESTADOS = {
   devuelto: [],
 };
 
+// Pagar al retirar: primero se produce y se avisa que está listo; el pago se
+// registra cuando el cliente pasa (registrarPagoManual, desde "listo") y
+// recién ahí se descuenta el stock. Después solo queda entregarlo.
+export const SIGUIENTES_EN_LOCAL = {
+  ...SIGUIENTES_ESTADOS,
+  pendiente_pago: ["en_produccion", "listo", "cancelado"],
+  en_produccion: ["listo", "cancelado"],
+  listo: ["cancelado"],
+  pagado: ["entregado", "cancelado"],
+};
+
+export const siguientesEstados = (pedido) =>
+  (pedido.metodo_pago === "en_local" ? SIGUIENTES_EN_LOCAL : SIGUIENTES_ESTADOS)[pedido.estado] ?? [];
+
+// Si al cancelar hay que devolver stock: en pagar al retirar solo se
+// descontó una vez registrado el pago.
+const descontoStock = (pedido) =>
+  pedido.metodo_pago === "en_local" ? pedido.estado === "pagado" : DESCONTARON_STOCK.includes(pedido.estado);
+
 // Para cancelar hace falta un motivo (lo ve el cliente en el email).
 export const validarMotivo = (motivo) => {
   const texto = typeof motivo === "string" ? motivo.trim() : "";
@@ -254,7 +273,7 @@ export const cambiarEstado = async (id, nuevo, { motivo } = {}) => {
     const { rows } = await q("SELECT * FROM pedidos WHERE id = $1 FOR UPDATE", [id]);
     const pedido = rows[0];
     if (!pedido) throw new ErrorPedido(404, "No encontramos ese pedido.");
-    if (!SIGUIENTES_ESTADOS[pedido.estado]?.includes(nuevo)) {
+    if (!siguientesEstados(pedido).includes(nuevo)) {
       throw new ErrorPedido(409, "El pedido no puede pasar a ese estado.");
     }
     if (nuevo === "enviado" && pedido.tipo_entrega !== "envio") {
@@ -262,7 +281,7 @@ export const cambiarEstado = async (id, nuevo, { motivo } = {}) => {
     }
 
     if (nuevo === "pagado") await descontarStock(q, id);
-    if (nuevo === "cancelado" && DESCONTARON_STOCK.includes(pedido.estado)) {
+    if (nuevo === "cancelado" && descontoStock(pedido)) {
       await devolverStock(q, id);
     }
 
@@ -290,7 +309,8 @@ export const cambiarEstado = async (id, nuevo, { motivo } = {}) => {
 
 // Pago cobrado fuera de la página (efectivo, transferencia o un link de
 // Mercado Pago aparte): el negocio lo registra desde el panel. El pedido pasa a
-// "pagado", descuenta el stock y le llega la confirmación al cliente.
+// "pagado", descuenta el stock y le llega la confirmación al cliente. Pagar al
+// retirar se registra cuando está "listo" y sigue siendo de pago en el local.
 export const MEDIOS_MANUALES = ["efectivo", "transferencia", "mercadopago", "otro"];
 
 export const registrarPagoManual = async (id, medio) => {
@@ -298,14 +318,18 @@ export const registrarPagoManual = async (id, medio) => {
     const { rows } = await q("SELECT * FROM pedidos WHERE id = $1 FOR UPDATE", [id]);
     const pedido = rows[0];
     if (!pedido) throw new ErrorPedido(404, "No encontramos ese pedido.");
-    if (pedido.estado !== "pendiente_pago") {
+    const enLocal = pedido.metodo_pago === "en_local";
+    if (enLocal && pedido.estado !== "listo") {
+      throw new ErrorPedido(409, "El pago en el local se registra cuando el pedido está listo para retirar.");
+    }
+    if (!enLocal && pedido.estado !== "pendiente_pago") {
       throw new ErrorPedido(409, "Este pedido ya no está pendiente de pago.");
     }
     const { rows: actualizados } = await q(
-      `UPDATE pedidos SET estado = 'pagado', metodo_pago = 'manual', medio_pago_manual = $1,
+      `UPDATE pedidos SET estado = 'pagado', metodo_pago = $3, medio_pago_manual = $1,
          pagado_en = NOW()
        WHERE id = $2 RETURNING *`,
-      [medio, id],
+      [medio, id, enLocal ? "en_local" : "manual"],
     );
     await descontarStock(q, id);
     const { rows: items } = await q(SQL_ITEMS, [id]);

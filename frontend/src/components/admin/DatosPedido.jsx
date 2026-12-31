@@ -8,6 +8,9 @@ const t = textosCompra.panel.detalle
 const tp = textosPanelTienda.detalle
 
 const textoPago = (pedido) => {
+  if (pedido.metodo_pago === 'en_local' && pedido.medio_pago_manual) {
+    return tp.pagoLocalHecho.replace('{medio}', textosPanelTienda.medios[pedido.medio_pago_manual] ?? '')
+  }
   if (pedido.metodo_pago === 'en_local') return t.pagoLocal
   if (pedido.metodo_pago === 'manual') return tp.pagoManual.replace('{medio}', textosPanelTienda.medios[pedido.medio_pago_manual] ?? '')
   return pedido.mp_pago_id ? t.pagoMP.replace('{id}', pedido.mp_pago_id) : t.pagoMPPendiente

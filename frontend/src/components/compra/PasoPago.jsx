@@ -1,4 +1,4 @@
-import { CreditCard, Wallet } from 'lucide-react'
+import { CreditCard, Info, Wallet } from 'lucide-react'
 import textosCompra from '../../data/textosCompra.js'
 import { opcionGrande } from '../../utils/clasesTienda.js'
 import CajaConfianza from '../confianza/CajaConfianza.jsx'
@@ -38,6 +38,12 @@ const PasoPago = ({ metodo, tipoEntrega, alCambiar }) => {
         ))}
       </div>
     </fieldset>
+    {metodo === 'en_local' && (
+      <p role="status" className="flex gap-2 rounded-marca border-l-4 border-amarillo bg-amarillo/15 p-3 text-sm">
+        <Info aria-hidden="true" size={18} className="mt-0.5 flex-none" />
+        <span><strong>{t.avisoLocalTitulo}</strong> {t.avisoLocal}</span>
+      </p>
+    )}
     <CajaConfianza />
     </div>
   )

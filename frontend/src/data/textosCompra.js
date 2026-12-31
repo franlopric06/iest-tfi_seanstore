@@ -98,6 +98,8 @@ const textosCompra = {
     pagarMPAyuda: 'Tarjeta de crédito, débito o dinero en cuenta, sin salir de la página.',
     pagarLocal: 'Pagar al retirar en el local',
     pagarLocalAyuda: 'Efectivo o transferencia cuando pasás a buscarlo.',
+    avisoLocalTitulo: 'Tené en cuenta:',
+    avisoLocal: 'si pagás al retirar, los productos no quedan reservados hasta que pagues. Si alguno se agota antes, te avisamos por WhatsApp. Si querés asegurarlo, pagá con Mercado Pago.',
     soloRetiro: 'Disponible si retirás en el local.',
     continuar: 'Continuar',
     volver: 'Volver',

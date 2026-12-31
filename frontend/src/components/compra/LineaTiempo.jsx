@@ -1,13 +1,13 @@
 import { Check } from 'lucide-react'
 import nombreEstado from '../../utils/nombreEstado.js'
+import pasosPedido from '../../utils/pasosPedido.js'
 
 // Línea de tiempo del seguimiento (RF18). El envío solo aparece si el pedido
-// va a domicilio. Los pasos ya cumplidos se marcan con un tilde.
-const PASOS_RETIRO = ['pendiente_pago', 'pagado', 'en_produccion', 'listo', 'entregado']
-const PASOS_ENVIO = ['pendiente_pago', 'pagado', 'en_produccion', 'listo', 'enviado', 'entregado']
+// va a domicilio. Los pasos ya cumplidos se marcan con un tilde. Si paga al
+// retirar, el pago va después de «Listo».
 
 const LineaTiempo = ({ estado, tipoEntrega, metodoPago }) => {
-  const pasos = tipoEntrega === 'envio' ? PASOS_ENVIO : PASOS_RETIRO
+  const pasos = pasosPedido(tipoEntrega, metodoPago)
   const actual = pasos.indexOf(estado)
 
   return (

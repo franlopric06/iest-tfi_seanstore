@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import GaleriaFotos from '../../components/tienda/GaleriaFotos.jsx'
 import CompraProducto from '../../components/compra/CompraProducto.jsx'
 import GuiaTalles from '../../components/compra/GuiaTalles.jsx'
@@ -13,6 +13,7 @@ import Estrellas from '../../components/resenas/Estrellas.jsx'
 import ResenasProducto from '../../components/resenas/ResenasProducto.jsx'
 import textosCuenta from '../../data/textosCuenta.js'
 import PrecioProducto from '../../components/tienda/PrecioProducto.jsx'
+import VolverAtras from '../../components/tienda/VolverAtras.jsx'
 
 const EsqueletoDetalle = () => (
   <div
@@ -60,7 +61,10 @@ const DetalleProducto = () => {
   return (
     <>
       <MetaPagina titulo={seo.titulo} descripcion={seo.descripcion} jsonLd={seo.jsonLd} />
-      <section className="mx-auto max-w-5xl px-5 pb-16 pt-8">
+      <section className="mx-auto max-w-5xl px-5 pb-16 pt-4 md:pt-6">
+      <div className="mb-3">
+        <VolverAtras texto={textos.detalle.volver} a="/catalogo" />
+      </div>
       <div className="grid gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-3">
           <GaleriaFotos key={producto.slug} fotos={producto.fotos} />
@@ -109,13 +113,6 @@ const DetalleProducto = () => {
           <GuiaTalles tipo={producto.guia_talles} />
 
           <CompraProducto key={producto.slug} producto={producto} />
-
-          <Link
-            to="/catalogo"
-            className="mt-2 self-start rounded-marca border border-gris-claro px-4 py-2 text-sm font-semibold outline-none transition-colors hover:border-violeta hover:text-violeta focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2"
-          >
-            {textos.detalle.volver}
-          </Link>
         </div>
       </div>
       </section>

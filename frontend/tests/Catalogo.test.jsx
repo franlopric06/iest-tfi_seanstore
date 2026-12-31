@@ -60,6 +60,11 @@ const esperarTitulo = async () =>
   screen.findByRole('heading', { level: 1, name: textos.catalogo.titulo })
 
 describe('Catálogo · grilla de productos', () => {
+  it('arriba tiene la flecha «Volver» (si se entró directo, lleva al inicio)', () => {
+    armar()
+    expect(screen.getByRole('link', { name: 'Volver' })).toHaveAttribute('href', '/')
+  })
+
   it('R9 · mientras carga muestra los esqueletos con la forma de la tarjeta, sin tarjetas', () => {
     api.obtenerProductos.mockReturnValue(new Promise(() => {}))
     armar()

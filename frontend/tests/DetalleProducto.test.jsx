@@ -369,7 +369,7 @@ describe('Detalle · estado de error (R17)', () => {
 })
 
 describe('Detalle · volver al catálogo y cambio de producto', () => {
-  it('R10 · el enlace "Volver al catálogo" lleva a /catalogo, con estilo del tema', async () => {
+  it('R10 · arriba está la flecha «Volver»: vuelve atrás o, si se entró directo, al catálogo', async () => {
     api.obtenerProducto.mockResolvedValue(clonar())
     armar()
 

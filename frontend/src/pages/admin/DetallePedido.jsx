@@ -15,8 +15,10 @@ import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { cambiarEstadoPedido, obtenerPedidoAdmin } from '../../services/compras.js'
 import { BOTON_PELIGRO, BOTON_PRIMARIO } from '../../utils/clasesTienda.js'
 import textosCompra from '../../data/textosCompra.js'
+import textosPanelTienda from '../../data/textosPanelTienda.js'
 
 const t = textosCompra.panel.detalle
+const tp = textosPanelTienda.detalle
 
 // /admin/pedidos/:id (RF36): franja con código, estado y total; los pasos del
 // pedido; cliente, entrega y pago; los productos con los diseños para
@@ -63,7 +65,7 @@ const DetallePedido = () => {
         <EncabezadoPedido pedido={pedido} />
         <PasosPedido estado={pedido.estado} tipoEntrega={pedido.tipo_entrega} metodoPago={pedido.metodo_pago} motivo={pedido.motivo_cancelacion} />
         <DatosPedido pedido={pedido} />
-        {pedido.estado === 'pendiente_pago' && (
+        {(pedido.metodo_pago === 'en_local' ? pedido.estado === 'listo' : pedido.estado === 'pendiente_pago') && (
           <CobrarPedido
             pedido={pedido}
             alRegistrar={() => {
@@ -101,6 +103,7 @@ const DetallePedido = () => {
           ) : (
             <p className="text-grafito">{t.sinCambios}</p>
           )}
+          {pedido.metodo_pago === 'en_local' && pedido.estado === 'listo' && <p className="text-sm text-grafito">{tp.registrarArriba}</p>}
           <p role="status" className={`text-sm font-bold ${aviso?.ok ? 'text-exito' : 'text-error'}`}>{aviso?.texto}</p>
         </div>
       </section>

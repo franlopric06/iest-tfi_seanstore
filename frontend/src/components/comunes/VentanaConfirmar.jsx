@@ -5,10 +5,11 @@ import { CLASE_CAMPO } from '../admin/CampoFormulario.jsx'
 
 // Ventana propia para confirmar algo importante (en vez del aviso del
 // navegador). Con "motivo" pide además por qué, con un mínimo de 3 letras.
+// Lo que va adentro (children) se muestra debajo del texto, como un resumen.
 // Se cierra con «Volver», con Escape o tocando afuera, y el foco vuelve al
 // botón que la abrió. alConfirmar(motivo) puede ser async: mientras tanto
 // los botones quedan deshabilitados y si falla se muestra el error.
-const VentanaConfirmar = ({ abierta, titulo, texto, motivo, textoConfirmar, textoVolver, peligro = false, alConfirmar, alCerrar }) => {
+const VentanaConfirmar = ({ abierta, titulo, texto, children, motivo, textoConfirmar, textoVolver, peligro = false, alConfirmar, alCerrar }) => {
   const quieto = useReducedMotion()
   const id = useId()
   const [escrito, setEscrito] = useState('')
@@ -71,6 +72,7 @@ const VentanaConfirmar = ({ abierta, titulo, texto, motivo, textoConfirmar, text
             exit={quieto ? undefined : { y: 16, scale: 0.97 }}
           >
             <h2 id={`${id}-titulo`} className="font-titulos text-xl text-violeta">{titulo}</h2>
+            {children}
             <p id={`${id}-texto`} className="text-sm text-grafito">{texto}</p>
             {motivo && (
               <div className="grid gap-1 text-sm text-grafito">

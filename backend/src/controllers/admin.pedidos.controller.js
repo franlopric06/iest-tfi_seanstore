@@ -1,5 +1,5 @@
 import { consulta } from "../db/conexion.js";
-import { cambiarEstado, ErrorPedido, SIGUIENTES_ESTADOS } from "../services/pedidos.js";
+import { cambiarEstado, ErrorPedido, SIGUIENTES_ESTADOS, siguientesEstados } from "../services/pedidos.js";
 import { cancelarVencidos } from "../services/vencidos.js";
 
 // Pedidos en el panel (RF36): lista con filtro por estado y por fecha, detalle con los
@@ -65,7 +65,7 @@ const SQL_DETALLE = `
 
 const conSiguientes = (pedido) => ({
   ...pedido,
-  siguientes_estados: SIGUIENTES_ESTADOS[pedido.estado].filter(
+  siguientes_estados: siguientesEstados(pedido).filter(
     (estado) => estado !== "enviado" || pedido.tipo_entrega === "envio",
   ),
 });

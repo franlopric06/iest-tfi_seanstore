@@ -6,6 +6,7 @@ import MensajeError from '../../components/comunes/MensajeError.jsx'
 import MetaPagina from '../../components/comunes/MetaPagina.jsx'
 import BuscadorOrden from '../../components/tienda/BuscadorOrden.jsx'
 import TarjetaProducto from '../../components/tienda/TarjetaProducto.jsx'
+import VolverAtras from '../../components/tienda/VolverAtras.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerProductos } from '../../services/api.js'
 import textos from '../../data/textos.js'
@@ -65,7 +66,10 @@ const Catalogo = () => {
   return (
     <section className="mx-auto max-w-6xl px-5 pb-16">
       <MetaPagina titulo={seo.titulo} descripcion={seo.descripcion} jsonLd={jsonLd} />
-      <h1 className="pt-8 pb-6 font-titulos text-2xl md:pt-12 md:text-3xl">{textos.catalogo.titulo}</h1>
+      <div className="pt-4 md:pt-6">
+        <VolverAtras texto={textos.catalogo.volver} />
+      </div>
+      <h1 className="pt-2 pb-6 font-titulos text-2xl md:text-3xl">{textos.catalogo.titulo}</h1>
       <BuscadorOrden
         key={buscar}
         busqueda={buscar}

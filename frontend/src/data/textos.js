@@ -189,6 +189,7 @@ const textos = {
   },
   catalogo: {
     titulo: 'Catálogo',
+    volver: 'Volver',
     cargando: 'Cargando productos',
     filtro: 'Filtrar por categoría',
     todos: 'Todos',
@@ -351,7 +352,7 @@ const textos = {
     talleUnico: 'Talle único',
     colores: 'Colores disponibles',
     sinStock: 'Sin stock',
-    volver: 'Volver al catálogo',
+    volver: 'Volver',
     seo: {
       marca: "Sean's Store",
       descripcion: 'con tu diseño estampado. Retiro en el local o envío.',

@@ -40,7 +40,7 @@ beforeEach(() => {
     if (sql.includes("INSERT INTO pedido_items")) return { rows: [{ nombre_producto: parametros[2], cantidad: parametros[3], precio_unitario: parametros[8] }] };
     if (sql.includes("SELECT * FROM pedidos WHERE id")) return { rows: [pendiente] };
     if (sql.includes("UPDATE pedidos SET token_pago")) return { rows: [{ ...pendiente, token_pago: parametros[0] }] };
-    if (sql.includes("UPDATE pedidos SET estado = 'pagado', metodo_pago = 'manual'")) {
+    if (sql.includes("UPDATE pedidos SET estado = 'pagado', metodo_pago = $3")) {
       return { rows: [{ ...pendiente, estado: "pagado", metodo_pago: "manual", medio_pago_manual: parametros[0] }] };
     }
     return { rows: [] };
@@ -75,6 +75,7 @@ describe("Pedidos a medida desde el panel (etapa 2)", () => {
     const respuesta = await request(app).post("/api/admin/pedidos/42/pago-manual").set("Authorization", ADMIN).send({ medio: "transferencia" });
     expect(respuesta.status).toBe(200);
     expect(respuesta.body).toMatchObject({ estado: "pagado", medio_pago_manual: "transferencia" });
+    expect(consultaSimulada.mock.calls.find(([sql]) => sql.includes("metodo_pago = $3"))[1]).toEqual(["transferencia", 42, "manual"]);
     expect(consultaSimulada.mock.calls.some(([sql]) => sql.includes("UPDATE producto_variantes"))).toBe(true);
     expect(emailSimulado).toHaveBeenCalledTimes(1);
   });
