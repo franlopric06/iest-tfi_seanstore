@@ -12,7 +12,9 @@ const SeccionOfertas = () => {
   if (!datos?.visible || !datos.productos?.length) return null
 
   return (
-    <div className="bg-linear-to-b from-magenta/8 to-transparent">
+    // Empieza por debajo de la cinta (-mt), así el rosado sigue la diagonal
+    // y no queda un corte recto en la esquina.
+    <div className="-mt-16 bg-linear-to-b from-magenta/8 to-transparent pt-16">
       <SeccionFila
         id="titulo-ofertas"
         titulo={datos.titulo}
