@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Copy, Mail, MessageCircle } from 'lucide-react'
 import { obtenerEnlacePago, registrarPagoManual } from '../../services/compras.js'
 import VentanaConfirmar from '../comunes/VentanaConfirmar.jsx'
+import ElegirMedio from './ElegirMedio.jsx'
 import formatearPrecio from '../../utils/formatearPrecio.js'
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO } from '../../utils/clasesTienda.js'
 import textosPanelTienda from '../../data/textosPanelTienda.js'
@@ -14,7 +15,7 @@ const MEDIOS = textosPanelTienda.medios
 // al retirar, solo registrar el pago. Se confirma en una ventana propia.
 const CobrarPedido = ({ pedido, alRegistrar }) => {
   const [enlace, setEnlace] = useState(null)
-  const [medio, setMedio] = useState(pedido.metodo_pago === 'en_local' ? 'efectivo' : 'transferencia')
+  const [medio, setMedio] = useState(null)
   const [aviso, setAviso] = useState(null)
   const [ocupado, setOcupado] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
@@ -94,17 +95,11 @@ const CobrarPedido = ({ pedido, alRegistrar }) => {
       )}
       <div className={`grid gap-2 ${enLocal ? '' : 'border-t border-gris-claro pt-3'}`}>
         {!enLocal && <p className="font-bold">{t.yaPago}</p>}
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="grid gap-1">
-            <label htmlFor="medio-pago" className="text-sm">{t.medio}</label>
-            <select id="medio-pago" value={medio} onChange={(evento) => setMedio(evento.target.value)} className={CAMPO}>
-              {Object.entries(MEDIOS).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
-            </select>
-          </div>
-          <button type="button" onClick={() => setConfirmando(true)} disabled={ocupado} className={BOTON_PRIMARIO}>
-            {t.registrar}
-          </button>
-        </div>
+        <ElegirMedio titulo={t.medio} valor={medio} alCambiar={setMedio} />
+        <button type="button" onClick={() => setConfirmando(true)} disabled={ocupado || !medio} className={`${BOTON_PRIMARIO} justify-self-start`}>
+          {t.registrar}
+        </button>
+        {!medio && <p className="text-sm text-grafito">{t.elegirMedioAyuda}</p>}
       </div>
       <p role="status" className={`text-sm font-bold ${aviso?.ok ? 'text-exito' : 'text-error'}`}>{aviso?.texto}</p>
       <VentanaConfirmar

@@ -87,6 +87,8 @@ const textosPanelTienda = {
     mensajeWhatsApp: 'Hola {nombre}! Te paso el enlace para ver y pagar tu pedido {codigo} en Sean\'s Store: {enlace}',
     yaPago: '¿Ya te pagó por otro medio?',
     medio: '¿Cómo te pagó?',
+    elegirMedio: 'Elegí cómo te pagó',
+    elegirMedioAyuda: 'Elegí el medio para poder registrar el pago.',
     registrar: 'Registrar pago',
     tituloRegistro: '¿Registrar el pago?',
     textoRegistro: 'Pasa a «Pagado», se descuenta el stock y le llega la confirmación a {nombre} por email.',
