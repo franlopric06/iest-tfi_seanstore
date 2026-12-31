@@ -235,17 +235,26 @@ const textos = {
   hero: {
     titulo: 'Tu diseño, en lo que quieras.',
     bajada: 'Una foto, tu logo, una frase o el número de tu equipo. Lo pasamos a remeras, tazas, buzos, gorras y todo lo que se te ocurra.',
-    chips: ['Tu foto', 'Tu número', 'Tu frase', 'Tu logo'],
     botones: {
       verCatalogo: 'Ver catálogo',
       pedirPresupuesto: 'Pedir presupuesto',
       mensajePresupuesto: "Hola, Sean's Store. Quiero pedir un presupuesto.",
     },
-    aro: {
-      descripcion:
-        'Cuatro remeras blancas girando en un aro: una con una foto de paisaje, una con el número 10 y "Tu nombre", una con la frase "Feliz cumple" y una con "Tu logo". Se giran con las flechas del teclado.',
-      pausar: 'Pausar',
-      girar: 'Girar',
+    // Aro de teléfonos: cada uno lleva a su categoría mostrando solo ese
+    // producto (buscar). Las fotos están en public/img/hero.
+    telefonos: {
+      descripcion: 'Productos de la tienda en teléfonos que giran. Tocá uno para ver ese producto.',
+      ver: 'Ver {nombre}',
+      productos: [
+        { nombre: 'Remeras', texto: 'Con tu frase, foto o logo', foto: 'remera', categoria: 'indumentaria', buscar: 'remera' },
+        { nombre: 'Tazas', texto: 'Cerámica y polímero', foto: 'taza', categoria: 'tazas-termos', buscar: 'taza' },
+        { nombre: 'Gorras', texto: 'Con el logo de tu marca', foto: 'gorra', categoria: 'accesorios', buscar: 'gorra' },
+        { nombre: 'Buzos', texto: 'Para tu equipo o tu marca', foto: 'buzo', categoria: 'indumentaria', buscar: 'buzo' },
+        { nombre: 'Termos', texto: 'Para el mate de todos los días', foto: 'termo', categoria: 'tazas-termos', buscar: 'termo' },
+        { nombre: 'Canilleras', texto: 'Con tu nombre y número', foto: 'canilleras', categoria: 'deportes', buscar: 'canilleras' },
+        { nombre: 'Botellas', texto: 'De aluminio, con tu diseño', foto: 'botella', categoria: 'tazas-termos', buscar: 'botella' },
+        { nombre: 'Llaveros', texto: 'Tu logo para regalar', foto: 'llavero', categoria: 'accesorios', buscar: 'llavero' },
+      ],
     },
   },
   franja: {

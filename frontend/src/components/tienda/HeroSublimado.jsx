@@ -1,16 +1,11 @@
-import { useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import textos from '../../data/textos.js'
-import AroRemeras from './AroRemeras.jsx'
+import AroTelefonos from './AroTelefonos.jsx'
 
 const ALTURAS_GOTAS = ['h-4', 'h-7', 'h-5', 'h-8', 'h-3', 'h-6']
 
 const HeroSublimado = () => {
   const quieto = useReducedMotion()
-  // El chip marcado es el de la remera que quedó al frente del aro; al tocar
-  // un chip, se le pide al aro que traiga esa remera.
-  const [diseno, setDiseno] = useState(0)
-  const aro = useRef(null)
 
   const numeroWhatsapp = import.meta.env.VITE_WHATSAPP
   const enlacePresupuesto = numeroWhatsapp
@@ -77,27 +72,9 @@ const HeroSublimado = () => {
             {textos.hero.bajada}
           </motion.p>
 
-          <ul className="mt-8 grid w-full grid-cols-4 gap-2 md:flex md:flex-wrap md:justify-start md:gap-3">
-            {textos.hero.chips.map((chip, indice) => (
-              <li key={chip} className="flex">
-                <button
-                  type="button"
-                  aria-pressed={indice === diseno}
-                  onClick={() => aro.current?.alFrente(indice)}
-                  className={`w-full rounded-marca border px-1 py-1.5 text-center text-sm font-bold transition-colors md:px-4 md:text-base ${
-                    indice === diseno
-                      ? 'border-magenta bg-magenta text-white'
-                      : 'border-white/40 text-white/90 hover:bg-white/10'
-                  }`}
-                >
-                  {chip}
-                </button>
-              </li>
-            ))}
-          </ul>
         </div>
 
-        <AroRemeras ref={aro} quieto={quieto} alCambiarFrente={setDiseno} />
+        <AroTelefonos quieto={quieto} />
 
         <div className="grid grid-cols-2 gap-4 md:flex md:flex-wrap md:gap-4">
           <a
