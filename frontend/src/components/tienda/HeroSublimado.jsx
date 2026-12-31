@@ -45,7 +45,7 @@ const HeroSublimado = () => {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-7 px-5 pb-4 pt-12 md:grid-cols-2 md:items-center md:gap-10 md:pb-4 md:pt-6">
+      <div className="mx-auto grid max-w-7xl gap-7 px-5 pb-8 pt-12 md:grid-cols-2 md:items-center md:gap-10 md:pb-16 md:pt-6">
         <div className="flex-1">
           <motion.h1
             aria-label={textos.hero.titulo}

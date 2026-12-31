@@ -74,7 +74,7 @@ const FranjaCategorias = () => {
         </div>
       </nav>
 
-      <ul className="-skew-y-3 md:-skew-y-2 grid grid-cols-3 gap-2 bg-white px-5 py-3 text-violeta md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-10 md:gap-y-4 md:py-6">
+      <ul className="-skew-y-3 md:-skew-y-2 grid grid-cols-3 gap-2 border-b-4 border-amarillo bg-white px-5 py-3 shadow-[0_10px_18px_-12px_rgb(43_27_77/0.35)] text-violeta md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-10 md:gap-y-4 md:py-6">
         {textos.franja.sellos.map((sello, indice) => {
           const Icono = ICONO_SELLOS[indice]
           return (

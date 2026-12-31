@@ -186,3 +186,4 @@ Memoria compartida entre las conversaciones con el agente. Se lee al empezar y s
 - 31/12/2026: Celu: botones del hero con justify-evenly; «Elegí qué personalizar» más chico (botones de categorías text-xs/min-h-10, animación de la plancha h-72 y scale 0.72).
 - 31/12/2026: Celu: menos espacio arriba y abajo de la animación de «Elegí qué personalizar» (gap-4, pb-0, h-64) y SeccionFila py-8 (md:py-12).
 - 31/12/2026: Orden del inicio: Hero → FranjaCategorias (cinta que corre + sellos) → SeccionOfertas (si está visible) → CintaProductos → Los más pedidos…
+- 31/12/2026: Hero con más espacio abajo (pb-8, md:pb-16) para que la cinta no toque el aro; la franja blanca de sellos tiene borde inferior amarillo (border-b-4) y sombra para que se note la diagonal.
