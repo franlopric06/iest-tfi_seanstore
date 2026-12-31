@@ -39,13 +39,13 @@ const PestanasPanel = ({ pestanas, activa, etiqueta, alElegir }) => {
             tabIndex={seleccionada ? 0 : -1}
             onClick={() => alElegir(pestana.id)}
             onKeyDown={(evento) => mover(evento, indice)}
-            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-4 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2 ${
+            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-marca py-1 pl-1 pr-4 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2 ${
               seleccionada ? `${claseActiva} shadow-tarjeta` : 'bg-white text-violeta hover:bg-gris-claro'
             }`}
           >
             <span
               aria-hidden="true"
-              className={`grid size-9 place-items-center rounded-full ${seleccionada ? 'bg-white/20' : icono}`}
+              className={`grid size-9 place-items-center rounded-etiqueta ${seleccionada ? 'bg-white/20' : icono}`}
             >
               <Icono size={18} />
             </span>

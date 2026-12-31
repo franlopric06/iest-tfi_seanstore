@@ -49,6 +49,17 @@ const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: ZONA });
 const haceDias = (dias) =>
   new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toLocaleDateString("en-CA", { timeZone: ZONA });
 
+// El período anterior tiene la misma cantidad de días y termina el día antes
+// de "desde". Sirve para el mensaje "vendiste X% más que antes".
+const UN_DIA = 24 * 60 * 60 * 1000;
+const aFecha = (texto) => new Date(`${texto}T12:00:00Z`);
+const aTexto = (fecha) => fecha.toISOString().slice(0, 10);
+export const periodoAnterior = (desde, hasta) => {
+  const dias = Math.round((aFecha(hasta) - aFecha(desde)) / UN_DIA) + 1;
+  const fin = new Date(aFecha(desde).getTime() - UN_DIA);
+  return [aTexto(new Date(fin.getTime() - (dias - 1) * UN_DIA)), aTexto(fin)];
+};
+
 const numeros = (fila, campos) => ({
   ...fila,
   ...Object.fromEntries(campos.map((campo) => [campo, Number(fila[campo])])),
@@ -63,12 +74,15 @@ export const balance = async (req, res, next) => {
       return;
     }
     const rango = [desde, hasta];
-    const [resumen, porDia, porMedio, productos, pendientes] = await Promise.all([
+    const anterior = periodoAnterior(desde, hasta);
+    const [resumen, porDia, porMedio, productos, pendientes, resumenAntes, porDiaAntes] = await Promise.all([
       consulta(SQL_RESUMEN, rango),
       consulta(SQL_POR_DIA, rango),
       consulta(SQL_POR_MEDIO, rango),
       consulta(SQL_PRODUCTOS, rango),
       consulta(SQL_PENDIENTES),
+      consulta(SQL_RESUMEN, anterior),
+      consulta(SQL_POR_DIA, anterior),
     ]);
     const totales = numeros(resumen.rows[0], ["ingresos", "envios"]);
     res.json({
@@ -80,6 +94,13 @@ export const balance = async (req, res, next) => {
       por_medio: porMedio.rows.map((fila) => numeros(fila, ["ingresos"])),
       productos: productos.rows.map((fila) => numeros(fila, ["ingresos"])),
       pendientes: numeros(pendientes.rows[0], ["importe"]),
+      anterior: {
+        desde: anterior[0],
+        hasta: anterior[1],
+        pedidos: resumenAntes.rows[0].pedidos,
+        ingresos: Number(resumenAntes.rows[0].ingresos),
+        por_dia: porDiaAntes.rows.map((fila) => numeros(fila, ["ingresos"])),
+      },
     });
   } catch (error) {
     next(error);

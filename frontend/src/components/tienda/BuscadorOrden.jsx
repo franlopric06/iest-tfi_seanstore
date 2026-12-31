@@ -79,7 +79,7 @@ const BuscadorOrden = ({ busqueda, orden, categoria, sufijo = '', alBuscar, alOr
                 type="button"
                 onClick={filtro.quitar}
                 aria-label={tf.quitar.replace('{filtro}', filtro.texto)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-full bg-magenta/15 px-3 text-sm font-bold text-magenta hover:bg-magenta hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
+                className="inline-flex min-h-9 items-center gap-1 rounded-marca bg-magenta/15 px-3 text-sm font-bold text-magenta hover:bg-magenta hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
               >
                 {filtro.texto}
                 <X aria-hidden="true" size={14} />

@@ -6,7 +6,7 @@ const MensajeError = ({ alReintentar }) => (
     role="alert"
     className="flex flex-col items-center gap-4 py-10 text-center md:py-14"
   >
-    <span className="grid place-items-center rounded-full bg-gris-claro p-6 text-violeta">
+    <span className="grid place-items-center rounded-marca bg-gris-claro p-6 text-violeta">
       <AlertCircle aria-hidden="true" size={36} strokeWidth={2} />
     </span>
     <p className="max-w-72 text-base text-grafito">{textos.errores.frase}</p>

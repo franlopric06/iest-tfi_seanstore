@@ -7,7 +7,7 @@ const TituloSeccion = ({ seccion, titulo, bajada = null, children = null }) => {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex items-start gap-3">
-        <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full ${icono}`}>
+        <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-marca ${icono}`}>
           <Icono size={22} />
         </span>
         <div>

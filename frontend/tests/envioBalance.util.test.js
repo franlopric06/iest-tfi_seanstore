@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { costoEnvio, provinciasDe } from '../src/utils/envio.js'
-import { etiquetaPunto, rangoRapido, serieIngresos } from '../src/utils/balance.js'
+import { agrupacion, comparacion, rangoRapido, serieComparada } from '../src/utils/balance.js'
 import { cuerpoPedidoMedida, subtotalItems } from '../src/utils/pedidoMedida.js'
 
 const zonas = [
@@ -20,15 +20,42 @@ describe('Costo de envío en el checkout', () => {
 })
 
 describe('Balance', () => {
-  it('completa los días sin ventas y agrupa por mes si el rango es largo', () => {
-    const corto = serieIngresos([{ dia: '2026-12-02', ingresos: 500 }], '2026-12-01', '2026-12-03')
-    expect(corto.porMes).toBe(false)
-    expect(corto.puntos.map((punto) => punto.ingresos)).toEqual([0, 500, 0])
-    const largo = serieIngresos([{ dia: '2026-01-15', ingresos: 100 }, { dia: '2026-03-01', ingresos: 50 }], '2026-01-01', '2026-12-31')
-    expect(largo.porMes).toBe(true)
-    expect(largo.puntos).toHaveLength(12)
-    expect(etiquetaPunto('2026-03', true)).toBe('mar 26')
-    expect(etiquetaPunto('2026-12-07', false)).toBe('07/12')
+  it('agrupa por día, semana o mes según la cantidad de días', () => {
+    expect(agrupacion(14)).toBe('dia')
+    expect(agrupacion(30)).toBe('semana')
+    expect(agrupacion(365)).toBe('mes')
+  })
+
+  it('arma los puntos con el período anterior alineado día por día', () => {
+    const corto = serieComparada(
+      [{ dia: '2026-12-02', ingresos: 500 }],
+      [{ dia: '2026-11-29', ingresos: 300 }],
+      '2026-12-01',
+      '2026-12-03',
+      '2026-11-28'
+    )
+    expect(corto.por).toBe('dia')
+    expect(corto.puntos.map((punto) => [punto.a, punto.b])).toEqual([[0, 0], [500, 300], [0, 0]])
+    expect(corto.puntos[1]).toMatchObject({ etiqueta: '02/12', largo: '02/12' })
+
+    const mes = serieComparada([{ dia: '2026-12-09', ingresos: 100 }], [], '2026-12-01', '2026-12-30', '2026-11-01')
+    expect(mes.por).toBe('semana')
+    // 30 días: la última semana termina el 30/12 y los 2 días sueltos del
+    // principio se suman a la primera semana.
+    expect(mes.puntos).toHaveLength(4)
+    expect(mes.puntos[0]).toMatchObject({ a: 100, largo: 'semana del 01/12 al 09/12' })
+    expect(mes.puntos[3]).toMatchObject({ largo: 'semana del 24/12 al 30/12' })
+
+    const anio = serieComparada([{ dia: '2026-03-01', ingresos: 50 }], [], '2026-01-01', '2026-12-31', '2025-01-01')
+    expect(anio.por).toBe('mes')
+    expect(anio.puntos).toHaveLength(12)
+    expect(anio.puntos[2]).toMatchObject({ a: 50, etiqueta: 'mar 26' })
+  })
+
+  it('calcula cuánto más o menos se vendió que antes', () => {
+    expect(comparacion(150, 100)).toBe(50)
+    expect(comparacion(80, 100)).toBe(-20)
+    expect(comparacion(100, 0)).toBeNull()
   })
 
   it('arma los rangos rápidos en hora de Argentina', () => {

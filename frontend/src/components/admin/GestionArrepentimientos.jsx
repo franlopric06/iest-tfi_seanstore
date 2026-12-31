@@ -48,7 +48,7 @@ const GestionArrepentimientos = () => {
                 <span className="font-titulos">{tramite.codigo}</span>
                 <span>{t.pedido}: {tramite.pedido_codigo}</span>
                 <span>{new Date(tramite.creado_en).toLocaleDateString('es-AR')}</span>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${COLOR_ESTADO[estado]?.etiqueta ?? 'bg-gris-claro text-violeta'}`}>{t.estados[estado]}</span>
+                <span className={`rounded-etiqueta px-2.5 py-0.5 text-xs font-extrabold ${COLOR_ESTADO[estado]?.etiqueta ?? 'bg-gris-claro text-violeta'}`}>{t.estados[estado]}</span>
               </p>
               <p>{t.cliente}: {tramite.nombre} · <a href={`mailto:${tramite.email}`} className="text-magenta underline">{tramite.email}</a></p>
               <p className="text-sm text-grafito">{t.motivo}: {tramite.motivo || t.sinMotivo}</p>

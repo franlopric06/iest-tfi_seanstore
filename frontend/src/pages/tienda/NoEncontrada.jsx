@@ -11,7 +11,7 @@ const NoEncontrada = () => (
       indexar={false}
     />
     <div className="flex flex-col items-center gap-4 px-5 py-10 text-center md:py-14">
-    <span className="grid place-items-center rounded-full bg-gris-claro p-6 text-violeta">
+    <span className="grid place-items-center rounded-marca bg-gris-claro p-6 text-violeta">
       <SearchX aria-hidden="true" size={36} strokeWidth={2} />
     </span>
     <h1 className="font-titulos text-xl md:text-2xl">{textos.noEncontrada.titulo}</h1>

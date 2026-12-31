@@ -27,7 +27,7 @@ const GestionClientes = () => {
   return (
     <div className="grid gap-4 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="rounded-full bg-gris-claro px-3 py-1 text-sm font-bold text-violeta">
+        <p className="rounded-etiqueta bg-gris-claro px-3 py-1 text-sm font-bold text-violeta">
           {t.cantidad.replace('{cantidad}', datos.length)}
         </p>
         <div className="grid w-full max-w-xs gap-1">

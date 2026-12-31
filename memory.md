@@ -158,3 +158,5 @@ Memoria compartida entre las conversaciones con el agente. Se lee al empezar y s
 
 - 30/12/2026: Portada con 4 remeras girando en un aro 3D con sombra (AroRemeras, PiezaRemera, RemeraSvg), basado en el prototipo aprobado por Fran. Se arrastra, al tocar una viene al frente, botón Pausar/Girar y los chips siguen a la remera del frente. Con "reducir movimiento" queda quieto. Se borró RemeraHero.jsx.
 - 30/12/2026: Clientes del panel cuenta también los pedidos hechos sin sesión con el mismo email del cliente.
+- 30/12/2026: Balance con gráfico nuevo (curva suave con degradado + línea punteada del período anterior), mensaje "vendiste X% más/menos que en los N días anteriores" y agrupado automático por día (≤14), semana (≤120, contadas desde el final) o mes. El servidor devuelve `anterior` (mismo largo, termina el día antes de "desde"). Calendario propio de rango (CalendarioRango) en lugar de los input date.
+- 30/12/2026: Radios unificados: botones, pestañas, opciones de filtro y chips con `rounded-marca` (10px); etiquetas bajitas (estado, stock, contadores) con `rounded-etiqueta` (6px). Redondos solo quedan puntos, líneas, barras y sombras.

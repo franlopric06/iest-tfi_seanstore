@@ -27,11 +27,11 @@ const EsqueletoDetalle = () => (
     >
       <div className="aspect-square w-full rounded-marca bg-gris-claro" />
       <div className="flex flex-col gap-4">
-        <div className="h-8 w-3/4 rounded bg-gris-claro" />
-        <div className="h-7 w-1/3 rounded bg-gris-claro" />
-        <div className="h-4 w-full rounded bg-gris-claro" />
-        <div className="h-4 w-5/6 rounded bg-gris-claro" />
-        <div className="h-4 w-4/6 rounded bg-gris-claro" />
+        <div className="h-8 w-3/4 rounded-etiqueta bg-gris-claro" />
+        <div className="h-7 w-1/3 rounded-etiqueta bg-gris-claro" />
+        <div className="h-4 w-full rounded-etiqueta bg-gris-claro" />
+        <div className="h-4 w-5/6 rounded-etiqueta bg-gris-claro" />
+        <div className="h-4 w-4/6 rounded-etiqueta bg-gris-claro" />
         <div className="h-10 w-1/2 rounded-marca bg-gris-claro" />
       </div>
     </div>

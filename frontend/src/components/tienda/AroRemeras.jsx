@@ -134,7 +134,7 @@ const AroRemeras = ({ quieto, alCambiarFrente, ref }) => {
         <button
           type="button"
           onClick={() => setGirando((actual) => !actual)}
-          className="min-h-11 rounded-full border border-white/50 px-5 font-bold text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-magenta"
+          className="min-h-11 rounded-marca border border-white/50 px-5 font-bold text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-magenta"
         >
           {girando ? t.pausar : t.girar}
         </button>

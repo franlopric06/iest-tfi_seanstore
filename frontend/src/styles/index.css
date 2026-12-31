@@ -17,6 +17,9 @@
   --font-textos: "Nunito", sans-serif;
 
   --radius-marca: 10px;
+  /* Etiquetas bajitas (estado, stock, contadores): con 10px quedan como
+     píldoras; con 6px se ven igual de rectas que los botones. */
+  --radius-etiqueta: 6px;
   --shadow-tarjeta: 0 2px 8px rgb(43 27 77 / 0.08);
   --shadow-elevada: 0 18px 40px -12px rgb(43 27 77 / 0.28);
 }

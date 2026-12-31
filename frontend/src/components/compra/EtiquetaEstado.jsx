@@ -12,7 +12,7 @@ const COLORES = {
 }
 
 const EtiquetaEstado = ({ estado }) => (
-  <span className={`inline-block rounded-marca px-3 py-1 text-xs font-extrabold ${COLORES[estado] ?? COLORES.cancelado}`}>
+  <span className={`inline-block rounded-etiqueta px-3 py-1 text-xs font-extrabold ${COLORES[estado] ?? COLORES.cancelado}`}>
     {textosCompra.estados[estado] ?? estado}
   </span>
 )

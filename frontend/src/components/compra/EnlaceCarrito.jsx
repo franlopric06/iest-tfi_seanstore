@@ -16,7 +16,7 @@ const EnlaceCarrito = () => {
       {unidades > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-amarillo px-1 text-xs font-extrabold text-violeta"
+          className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-etiqueta bg-amarillo px-1 text-xs font-extrabold text-violeta"
         >
           {unidades > 99 ? '99+' : unidades}
         </span>

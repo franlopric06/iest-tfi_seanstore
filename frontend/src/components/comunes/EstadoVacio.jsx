@@ -4,7 +4,7 @@ import textos from '../../data/textos.js'
 
 const EstadoVacio = ({ frase, enlace, ruta }) => (
   <div className="flex flex-col items-center gap-4 py-10 text-center md:py-14">
-    <span className="grid place-items-center rounded-full bg-gris-claro p-6 text-violeta">
+    <span className="grid place-items-center rounded-marca bg-gris-claro p-6 text-violeta">
       <SearchX aria-hidden="true" size={36} strokeWidth={2} />
     </span>
     <p className="max-w-72 text-base text-grafito">{frase ?? textos.catalogo.vacio.frase}</p>

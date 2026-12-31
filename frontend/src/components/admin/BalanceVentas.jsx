@@ -2,12 +2,13 @@ import { useState } from 'react'
 import Cargando from '../comunes/Cargando.jsx'
 import MensajeError from '../comunes/MensajeError.jsx'
 import GraficoIngresos from './GraficoIngresos.jsx'
+import CalendarioRango from './CalendarioRango.jsx'
+import MensajeComparacion from './MensajeComparacion.jsx'
 import MenuFiltros from '../comunes/MenuFiltros.jsx'
 import useObtenerDatos from '../../hooks/useObtenerDatos.js'
 import { obtenerBalance } from '../../services/compras.js'
 import formatearPrecio from '../../utils/formatearPrecio.js'
-import { rangoRapido, serieIngresos } from '../../utils/balance.js'
-import { CAMPO } from '../../utils/clasesTienda.js'
+import { rangoRapido, serieComparada } from '../../utils/balance.js'
 import textosPanelTienda from '../../data/textosPanelTienda.js'
 
 const t = textosPanelTienda.balance
@@ -37,7 +38,8 @@ const nombreMedio = (fila) =>
     : t.medios[fila.medio] ?? fila.medio
 
 const Resultado = ({ balance }) => {
-  const serie = serieIngresos(balance.por_dia, balance.desde, balance.hasta)
+  const anterior = balance.anterior ?? { ingresos: 0, por_dia: [] }
+  const serie = serieComparada(balance.por_dia, anterior.por_dia, balance.desde, balance.hasta, anterior.desde)
   return (
     <div className="grid grid-cols-1 gap-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -55,7 +57,8 @@ const Resultado = ({ balance }) => {
         <p className="rounded-marca bg-gris-claro/50 p-4 text-grafito">{t.sinVentas}</p>
       ) : (
         <>
-          <div className="border-t-4 border-magenta pt-3">
+          <div className="grid gap-3 border-t-4 border-magenta pt-3">
+            <MensajeComparacion ingresos={balance.ingresos} anterior={anterior.ingresos} serie={serie} />
             <GraficoIngresos serie={serie} />
           </div>
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -126,18 +129,9 @@ const BalanceVentas = () => {
             },
           ]}
         >
-          <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1">
-              <label htmlFor="balance-desde" className="text-sm font-bold text-grafito">{t.desde}</label>
-              <input id="balance-desde" type="date" value={rango.desde} max={rango.hasta} onChange={(evento) => evento.target.value && setRango({ ...rango, desde: evento.target.value })} className={`${CAMPO} px-2 text-sm`} />
-            </div>
-            <div className="grid gap-1">
-              <label htmlFor="balance-hasta" className="text-sm font-bold text-grafito">{t.hasta}</label>
-              <input id="balance-hasta" type="date" value={rango.hasta} min={rango.desde} onChange={(evento) => evento.target.value && setRango({ ...rango, hasta: evento.target.value })} className={`${CAMPO} px-2 text-sm`} />
-            </div>
-          </div>
+          <CalendarioRango key={`${rango.desde}-${rango.hasta}`} desde={rango.desde} hasta={rango.hasta} alCambiar={setRango} />
         </MenuFiltros>
-        <p className="rounded-full bg-exito/15 px-3 py-1 text-sm font-bold text-exito">
+        <p className="rounded-etiqueta bg-exito/15 px-3 py-1 text-sm font-bold text-exito">
           {t.rangoElegido.replace('{desde}', fechaCorta(rango.desde)).replace('{hasta}', fechaCorta(rango.hasta))}
         </p>
       </div>
